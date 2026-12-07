@@ -1,5 +1,6 @@
 import type { MeshObject, Transform } from "@motionforge/schema";
 import {
+  Color,
   Mesh,
   type BufferGeometry,
   type Material,
@@ -23,6 +24,9 @@ export type SceneHandle = {
   applyTransform: (id: string, transform: Transform) => void;
   addObject: (documentObject: MeshObject) => void;
   removeObject: (id: string) => void;
+  replaceObject: (documentObject: MeshObject) => void;
+  reparentObject: (id: string, parentId: string | null) => void;
+  setBackgroundColor: (hexColor: string) => void;
   setAspect: (aspect: number) => void;
   dispose: () => void;
 };
@@ -124,6 +128,54 @@ export class RuntimeSceneHandle implements SceneHandle {
         this.removeMeshEntry(removeId);
       }
     }
+  }
+
+  replaceObject(documentObject: MeshObject): void {
+    if (this.disposed) {
+      return;
+    }
+    const existing = this.objects.get(documentObject.id);
+    if (existing === undefined) {
+      this.addObject(documentObject);
+      return;
+    }
+    const detachedChildren = [...existing.children];
+    for (const child of detachedChildren) {
+      existing.remove(child);
+    }
+    this.removeMeshEntry(documentObject.id);
+    const mesh = this.objectFactory.createMesh(
+      documentObject,
+      this.materialFactory.defaultMeshMaterial,
+    );
+    this.objects.set(documentObject.id, mesh);
+    for (const child of detachedChildren) {
+      mesh.add(child);
+    }
+    this.attachToParent(documentObject.id, documentObject.parentId, mesh);
+  }
+
+  reparentObject(objectId: string, parentId: string | null): void {
+    if (this.disposed) {
+      return;
+    }
+    const object = this.objects.get(objectId);
+    if (object === undefined) {
+      return;
+    }
+    object.removeFromParent();
+    const rootIndex = this.rootIds.indexOf(objectId);
+    if (rootIndex >= 0) {
+      this.rootIds.splice(rootIndex, 1);
+    }
+    this.attachToParent(objectId, parentId, object);
+  }
+
+  setBackgroundColor(hexColor: string): void {
+    if (this.disposed) {
+      return;
+    }
+    this.scene.background = new Color(hexColor);
   }
 
   setAspect(aspect: number): void {

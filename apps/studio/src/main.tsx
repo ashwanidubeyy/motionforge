@@ -13,3 +13,11 @@ createRoot(rootElement).render(
     <App />
   </StrictMode>,
 );
+
+if (import.meta.env.DEV) {
+  void import("./dev/motionforge-dev-hook.js").then(
+    ({ registerMotionforgeDevHook }) => {
+      registerMotionforgeDevHook();
+    },
+  );
+}

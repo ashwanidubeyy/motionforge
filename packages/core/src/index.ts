@@ -20,3 +20,11 @@ export {
   type IdGenerator,
   type PrimitiveKind,
 } from "./scene-factory.js";
+export {
+  addObjectToScene,
+  addPrimitiveToScene,
+  type AddPrimitiveToSceneOptions,
+  removeObjectFromScene,
+  setObjectTransform,
+  setSceneBackgroundColor,
+} from "./scene-document-edits.js";

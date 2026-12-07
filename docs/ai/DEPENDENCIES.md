@@ -13,7 +13,9 @@
 | three | 0.187.0 | MIT | runtime, studio |
 | @types/three | 0.187.0 | MIT | runtime, studio |
 | @motionforge/schema | workspace | — | core, runtime |
-| @motionforge/core | workspace | — | runtime (devDep, tests), studio (default camera seed) |
+| @motionforge/core | workspace | — | runtime (devDep, tests), studio (camera seed, edits) |
+| @motionforge/runtime | workspace | — | studio (SceneBridge) |
+| @motionforge/schema | workspace | — | studio (store, dev hook) |
 | @react-three/fiber | 9.8.2 | MIT | studio |
 | @react-three/drei | 10.7.9 | MIT | studio |
 | react | 19.3.1 | MIT | studio |

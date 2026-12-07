@@ -6,7 +6,7 @@ import { EditorCamera } from "./EditorCamera";
 import { EditorGrid } from "./EditorGrid";
 import { readEditorViewportTheme } from "./editor-theme";
 import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
-import { TemporaryLights } from "./TemporaryLights";
+import { SceneBridge } from "./SceneBridge";
 
 type ViewportCanvasProps = {
   cameraConfig: EditorCameraConfig;
@@ -37,9 +37,9 @@ export function ViewportCanvas({
       />
       <color attach="background" args={[cameraConfig.backgroundColor]} />
       <EditorCamera config={cameraConfig} />
+      <SceneBridge />
       <EditorGrid theme={gridTheme} />
       <EditorAxes />
-      <TemporaryLights />
     </Canvas>
   );
 }

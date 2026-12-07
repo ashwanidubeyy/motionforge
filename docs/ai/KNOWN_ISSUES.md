@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.11–M1.12 viewport)
+Last updated: 2026-12-07 (M1.13 bridge)
 
 ## Open
 
@@ -8,9 +8,9 @@ Last updated: 2026-12-07 (M1.11–M1.12 viewport)
 
 - Runtime harness (M1.9) and Studio shell (M1.10) rely on manual browser checks. **Playwright** (or similar) smoke tests are a future item.
 
-### KI-006 — Temporary Studio viewport lights (M1.11–M1.12)
+### KI-008 — DEV console hook (`window.__motionforgeDev`)
 
-- `TemporaryLights` in Studio are **editor preview only** until **M1.13** syncs document lights from `SceneHandle`. Remove when document lighting is wired.
+- Temporary until **M1.14** toolbar UI. Registered only when `import.meta.env.DEV`; not in production bundles.
 
 ### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
 
@@ -33,3 +33,7 @@ Active Node **v26.14.0** satisfies **vitest@5.1.2** and **nanoid@6.0.2** `engine
 ### KI-003 — `@types/node` vs vitest peer (resolved 2026-12-07)
 
 Pinned **`@types/node@26.6.11`** (Node 26 major) satisfies vite and vitest optional `@types/node` peers at pinned versions.
+
+### KI-006 — Temporary Studio viewport lights (resolved 2026-12-07)
+
+- Removed with M1.13; document lights come from `buildScene` / `SceneHandle`.
