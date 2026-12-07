@@ -1,12 +1,20 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.10 Studio shell)
+Last updated: 2026-12-07 (M1.11–M1.12 viewport)
 
 ## Open
 
 ### KI-004 — No automated browser rendering test
 
 - Runtime harness (M1.9) and Studio shell (M1.10) rely on manual browser checks. **Playwright** (or similar) smoke tests are a future item.
+
+### KI-006 — Temporary Studio viewport lights (M1.11–M1.12)
+
+- `TemporaryLights` in Studio are **editor preview only** until **M1.13** syncs document lights from `SceneHandle`. Remove when document lighting is wired.
+
+### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
+
+- Studio tests that import R3F/drei trigger Node `THREE_CJS_DEPRECATED` from a transitive CJS `require("three")`. Browser build uses ESM; not a known runtime defect.
 
 ### KI-005 — eslint-plugin-react vs ESLint 10
 
