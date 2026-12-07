@@ -4,7 +4,7 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-M1 – Foundation (status: **in progress** — M1.1–M1.8 complete)
+M1 – Foundation (status: **in progress** — M1.1–M1.9 complete)
 
 ## Milestone 1 subtask checklist
 
@@ -16,7 +16,7 @@ M1 – Foundation (status: **in progress** — M1.1–M1.8 complete)
 - [x] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
 - [x] **M1.7** Core round-trip tests (JSON ↔ typed document)
 - [x] **M1.8** `packages/runtime` — build scene from document + Vitest suite (Node, no WebGL)
-- [ ] **M1.9** Runtime tests + minimal dev harness page (loads JSON in browser)
+- [x] **M1.9** Runtime browser harness — manual verification done (`implementations/0005-runtime-harness.md`)
 - [ ] **M1.10** `apps/studio` — Vite + React + Tailwind shell app
 - [ ] **M1.11** Studio viewport — R3F `Canvas`, perspective camera
 - [ ] **M1.12** Grid, axes helper, ambient + directional light
@@ -27,13 +27,18 @@ M1 – Foundation (status: **in progress** — M1.1–M1.8 complete)
 
 **M1 verified when:** README §9 Milestone 1 acceptance criteria all checked.
 
+## Milestone 2 backlog (not started)
+
+- **Schema:** cylinder and torus geometry; point and spot lights with position; materials field on meshes.
+- **Schema versioning:** document shape may change **without** `schemaVersion` bump only until the first Studio export ships in **M1.16**; after that, changes require a core migration step.
+
 ## Last completed work
 
-M1.8 runtime scene builder and 9 Vitest tests — `implementations/0004-runtime-scene-builder.md`
+M1.9 runtime browser harness — `implementations/0005-runtime-harness.md`
 
 ## Next step
 
-**M1.9** — minimal dev harness page (browser); do not start until approved.
+**M1.10** — Studio shell (do not start until approved).
 
 ## Session grouping (approved)
 
@@ -52,6 +57,7 @@ M1.8 runtime scene builder and 9 Vitest tests — `implementations/0004-runtime-
 - 0002 – scene schema v1 – `implementations/0002-scene-schema-v1.md`
 - 0003 – core serialization – `implementations/0003-core-serialization.md`
 - 0004 – runtime scene builder – `implementations/0004-runtime-scene-builder.md`
+- 0005 – runtime browser harness – `implementations/0005-runtime-harness.md`
 
 ### Decisions
 
@@ -62,4 +68,4 @@ M1.8 runtime scene builder and 9 Vitest tests — `implementations/0004-runtime-
 
 ### Latest session
 
-- `sessions/2026-12-07-s08.md`
+- `sessions/2026-12-07-s09.md`

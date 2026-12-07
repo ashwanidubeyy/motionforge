@@ -8,12 +8,15 @@
   },
   "scripts": {
     "typecheck": "pnpm -w exec tsc --noEmit -p packages/runtime/tsconfig.json",
-    "lint": "pnpm -w exec eslint -c packages/runtime/eslint.config.js packages/runtime/src",
-    "test": "vitest run"
+    "lint": "pnpm -w exec eslint -c packages/runtime/eslint.config.js packages/runtime/src packages/runtime/harness",
+    "test": "vitest run",
+    "harness:dev": "vite --config vite.harness.config.ts",
+    "harness:build": "vite build --config vite.harness.config.ts"
   },
   "devDependencies": {
     "@motionforge/core": "workspace:*",
     "@types/three": "0.187.0",
+    "vite": "8.4.1",
     "vitest": "5.1.2"
   },
   "dependencies": {

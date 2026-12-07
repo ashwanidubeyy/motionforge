@@ -8,6 +8,7 @@
 - Scene document schema v1 in `@motionforge/schema` with validation, fixtures, and tests — M1.4–M1.5 (`implementations/0002-scene-schema-v1.md`).
 - Core serialization, migration manager, factory, and round-trip tests in `@motionforge/core` — M1.6–M1.7 (`implementations/0003-core-serialization.md`).
 - Runtime `buildScene`, `BuildSceneResult`, `SceneHandle`, and nine Vitest tests (fixture, transforms, subtree removal, dispose, core round-trip) in `@motionforge/runtime` — M1.8 (`implementations/0004-runtime-scene-builder.md`).
+- Standalone Vite runtime harness (`harness:dev` / `harness:build`) with scene info panel, WebGL context restore, and cleanup — M1.9 complete (`implementations/0005-runtime-harness.md`; manual verification 2026-12-07).
 
 ### Changed
 

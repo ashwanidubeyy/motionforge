@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MotionForge Runtime Harness</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside class="panel" aria-label="Scene loader">
+        <h1>Runtime harness</h1>
+        <p class="hint">
+          JSON → deserialize (core) → buildScene (runtime) → WebGL canvas
+        </p>
+        <label class="field">
+          <span>Paste scene JSON</span>
+          <textarea
+            id="json-input"
+            rows="12"
+            spellcheck="false"
+            placeholder="Paste exported scene JSON…"
+          ></textarea>
+        </label>
+        <div class="row">
+          <button type="button" id="load-btn">Load</button>
+          <label class="file-btn">
+            Choose file
+            <input type="file" id="file-input" accept=".json,application/json" />
+          </label>
+        </div>
+        <p id="status" class="status" role="status"></p>
+        <section class="info-section" aria-label="Scene information">
+          <h2>Scene info</h2>
+          <pre id="scene-info" class="scene-info">—</pre>
+        </section>
+      </aside>
+      <main class="viewport">
+        <div id="viewport-host" class="viewport-host"></div>
+        <div id="message-layer" class="message-layer" hidden></div>
+      </main>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

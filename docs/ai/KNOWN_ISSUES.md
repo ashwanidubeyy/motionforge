@@ -1,8 +1,12 @@
 # Known issues
 
-Last updated: 2026-12-07 (Phase B re-check, Node 26)
+Last updated: 2026-12-07 (M1.9 harness; KI-004 added)
 
 ## Open
+
+### KI-004 — No automated browser rendering test
+
+- Runtime harness (M1.9) is verified manually in the browser. **Playwright** (or similar) end-to-end rendering smoke test is a future item.
 
 ### KI-002 — Incomplete memory bootstrap
 

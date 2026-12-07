@@ -22,7 +22,7 @@
 | @types/react-dom | 19.3.0 | MIT | studio |
 | zustand | 5.1.0 | MIT | studio |
 | zod | 4.6.7 | MIT | schema |
-| vite | 8.4.1 | MIT | studio |
+| vite | 8.4.1 | MIT | studio, runtime (harness dev/build only) |
 | @vitejs/plugin-react | 6.3.1 | MIT | studio |
 | tailwindcss | 4.3.5 | MIT | studio |
 | @tailwindcss/vite | 4.3.5 | MIT | studio |
