@@ -1,0 +1,12 @@
+---
+description: Coding and verification standards
+alwaysApply: true
+---
+
+- Strict TypeScript, no `any`, no dead code, no fake implementations.
+- Pin exact dependency versions (no ^ or latest). Before adding a dependency,
+  check maintenance, compatibility, license and bundle impact, then record it
+  in docs/ai/DEPENDENCIES.md.
+- Dispose of GPU resources and clean up event listeners.
+- Never update React state per animation frame.
+- Never claim something works without running it. Report real command output.

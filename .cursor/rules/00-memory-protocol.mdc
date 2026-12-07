@@ -1,0 +1,48 @@
+---
+description: Project memory protocol. Read and update docs/ai on every task.
+alwaysApply: true
+---
+
+# Memory Protocol (mandatory)
+
+The repository is the only memory. Chat history is NOT trusted. Never assume
+anything about prior work that is not written in docs/ai.
+
+## At the START of every session or task
+
+1. Read docs/ai/PROJECT_STATE.md.
+2. Read the latest file in docs/ai/sessions/.
+3. Read docs/ai/KNOWN_ISSUES.md and docs/ai/DEPENDENCIES.md.
+4. Open files in implementations/ or decisions/ ONLY if they relate to the
+   current task (use the index in PROJECT_STATE.md).
+5. Reply with: current milestone, last completed work, the next step, and any
+   blockers. Wait for my confirmation before coding.
+
+## DURING a task
+
+- Before changing existing code, find the implementation doc that describes it
+  and read it.
+- If you make an architectural choice, create a decision file from
+  docs/ai/templates/decision.md.
+
+## AFTER finishing each task (before saying "done")
+
+1. Create docs/ai/implementations/NNNN-short-slug.md from the template.
+   NNNN is the next number in sequence.
+2. Update docs/ai/PROJECT_STATE.md (status, index, next step).
+3. Update KNOWN_ISSUES.md and DEPENDENCIES.md if they changed.
+4. Add a line to CHANGELOG.md.
+5. At the end of a session, create docs/ai/sessions/YYYY-MM-DD-sNN.md
+   from the template.
+6. Run typecheck, lint, and relevant tests. Record the actual results in the
+   implementation doc. Never write "tests pass" unless you ran them.
+7. Tell me to commit and push the docs together with the code.
+
+## Rules for the docs
+
+- Be factual. Record what exists, not what is planned. Planned work goes
+  only under "Next steps" or "Incomplete".
+- Keep PROJECT_STATE.md under 100 lines.
+- Never delete old implementation, decision or session files. If something
+  changes, add a new file that supersedes the old one and link them.
+- Use relative file paths and exact package versions.

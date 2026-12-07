@@ -1,0 +1,17 @@
+---
+description: Architecture and dependency rules for MotionForge
+alwaysApply: true
+---
+
+Follow docs/ai/MASTER_PROMPT.md sections 4, 5, 6 and 7.
+
+Hard rules:
+
+- schema -> core -> runtime -> react. Studio uses editor + runtime + core.
+- schema has no React or Three.js. runtime never imports Studio code.
+- The scene JSON document is the source of truth, not React or Three.js state.
+- All edits go through the command system with undo/redo.
+- Never execute code from scene documents or AI output.
+- No circular package dependencies.
+- Work on one milestone subtask at a time. Do not start the next milestone
+  until the current one is verified and recorded in PROJECT_STATE.md.

@@ -1,0 +1,59 @@
+# Project State
+
+Last updated: 2026-12-07
+
+## Current milestone
+
+M1 – Foundation (status: **in progress** — Phase B clear; awaiting go for Phase C)
+
+## Milestone 1 subtask checklist
+
+- [ ] **M1.1** Monorepo + pnpm workspaces + Turborepo + root scripts + `.gitignore`
+- [ ] **M1.2** Shared strict TypeScript config (`tsconfig` base, path refs)
+- [ ] **M1.3** ESLint + Prettier (root + package extends)
+- [ ] **M1.4** `packages/schema` — scene v1 Zod schema + exports (no React/Three)
+- [ ] **M1.5** Schema unit tests (Vitest): valid/invalid documents
+- [ ] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
+- [ ] **M1.7** Core round-trip tests (JSON ↔ typed document)
+- [ ] **M1.8** `packages/runtime` — build scene from document (Three.js only)
+- [ ] **M1.9** Runtime tests + minimal dev harness page (loads JSON in browser)
+- [ ] **M1.10** `apps/studio` — Vite + React + Tailwind shell app
+- [ ] **M1.11** Studio viewport — R3F `Canvas`, perspective camera
+- [ ] **M1.12** Grid, axes helper, ambient + directional light
+- [ ] **M1.13** Document ↔ viewport sync (patch Three.js by object ID; no full rebuild per change)
+- [ ] **M1.14** Create sphere, cube, plane (toolbar or buttons → document)
+- [ ] **M1.15** Object selection (click, highlight, `SelectionStore`)
+- [ ] **M1.16** Transform controls (drag in Three.js, commit transform on release) + serialize/load UI
+
+**M1 verified when:** README §9 Milestone 1 acceptance criteria all checked.
+
+## Last completed work
+
+Phase B re-check (Node 26) — `DEPENDENCIES.md`, `sessions/2026-12-07-s03.md`
+
+## Next step
+
+Human go → **Phase C** M1.1–M1.3 (monorepo, TS, lint + installs).
+
+## Session grouping (approved)
+
+- **M1.1–M1.3** in one session (monorepo, TS, lint + installs).
+- **M1.6 + M1.7** in one session (core + round-trip tests).
+
+## Blockers / open questions
+
+- None for Node toolchain (KI-001 / KI-003 resolved on v26.14.0).
+
+## Index
+
+### Implementations
+
+(none yet)
+
+### Decisions
+
+- 0001 – Milestone 1 plan – `decisions/0001-milestone-1-plan.md`
+
+### Latest session
+
+- `sessions/2026-12-07-s03.md`

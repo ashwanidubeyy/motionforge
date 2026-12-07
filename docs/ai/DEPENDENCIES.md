@@ -1,0 +1,79 @@
+# Dependencies
+
+**Status:** proposed, not installed (researched 2026-12-07 via `npm view`).
+
+**Approved pins:** TypeScript `5.9.3`, Zod `4.6.7` (human approval 2026-12-07).
+
+**Machine toolchain (Phase B re-check, 2026-12-07):** Node.js `v26.14.0` (`~/.nvm/versions/node/v26.14.0`), pnpm `10.30.3`. nvm `default` → `lts/*` → v26.14.0.
+
+## Pinned versions (one row per package)
+
+| Package | Version | License | Used in |
+| ------- | ------- | ------- | ------- |
+| three | 0.187.0 | MIT | runtime, studio |
+| @types/three | 0.187.0 | MIT | runtime, studio |
+| @react-three/fiber | 9.8.2 | MIT | studio |
+| @react-three/drei | 10.7.9 | MIT | studio |
+| react | 19.3.1 | MIT | studio |
+| react-dom | 19.3.1 | MIT | studio |
+| @types/react | 19.3.3 | MIT | studio |
+| @types/react-dom | 19.3.0 | MIT | studio |
+| zustand | 5.1.0 | MIT | studio |
+| zod | 4.6.7 | MIT | schema |
+| vite | 8.4.1 | MIT | studio |
+| @vitejs/plugin-react | 6.3.1 | MIT | studio |
+| tailwindcss | 4.3.5 | MIT | studio |
+| @tailwindcss/vite | 4.3.5 | MIT | studio |
+| typescript | 5.9.3 | Apache-2.0 | root (all packages) |
+| turbo | 2.11.14 | MIT | root |
+| vitest | 5.1.2 | MIT | root, schema, core, runtime |
+| eslint | 10.16.0 | MIT | root |
+| prettier | 3.10.2 | MIT | root |
+| typescript-eslint | 8.74.0 | MIT | root |
+| @types/node | 26.6.11 | MIT | root, packages (Node **26** major) |
+| nanoid | 6.0.2 | MIT | core or studio |
+
+### @types/node vs vite / vitest peers (pinned package versions)
+
+| Consumer | `@types/node` peer (optional) | `@types/node@26.6.11` |
+| -------- | ----------------------------- | ---------------------- |
+| vite@8.4.1 | `^20.19.0 \|\| >=22.12.0` | **OK** (`>=22.12.0`) |
+| vitest@5.1.2 | `^22.0.0 \|\| >=24.0.0` | **OK** (`>=24.0.0`) |
+
+## `engines.node` vs Node v26.14.0 (exact pins)
+
+Checked 2026-12-07 with `npm view <pkg>@<pin> engines`.
+
+| Package | Pin | engines.node | v26.14.0 |
+| ------- | --- | -------------- | -------- |
+| vitest | 5.1.2 | `^22.12.0 \|\| ^24.0.0 \|\| >=26.0.0` | OK (`>=26.0.0`) |
+| nanoid | 6.0.2 | `^22 \|\| ^24 \|\| >=26` | OK (`>=26`) |
+| vite | 8.4.1 | `^20.19.0 \|\| >=22.12.0` | OK |
+| eslint | 10.16.0 | `^20.19.0 \|\| ^22.13.0 \|\| >=24` | OK |
+| typescript-eslint | 8.74.0 | `^18.18.0 \|\| ^20.9.0 \|\| >=21.1.0` | OK |
+| @vitejs/plugin-react | 6.3.1 | `^20.19.0 \|\| >=22.12.0` | OK |
+| turbo | 2.11.14 | (none declared) | OK |
+| tailwindcss | 4.3.5 | (none declared) | OK |
+| @tailwindcss/vite | 4.3.5 | (none declared) | OK |
+| three, @react-three/fiber, @react-three/drei, zod, react-dom | various | (none or trivial) | OK |
+| react | 19.3.1 | `>=0.10.0` | OK |
+| zustand | 5.1.0 | `>=12.20.0` | OK |
+| typescript | 5.9.3 | `>=16.20.0` | OK |
+| prettier | 3.10.2 | `>=14` | OK |
+
+**Conflicts on v26.14.0:** none for pinned packages.
+
+**Suggested root `engines` for Phase C:** `node`: `>=26.14.0` or `^26.14.0` (to match active LTS); align `.nvmrc` with `26.14.0`.
+
+## Peer compatibility summary
+
+- **@react-three/fiber@9.8.2:** `react` / `react-dom` `>=19 <19.4`, `three` `>=0.156`.
+- **@react-three/drei@10.7.9:** `react` / `react-dom` `^19`, `three` `>=0.159`, `@react-three/fiber` `^9.0.0`.
+- **vitest@5.1.2:** `vite` `^6.4.0 \|\| ^7.0.0 \|\| ^8.0.0`.
+- **@vitejs/plugin-react@6.3.1:** `vite` `^8.0.0`.
+- **@tailwindcss/vite@4.3.5:** `vite` `^5.2.0 \|\| ^6 \|\| ^7 \|\| ^8`.
+- **typescript-eslint@8.74.0:** `typescript` `>=4.8.4 <6.1.0`, `eslint` `^8.57.0 \|\| ^9 \|\| ^10`.
+
+## Upgrade policy
+
+Upgrade the 3D stack (three, R3F, drei) together on a branch with full tests. Record installs with date and lockfile commit. Mark **installed** only after `pnpm-lock.yaml` exists.
