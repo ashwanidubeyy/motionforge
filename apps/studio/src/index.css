@@ -1,1 +1,41 @@
 @import "tailwindcss";
+
+@theme {
+  --color-editor-bg: #0a0c10;
+  --color-editor-chrome: #0f1218;
+  --color-editor-panel: #12151c;
+  --color-editor-viewport: #0d1016;
+  --color-editor-border: #252b36;
+  --color-editor-text: #e9ecf1;
+  --color-editor-muted: #8d95a3;
+  --color-editor-focus: #5b9aff;
+
+  --spacing-editor-gutter: 0px;
+
+  --width-panel-left: 15rem;
+  --width-panel-right: 17.5rem;
+  --width-panel-side-min: 11rem;
+  --width-panel-side-max: 22rem;
+
+  --height-timeline-bar: 2rem;
+}
+
+:root {
+  --panel-left-width: var(--width-panel-left);
+  --panel-right-width: var(--width-panel-right);
+  --panel-side-min: var(--width-panel-side-min);
+  --panel-side-max: var(--width-panel-side-max);
+  --timeline-bar-height: var(--height-timeline-bar);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  overflow: hidden;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-editor-focus);
+  outline-offset: 2px;
+}

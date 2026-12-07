@@ -1,12 +1,16 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.9 harness; KI-004 added)
+Last updated: 2026-12-07 (M1.10 Studio shell)
 
 ## Open
 
 ### KI-004 — No automated browser rendering test
 
-- Runtime harness (M1.9) is verified manually in the browser. **Playwright** (or similar) end-to-end rendering smoke test is a future item.
+- Runtime harness (M1.9) and Studio shell (M1.10) rely on manual browser checks. **Playwright** (or similar) smoke tests are a future item.
+
+### KI-005 — eslint-plugin-react vs ESLint 10
+
+- **`eslint-plugin-react@7.37.5`** peer requires `eslint` `^9.7` max. Studio uses **`eslint-plugin-react-hooks@7.1.1`** only until a React plugin supports ESLint 10.
 
 ### KI-002 — Incomplete memory bootstrap
 

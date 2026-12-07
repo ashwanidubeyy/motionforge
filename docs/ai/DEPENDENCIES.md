@@ -28,7 +28,12 @@
 | @tailwindcss/vite | 4.3.5 | MIT | studio |
 | typescript | 5.9.3 | Apache-2.0 | root (all packages) |
 | turbo | 2.11.14 | MIT | root |
-| vitest | 5.1.2 | MIT | root, schema, core, runtime |
+| vitest | 5.1.2 | MIT | root, schema, core, runtime, studio |
+| eslint-plugin-react-hooks | 7.1.1 | MIT | root (Studio ESLint) |
+| @testing-library/react | 16.3.3 | MIT | studio |
+| @testing-library/dom | 10.4.2 | MIT | studio |
+| @testing-library/jest-dom | 8.0.0 | MIT | studio |
+| jsdom | 31.0.1 | MIT | studio |
 | eslint | 10.16.0 | MIT | root |
 | prettier | 3.10.2 | MIT | root |
 | typescript-eslint | 8.74.0 | MIT | root |
@@ -76,6 +81,8 @@ Checked 2026-12-07 with `npm view <pkg>@<pin> engines`.
 - **@vitejs/plugin-react@6.3.1:** `vite` `^8.0.0`.
 - **@tailwindcss/vite@4.3.5:** `vite` `^5.2.0 \|\| ^6 \|\| ^7 \|\| ^8`.
 - **typescript-eslint@8.74.0:** `typescript` `>=4.8.4 <6.1.0`, `eslint` `^8.57.0 \|\| ^9 \|\| ^10`.
+- **eslint-plugin-react-hooks@7.1.1:** `eslint` includes `^10.0.0`. **`eslint-plugin-react@7.37.5` not adopted** (peer stops at ESLint 9.7).
+- **@testing-library/jest-dom@8.0.0:** `vitest` `>=5 <6`; **jsdom@31.0.1** `engines` OK on Node v26.14.0.
 
 ## Upgrade policy
 
