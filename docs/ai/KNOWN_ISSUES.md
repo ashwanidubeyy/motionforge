@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (Milestone 2 planning)
+Last updated: 2026-12-07 (Milestone 2 accepted)
 
 ## Open
 
@@ -28,17 +28,17 @@ Last updated: 2026-12-07 (Milestone 2 planning)
 
 - **`eslint-plugin-react@7.37.5`** peer requires `eslint` `^9.7` max. Studio uses **`eslint-plugin-react-hooks@7.1.1`** only until a React plugin supports ESLint 10.
 
-### KI-011 — Product-showcase fixtures are not in the repo
+### KI-011 — Product-showcase fixtures (verify in git)
 
-- The Milestone 2 brief names `examples/product-showcase/scene.v1-export.json` and `scene.v2-target.json`. On 2026-12-07 they are absent from the working tree and from `git ls-files` (HEAD `4a49f8c`). M2.2 cannot prove a real v1 export until the files are added. Do not replace them with a synthetic export.
+- Paths: `examples/product-showcase/scene.v1-export.json` (real M1 export), `scene.v2-target.json` (v2 car + torus fixes). **Owner committed 2026-12-07** per acceptance of decision 0011. **Docs verification at HEAD `1953b82`:** directory and paths were **not** in `git ls-files` and not on disk—pull/sync and run `git ls-files examples/product-showcase/` before M2.2. Do not use synthetic stand-ins labeled as the M1 export.
 
 ### KI-012 — Settings/camera/light edits still full-rebuild the viewport
 
 - Per decision 0007, `sceneNeedsRebuild` still disposes the handle for settings/cameras/lights/activeCamera changes. Add/remove/replace/reparent patch incrementally again after `0014-scene-bridge-lifecycle`. M2 may add finer-grained light/camera patches (decision 0011 M2.6).
 
-### KI-002 — Incomplete memory bootstrap
+### KI-002 — MASTER_PROMPT bootstrap (verify in git)
 
-- `MASTER_PROMPT.md` is still the memory-setup stub, not the full product prompt. Re-read 2026-12-07: the file has no sections 5, 6, 7, or 12. Milestone 2 planning used README sections 5, 6, 7, 9, 12, and 14.
+- **Owner committed the full `docs/ai/MASTER_PROMPT.md` 2026-12-07** per decision 0011 acceptance. **Docs verification at HEAD `1953b82`:** file is still the 12-line setup stub with no sections 5–7. After the full prompt is on the branch, close KI-002 and treat MASTER_PROMPT §§4–7 as primary architecture memory (same substance as README §5–7 for Milestone 2 scope).
 
 ## Resolved
 

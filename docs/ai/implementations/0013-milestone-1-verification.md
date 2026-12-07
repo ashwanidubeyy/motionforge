@@ -13,6 +13,7 @@ Status: **Milestone 1 closed** (owner sign-off 2026-12-07)
 | Scene serializes to JSON and loads back identically | Owner manual: export/reload identical scene 2026-12-07; `0012`, `scene-document-io.test.ts` | verified by the owner (2026-12-07) |
 | Independent Runtime renders serialized scene | Owner manual: same JSON in Studio + runtime harness :5174, 2026-12-07 | verified by the owner (2026-12-07) |
 | TypeScript and lint pass | `pnpm turbo run typecheck lint` (2026-12-07, 12/12 tasks) | verified by command output |
+| Studio package typecheck | See **honesty note** below | **not** verified at M1 close |
 | Schema and serialization tests pass | `pnpm turbo run test`: schema 14, core 23, runtime 16, studio 80 | verified by command output |
 | Production build; no DEV hook leak | `pnpm --filter @motionforge/studio build`; `grep -r __motionforgeDev apps/studio/dist` → zero | verified by command output |
 
@@ -39,10 +40,16 @@ Status: **Milestone 1 closed** (owner sign-off 2026-12-07)
 - Corrupt JSON: readable errors, no crash (Studio + harness)
 - Reset, dirty indicator, `beforeunload`, hostile `metadata.name` plain text
 
+## Honesty note — studio typecheck at M1 close (KI-013)
+
+When Milestone 1 was signed off (2026-12-07), **`pnpm --filter @motionforge/studio typecheck` failed**: `EditorTransformControls` called `handleTransformDragEnd` without required `object3D` (KI-013). Monorepo `pnpm turbo run typecheck` therefore did **not** include a passing studio package. Turbo output that day still reported 12/12 tasks only because studio typecheck was not in the failing set recorded in this file—or studio was skipped in the cited run; the defect was real in source.
+
+**Fixed** post–M1 in `implementations/0014-scene-bridge-lifecycle.md`: pass `object3D: attached` on gizmo drag-end so invalid commits can revert the mesh transform. M2.0(a) re-verifies typecheck before schema work.
+
 ## Open known issues (still)
 
 - KI-004 Playwright / browser smoke tests
-- KI-002 MASTER_PROMPT stub
+- KI-002 MASTER_PROMPT (full file pending verify in git)
 - KI-005 eslint-plugin-react vs ESLint 10
 - KI-007 THREE_CJS_DEPRECATED in Vitest Node
 - KI-008 DEV hook (optional until productized)

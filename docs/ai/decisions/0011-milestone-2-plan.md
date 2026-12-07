@@ -1,22 +1,21 @@
 # 0011 – Milestone 2 plan
 
 Date: 2026-12-07
-Status: **proposed** (not accepted; no implementation until the owner approves)
+Status: **accepted** (owner 2026-12-07; implementation only per subtasks below)
 
 ## Context
 
-Milestone 1 is closed (`implementations/0013-milestone-1-verification.md`, owner sign-off 2026-12-07, HEAD `4a49f8c`). README Milestone 2 is the professional editor: hierarchy, inspector, geometry, materials, lights, cameras, command system, undo and redo. Accepted when every edit goes through commands, undo and redo work, and one drag is one undo entry.
+Milestone 1 is closed (`implementations/0013-milestone-1-verification.md`, owner sign-off 2026-12-07). README Milestone 2 is the professional editor: hierarchy, inspector, geometry, materials, lights, cameras, command system, undo and redo. Milestone 2 is done when every edit goes through commands, undo and redo work, and one gizmo drag is one undo entry.
 
-`docs/ai/MASTER_PROMPT.md` is still the 16-line setup stub (KI-002). It has no sections 5, 6, 7, or 12. This plan uses README sections 5 (architecture), 6 (scene document), 7 (stack), 9 (Milestone 2), 12 (performance), and 14 (testing), plus the command list in the Milestone 2 brief: add, delete, transform, rename, group, change material, change camera. `PROJECT_STATE.md` had no Milestone 2 backlog before this file.
+**Approved as recommended:** materials shared by id; command objects with before/after payloads; transactions and coalescing; degrees in the inspector; `group` as a schema type; new `@motionforge/editor`; **Tailwind only (no shadcn)**; **localStorage autosave in M2.13**.
 
-Inspection on 2026-12-07 (commands actually run):
+Primary architecture references: `docs/ai/MASTER_PROMPT.md` (when present in git) sections 4–7, else README sections 5–7. Testing discipline: README section 14.
 
-- `node -v` → `v26.14.0`. npm `11.21.3`. No packages installed.
-- Tests: schema **14**, core **23**, runtime **16**, studio **80**. All passed. Studio printed `THREE_CJS_DEPRECATED` (KI-007).
-- `pnpm --filter @motionforge/schema --filter @motionforge/core --filter @motionforge/runtime typecheck` passed.
-- `pnpm --filter @motionforge/studio typecheck` failed: `EditorTransformControls.tsx(59,50)` TS2345, missing `object3D` (KI-013). Lint was not re-run.
+**Fixture and prompt verification (2026-12-07, docs session):** Owner reports committing `examples/product-showcase/scene.v1-export.json`, `examples/product-showcase/scene.v2-target.json`, and the full `docs/ai/MASTER_PROMPT.md`. At **HEAD `1953b82`** in the workspace used for this update, `git ls-files` lists only the 12-line `MASTER_PROMPT.md` stub and **does not** list the showcase JSON paths; the directory is absent on disk. Re-run `git ls-files examples/product-showcase/` after the owner’s commit is on the branch before M2.2. Until then, M2.2 stays blocked in `PROJECT_STATE.md` with a verification note in KI-011.
 
-`examples/product-showcase/` is not in the working tree or in `git ls-files` (KI-011). The v1 export and the car scene could not be reviewed as files.
+**MASTER_PROMPT vs this plan:** A full product prompt does not change the technical choices recorded here if it matches README architecture (schema → core → editor → runtime → Studio). It replaces the KI-002 stub as the memory bootstrap and satisfies `.cursor/rules` that cite MASTER_PROMPT §§4–7. No subtask reorder or schema contract change is required solely because the full prompt landed.
+
+Post–M1 maintenance (`implementations/0014-scene-bridge-lifecycle.md`) addressed part of expanded **M2.0** before coding M2.1; M2.0 acceptance in the checklist still requires explicit sign-off against the criteria below.
 
 ## Options considered (with trade-offs)
 
@@ -142,7 +141,7 @@ New:
 - `materials`: record of `{ id, name, type: "standard", color, emissive, emissiveIntensity, roughness, metalness }`. Roughness and metalness are 0..1. Emissive intensity is finite and ≥ 0. Colors stay `#RRGGBB`.
 - Mesh gains required `materialId`.
 - `group`: `{ id, name, parentId, type: "group", transform, visible }`.
-- Cylinder: `radiusTop`, `radiusBottom` (≥ 0), `height` (non-zero finite), `radialSegments` (integer ≥ 3), `heightSegments` (integer ≥ 1). Three.js `CylinderGeometry` in `three@0.187.0` puts height on Y (`vertex.y = -v * height + halfHeight`, radius in XZ).
+- Cylinder: `radiusTop`, `radiusBottom` (≥ 0), `height` (**> 0**, finite), `radialSegments` (integer ≥ 3), `heightSegments` (integer ≥ 1). Three.js `CylinderGeometry` in `three@0.187.0` puts height on Y (`vertex.y = -v * height + halfHeight`, radius in XZ).
 - Torus: `radius` > 0, `tube` > 0, `radialSegments` (integer ≥ 3, around the tube), `tubularSegments` (integer ≥ 3, around the ring). Confirmed in `node_modules/.pnpm/three@0.187.0/.../TorusGeometry.js`: loop `j` / `radialSegments` drives `v` in `tube * cos(v)` and `tube * sin(v)`; loop `i` / `tubularSegments` drives `u` around the ring. `vertex.z` is only the tube thickness, so the ring stands in the XY plane until `rotation.x` is `π/2`.
 - Directional light gains `position` and `target` (the direction is from position toward target). This matches the camera fields and replaces the hardcoded `(5, 10, 7)` in `LightingManager`.
 - Point light: `color`, `intensity`, `position`, `distance` ≥ 0 (`0` means no limit, Three.js), `decay` ≥ 0.
@@ -158,19 +157,30 @@ v1→v2 migration, lossless:
 
 Opening a migrated document does not set the dirty flag. The next download is schema 2.
 
+**Zod / schema tests (M2.1, each with a failing fixture):**
+
+- Every mesh `materialId` must reference an existing entry in `materials`.
+- Ids must be **unique across** `objects`, `lights`, and `cameras` (no shared id between entity kinds).
+- Material record ids must be unique within `materials`.
+- Cylinder `height` must be **positive** (> 0).
+
 ### What the car file must become
 
-The brief describes a cylinder platform, a box body, cylinder wheels, a torus ring, and two point lights, with no materials. That file is not in the repo, so this is the required shape, not a line-by-line review:
+Target: `examples/product-showcase/scene.v2-target.json` (owner-provided car scene with torus fixes). Migrate `examples/product-showcase/scene.v1-export.json` (real M1 export). Until both are in git, use `packages/schema/src/fixtures/scene-with-primitives.document.json` only for migration smoke tests (M2.1).
 
 - `schemaVersion: 2`.
-- A `materials` record and a `materialId` on every mesh. Roles: platform, body, shared wheel, neon ring. The ring’s material carries the neon `color`, `emissive`, and `emissiveIntensity`. Bloom stays out of scope. The owner sets the hex values; the implementation must not invent them and call them final.
+- A `materials` record and a `materialId` on every mesh. **Owner acceptance palette (final):**
+  - **Platform:** color `#1b2030`, metalness `0.6`, roughness `0.35`.
+  - **Car body and cabin:** color `#2a3150`, metalness `0.8`, roughness `0.25`.
+  - **Wheels (shared material):** color `#0a0a0f`, metalness `0.1`, roughness `0.8`.
+  - **Neon ring:** color `#176bff`, emissive `#176bff`, emissiveIntensity `2.5`, metalness `0`, roughness `0.4`. **Bloom is out of scope until Milestone 4.**
 - The directional light, if the scene has one, gets `position` and `target`. v1 files that omit them receive the migration default above.
 - Point lights get `position`, `distance`, and `decay`.
 - Torus `rotation.x` is `π/2` (about `1.5707963267948966`), which the inspector shows as 90. The number `90` in the document would be 90 radians.
 - `radialSegments` is the tube, `tubularSegments` is the ring.
 - A platform cylinder stays Y-up. A wheel cylinder needs `rotation.x` or `rotation.z` of `±π/2` so the axle is horizontal. Confirm against the file when it is added.
 
-Acceptance for that scene, once the file is valid v2: Studio opens it, the runtime harness renders it, download and open returns the same document. `packages/schema/src/fixtures/scene-with-primitives.document.json` stays a v1 document and is the in-repo migration sample until KI-011 is resolved. The real export test is added when `examples/product-showcase/scene.v1-export.json` is in the repo. Do not synthesize stand-in JSON and label it a Milestone 1 export.
+Acceptance for that scene, once the file is valid v2: Studio opens it, the runtime harness renders it, download and open returns the same document. Materials must match the palette above (tests may assert exact floats and hex). Do not synthesize stand-in JSON and label it a Milestone 1 export.
 
 ### Commands
 
@@ -198,20 +208,28 @@ Gizmo path today: `EditorTransformControls` → `handleTransformDragEnd` → `co
 
 Each one is done only with an implementation doc, real command output, and the manual check. Do not start the next feature subtask until the current one is verified.
 
-#### M2.0 — Restore Studio typecheck
+#### M2.0 — Studio bridge baseline (before schema work)
 
-- **Objective:** `handleTransformDragEnd` receives the attached `Object3D`. KI-013.
-- **Files:** `apps/studio/src/viewport/EditorTransformControls.tsx`. Tests in `transform-commit-guard.test.ts` if the revert path is not already covered with an object.
-- **Acceptance:** `pnpm --filter @motionforge/studio typecheck` exits 0. A failed commit still calls `applyLocalTransformToObject3D` with the attached object.
-- **Verify:** the typecheck command. Manual: scale an object through zero and confirm the banner and the revert, with no console throw.
-- **Risk:** the revert branch is the one that uses `object3D`. The success path already returns before that line.
-- **Depends on:** nothing. Do this at the start of the first coding session, then M2.1. It is a defect repair, not schema work.
+- **Objective:** Trust Studio typecheck and document↔viewport sync before `SCHEMA_VERSION = 2`.
+- **(a) KI-013:** `handleTransformDragEnd` receives the attached `Object3D`; failed commits revert via `applyLocalTransformToObject3D`. May already be done in `0014`; still verify.
+- **(b) SceneBridge handle ownership:** plain TypeScript module (no React/WebGL in the owner), Node tests against a **real** `buildScene` handle:
+  - installing the same handle twice does **not** dispose it;
+  - installing a different handle disposes **only** the old one;
+  - simulated StrictMode (mount → unmount → mount) ends with one live handle and no meshes lost;
+  - after sequences of adds, removes, and transforms, document ids, `objectMap` ids, and meshes under the mounted scene root all match.
+- **(c) `checkSync`:** compares document ids, `objectMap` keys, and **meshes reachable from the mounted scene root** (not ids alone).
+- **(d) M1 verification honesty:** add a note to `implementations/0013-milestone-1-verification.md` that **studio `typecheck` was failing (KI-013)** when Milestone 1 was closed, and what fixed it (`0014`, `EditorTransformControls` `object3D`).
+- **Files:** `apps/studio/src/viewport/` (`SceneBridge`, lifecycle/sync modules), `apps/studio/src/dev/check-sync.ts`, tests named in `0014`; `0013` doc edit only for (d).
+- **Acceptance:** `pnpm --filter @motionforge/studio typecheck` exits 0; studio tests for lifecycle/sync/checkSync pass; criteria (b–c) covered by tests with recorded command output in the M2.0 implementation doc (may reference `0014` if unchanged).
+- **Verify:** `pnpm --filter @motionforge/studio typecheck test`; manual smoke: add one primitive, visible on first add, no `already exists` throw.
+- **Risk:** StrictMode vs dispose-on-cleanup; demand `frameloop` requires post-patch `invalidate`.
+- **Depends on:** nothing. **First coding session:** M2.0 sign-off, then M2.1 in the same session only if M2.0 is already green.
 
 #### M2.1 — Schema v2 and the v1→v2 migration
 
 - **Objective:** the contract above, one default migration step, v1 documents still open.
 - **Packages:** `@motionforge/schema`, `@motionforge/core`. Update `createEmptyScene`, factory geometry, and every test that assumes `schemaVersion === 1` or a mesh without `materialId`.
-- **Acceptance:** v1 fixture migrates and validates as v2; ids, transforms, geometry, hierarchy, cameras, and light color/intensity are unchanged; directional pose is `(5, 10, 7)` toward the origin; one default material is attached; a document that is already v2 is not migrated twice; a newer `schemaVersion` still returns the “newer version of MotionForge” error; cylinder, torus, point, spot, and group validate; unknown keys still fail.
+- **Acceptance:** v1 fixture migrates and validates as v2; ids, transforms, geometry, hierarchy, cameras, and light color/intensity are unchanged; directional pose is `(5, 10, 7)` toward the origin; one default material is attached; a document that is already v2 is not migrated twice; a newer `schemaVersion` still returns the “newer version of MotionForge” error; cylinder, torus, point, spot, and group validate; unknown keys still fail; **schema tests** for materialId references, cross-kind id uniqueness, material id uniqueness, and positive cylinder height (see contract above).
 - **Verify:** `pnpm --filter @motionforge/schema --filter @motionforge/core test`, then `pnpm turbo run typecheck lint test`.
 - **Risk:** shipping `SCHEMA_VERSION = 2` without the registered step breaks Open JSON. Keep both in the same session and the same change.
 - **Depends on:** M2.0 so the turbo typecheck result is meaningful.
@@ -223,16 +241,16 @@ Each one is done only with an implementation doc, real command output, and the m
 - **Files:** `examples/product-showcase/`. Schema or core tests read them from disk.
 - **Acceptance:** a test deserializes the real v1 export to v2 and compares the preserved fields. The car file fails the v1 schema, passes v2, and includes materials, directional pose, torus `rotation.x` of `π/2`, and the segment fields named as above.
 - **Verify:** the new test command printed in the implementation doc.
-- **Risk:** the files are absent (KI-011). Do not invent a replacement export.
-- **Depends on:** M2.1 and the owner adding the files.
-- **Blocked until the files exist.**
+- **Risk:** files absent at HEAD until owner commit is on branch (see Context). Do not invent a replacement export.
+- **Depends on:** M2.1 and `git ls-files` listing both showcase JSON files.
+- **Blocked until fixtures are verified in git.**
 
 #### M2.3 — Runtime geometry and groups
 
 - **Objective:** `GeometryFactory` builds cylinder and torus from the document fields. `ObjectFactory` / `SceneHandle` build a group and parent meshes under it. Replacing geometry disposes the previous geometry.
 - **Package:** `@motionforge/runtime`.
 - **Acceptance:** build tests for cylinder, torus (flat ring via document rotation), and a group with a child. `dispose` and `removeObject` release geometries. The shared default material is still not released on remove (materials land in M2.4).
-- **Verify:** `pnpm --filter @motionforge/runtime test`. Manual later, at M2.12.
+- **Verify:** `pnpm --filter @motionforge/runtime test`. Manual car pass at M2.15.
 - **Risk:** torus segment order. Lock it with a test comment that cites the Three.js loops, and a test that a flat ring’s document rotation is `π/2` on X.
 - **Depends on:** M2.1.
 
@@ -291,16 +309,31 @@ Each one is done only with an implementation doc, real command output, and the m
 - **Risk:** grouping must be one command. Reparent plus a new group as two commands would be two undos.
 - **Depends on:** M2.7, M2.8. Hide/show display depends on M2.6.
 
-#### M2.10 — Inspector
+#### M2.10 — Selection model (lights and cameras)
 
-- **Objective:** the right-hand panel edits the selected object: transform (degrees), geometry parameters, material, light, camera. Scene background is edited here too, so the DEV hook’s `setBackground` has a real control. Empty selection explains itself.
-- **Files:** new inspector components under `apps/studio/src/components/`, Tailwind only, strings in `constants/ui.ts`, colors from existing tokens.
-- **Acceptance:** each control dispatches one command on commit; a slider transaction is one undo entry; degrees round-trip does not rewrite untouched radians; spot angle is degrees on screen and radians in JSON.
-- **Verify:** component tests. Manual: edit x degrees, undo; edit roughness, undo; edit a point light position.
-- **Risk:** wiring sliders to `setDocument` per input event. Forbidden until M2.6, and even then only inside a transaction that does not `setState` the React tree per frame.
-- **Depends on:** M2.6, M2.7, M2.8. Geometry and light controls also need M2.3 and M2.5.
+- **Objective:** generalize selection to `{ kind: "object" | "light" | "camera", id }`. Hierarchy shows **Objects**, **Lights**, and **Cameras** sections. Editor-only **helper icons** for lights live outside the document scene graph (never serialized). Meshes stay document-backed; helpers are Studio-only for picking and gizmos.
+- **Light position edits:** **inspector** fields (M2.12) are the source of truth for `position` / `target` in the document. When a point or spot light (or directional with position) is selected, the **translate gizmo** may attach to the editor helper representing that light’s position (same drag-end commit path as objects, via `setLight` / `setTransform` policy in M2.8—exact command choice in the M2.10 implementation doc). Target vectors edit in the inspector; optional helper for spot/directional target is out of scope unless cheap.
+- **Files:** `selection-store`, `HierarchyPanel`, viewport pick routing, editor helper layer (Studio only).
+- **Acceptance:** select a light from hierarchy or helper icon; inspector (when built) receives correct kind; helpers not present in downloaded JSON; object selection unchanged.
+- **Verify:** studio tests for selection state and hierarchy sections.
+- **Depends on:** M2.9 for hierarchy chrome; blocks **M2.11–M2.12** inspector work.
 
-#### M2.11 — Create the new primitives and lights
+#### M2.11 — Inspector: transform and geometry
+
+- **Objective:** right-hand panel for selected **objects** and **groups**: transform (degrees), geometry parameters (box, sphere, plane, cylinder, torus). Empty selection explains itself.
+- **Files:** inspector components under `apps/studio/src/components/`, Tailwind only, `constants/ui.ts`.
+- **Acceptance:** each control dispatches one command on commit; degrees round-trip does not rewrite untouched radians; geometry edits one undo entry.
+- **Verify:** component tests. Manual: edit X degrees, undo; change cylinder height, undo.
+- **Depends on:** M2.6, M2.7, M2.8, M2.10, M2.3.
+
+#### M2.12 — Inspector: materials, lights, cameras, background
+
+- **Objective:** material assignment and shared material fields; light and camera fields; scene **background** (replaces DEV `setBackground`).
+- **Acceptance:** shared wheel material edits both meshes; spot `angle` shows degrees, stores radians; light position/target via inspector; slider transaction = one undo entry (post M2.6).
+- **Verify:** component tests + manual shared-material and light position checklist.
+- **Depends on:** M2.4, M2.5, M2.6, M2.7, M2.8, M2.10, M2.11.
+
+#### M2.14 — Create the new primitives and lights
 
 - **Objective:** toolbar actions for cylinder, torus, point light, and spot light, through `addObject`.
 - **Files:** `ViewportToolbar.tsx`, core factory kinds, placement helpers (cylinder platform-style Y-up; torus created with `rotation.x = π/2` when the action is “ring”, or Y-up with a clear label — pick one in the implementation and test it).
@@ -308,16 +341,16 @@ Each one is done only with an implementation doc, real command output, and the m
 - **Verify:** toolbar tests. Manual: add each, see it, undo it.
 - **Risk:** a second write path beside the executor.
 - **Depends on:** M2.3, M2.5, M2.8.
-- **Combine:** with M2.9 or M2.10.
+- **Combine:** with M2.9 or M2.11.
 
-#### M2.12 — Car showcase acceptance
+#### M2.15 — Car showcase acceptance
 
 - **Objective:** the valid v2 car document loads in Studio, `buildScene` succeeds in the runtime harness, and download → reload → Open JSON preserves it.
 - **Files:** tests that read `scene.v2-target.json`. Harness already loads JSON; no new app.
 - **Acceptance:** automated migrate/validate/build test plus the manual checklist below.
 - **Verify:** package tests. Manual: Studio and harness (`pnpm --filter @motionforge/runtime harness:dev`, port from that package’s Vite config), same file, then save and open in Studio.
 - **Risk:** fixture still invalid or missing.
-- **Depends on:** M2.2, M2.3, M2.4, M2.5, M2.6, and Open JSON on v2 (M2.1).
+- **Depends on:** M2.2, M2.3, M2.4, M2.5, M2.6, M2.14, and Open JSON on v2 (M2.1). Car materials must match the acceptance palette.
 
 #### M2.13 — Autosave
 
@@ -326,51 +359,52 @@ Each one is done only with an implementation doc, real command output, and the m
 - **Acceptance:** unit tests with a mock storage. Manual: refresh restores the scene; a truncated payload shows an error and a default scene, and the bad payload is still in the quarantine key.
 - **Verify:** those tests and the manual refresh.
 - **Risk:** saving mid-transaction. Save on commit and on replace only.
-- **Depends on:** M2.8. Can move out of Milestone 2 if the owner wants the README acceptance line and nothing more.
-- **Combine:** with M2.12’s manual pass.
+- **Depends on:** M2.8. Not deferred: owner approved for M2.
+- **Combine:** with M2.15’s manual pass when scheduling.
 
-#### M2.14 — Remove the DEV hook
+#### M2.16 — Remove the DEV hook
 
 - **Objective:** delete `window.__motionforgeDev` (KI-008) after the UI covers `addPrimitive`, `removeObject`, `setBackground`, `select`, and `loadFixture` (Open JSON). `checkSync` stays a test helper or goes away with the hook.
 - **Files:** `apps/studio/src/dev/`.
 - **Acceptance:** production build still has zero `__motionforgeDev` matches; dev bundle no longer registers the hook; studio tests do not call it.
 - **Verify:** `pnpm --filter @motionforge/studio build` and `grep -r __motionforgeDev apps/studio/dist apps/studio/src`.
 - **Risk:** removing it before delete and background exist leaves no way to reach those operations.
-- **Depends on:** M2.9 and M2.10.
-- **Combine:** with M2.15.
+- **Depends on:** M2.11, M2.12 (inspector + background).
+- **Combine:** with M2.17.
 
-#### M2.15 — Playwright smoke test
+#### M2.17 — Playwright smoke test
 
-- **Objective:** replace the manual KI-004 loop: add a shape, select it, drag the gizmo, undo, download, reload, open. One Chromium project is enough.
-- **Files:** `tests/e2e/`, root devDependency `@playwright/test@1.65.2` (and `playwright@1.65.2`, already an exact dependency of the test package). Install only in that session, then record the lockfile. `playwright install chromium` is part of that session, not this plan.
-- **Acceptance:** the spec passes locally against `pnpm --filter @motionforge/studio dev` on port 5173. It uses the toolbar, hierarchy, gizmo, undo shortcut, download, and file input. It does not call the DEV hook.
-- **Verify:** the Playwright command, written into the implementation doc with its real output.
-- **Risk:** the gizmo handle is a WebGL control. A drag that misses the handle fails the test. Compute the drag from the known default camera `(4, 3, 6)` and the new object’s placement, and treat a miss as a test bug to fix in that session. This spec does not replace a visual look at the car scene (M2.12).
-- **Depends on:** M2.8, M2.9, M2.14 so the hook is already gone.
-- **Combine:** with M2.14.
+- **Objective:** replace the manual KI-004 loop. One Chromium project is enough.
+- **Files:** `tests/e2e/`, root devDependency `@playwright/test@1.65.2` and `playwright@1.65.2`. Install only in that session; record lockfile. `playwright install chromium` in the same session.
+- **Time-box gizmo drag:** spend a **bounded effort** (implementation doc records wall time, e.g. one session half-day cap) making translate-gizmo drag reliable in CI. If still flaky, **decision:** e2e covers **add, select, undo, download, reload, Open JSON**; **gizmo drag stays manual** (record in a short decision addendum linked from the M2.17 implementation doc). Do not block the milestone on perfect gizmo automation.
+- **Acceptance:** spec passes locally against `pnpm --filter @motionforge/studio dev` on port 5173; no DEV hook; gizmo drag in spec only if reliable within the time-box.
+- **Verify:** Playwright command output in implementation doc.
+- **Risk:** WebGL hit targets. Prefer toolbar/hierarchy/file APIs over brittle canvas coordinates when the gizmo is manual-only.
+- **Depends on:** M2.8, M2.9, M2.16.
+- **Combine:** with M2.16.
 
 ### Order
 
 ```
-M2.0 → M2.1 → M2.2 (when files exist)
-                 ├→ M2.3 → M2.4 → M2.6 → M2.10 → M2.11
+M2.0 → M2.1 → M2.2 (when fixtures in git)
+                 ├→ M2.3 → M2.4 → M2.6 → M2.10 → M2.11 → M2.12
                  ├→ M2.5 → M2.6
                  └→ M2.7 → M2.8 → M2.9 → M2.10
-M2.6 and M2.8 → M2.12
-M2.8 → M2.13
-M2.9 and M2.10 → M2.14 → M2.15
+M2.6, M2.8, M2.14 → M2.15
+M2.8 → M2.13 (autosave)
+M2.11 and M2.12 → M2.16 → M2.17
 ```
 
 Sessions that can be merged:
 
 | Session | Subtasks |
 | --- | --- |
-| First | M2.0, then M2.1. Add M2.2 only if the fixtures are in the tree. |
+| First | M2.0 sign-off, then M2.1. M2.2 when showcase files verify in git. |
 | Runtime | M2.3 and M2.4. M2.5 with M2.6. |
-| Commands | M2.7 and M2.8 for add, delete, and transform. Remaining commands immediately after if the tests stay small. |
-| UI | M2.9, M2.10, M2.11. Split the inspector into transform-only and then materials/lights/cameras if the session runs long. |
-| Acceptance | M2.12 and M2.13. |
-| Browser | M2.14 and M2.15. |
+| Commands | M2.7 and M2.8. Remaining commands if tests stay small. |
+| UI | M2.9, M2.10, M2.11, M2.12. M2.14 toolbar can follow M2.11. |
+| Acceptance | M2.15 and M2.13. |
+| Browser | M2.16 and M2.17. |
 
 M2.7 can run in parallel with M2.3–M2.5. Studio wiring waits for both.
 
@@ -388,12 +422,12 @@ M2.7 can run in parallel with M2.3–M2.5. Studio wiring waits for both.
 
 ## Consequences
 
-- No package, schema, or lockfile change belongs to this planning session.
-- Approving this file accepts the recommendations above. Override any of them before M2.1; the schema contract is the expensive one to change later.
-- KI-011 blocks M2.2 and the “real export” test. M2.1 can still use `scene-with-primitives.document.json`.
-- KI-012 is scheduled as M2.6. KI-013 is scheduled as M2.0. KI-004 is M2.15. KI-008 is M2.14. KI-009 is M2.13. KI-010 is re-checked during M2.8.
-- `@playwright/test@1.65.2` is proposed, not installed. shadcn and `idb` were researched and are not proposed for install.
-- Next session starts by reading this file and `PROJECT_STATE.md`, then waits if the status is still `proposed`.
+- Milestone 2 implementation proceeds per subtasks; schema contract changes only in M2.1+.
+- KI-011: unblock M2.2 when showcase files appear in `git ls-files`.
+- KI-012 → M2.6; KI-013 → M2.0(a); KI-004 → M2.17; KI-008 → M2.16; KI-009 → M2.13; KI-010 re-checked in M2.8.
+- KI-002 → close when full `MASTER_PROMPT.md` is verified in git (see Context).
+- `@playwright/test@1.65.2` installs in M2.17 only. shadcn not used. `idb` not proposed.
+- Next coding session: read this file and `PROJECT_STATE.md`; start at M2.0 or M2.1 per checklist.
 
 ## Dependency research
 

@@ -4,7 +4,7 @@
 
 ### Milestone 2
 
-- Planning only: `docs/ai/decisions/0011-milestone-2-plan.md`. No schema, package, or dependency install.
+- Milestone 2 plan **accepted** (owner 2026-12-07): `docs/ai/decisions/0011-milestone-2-plan.md`. Docs-only session `sessions/2026-12-07-s19.md`. No schema, package, or dependency install in that session.
 
 ### Milestone 1
 
