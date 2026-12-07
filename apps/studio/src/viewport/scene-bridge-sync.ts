@@ -46,13 +46,13 @@ export function operationsNeedFullRebuild(
   syncedDocument: SceneDocument,
   operations: SceneOperation[],
 ): boolean {
-  if (!operationsAreTransformOnly(operations)) {
-    return true;
-  }
   if (!handleMatchesDocument(handle, syncedDocument)) {
     return true;
   }
   for (const operation of operations) {
+    if (operation.type === "rebuild") {
+      return true;
+    }
     if (
       operation.type === "add" &&
       handle.objectMap.has(operation.object.id)

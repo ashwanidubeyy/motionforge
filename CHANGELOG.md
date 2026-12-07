@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Milestone 2
+
+- Planning only: `docs/ai/decisions/0011-milestone-2-plan.md`. No schema, package, or dependency install.
+
 ### Milestone 1
 
 - **Milestone 1 complete** — owner end-to-end verification 2026-12-07 (`0013-milestone-1-verification.md`).
@@ -25,7 +29,8 @@
 - Save/load/reset: Download JSON, Open JSON, New scene, dirty indicator, beforeunload guard, `applyDocumentReplace` path (M1.16B).
 - Fix Studio crash on Open JSON: SceneBridge resync on mount / `editorCameraEpoch`, wholesale scene diff rebuild; TransformControls uses `getHelper()` for Three 0.187.
 - Fix primitives missing in viewport: remove stale `replaceBridgeFromDocument` on SceneBridge mount that could overwrite incremental adds.
-- SceneBridge sync hardening: synced-document ref, full rebuild on structural edits, dispose guard, gizmo-drag deferral.
+- SceneBridge sync hardening: `SceneHandleLifecycleOwner`, `planDocumentSync`, stale-sync rebuild guard; incremental add/remove restored (decision 0007); `checkSync` empty-handle detection (`0014-scene-bridge-lifecycle.md`).
+- Fix studio typecheck: gizmo drag-end passes `object3D` for transform revert path (KI-013).
 - Transform gizmo: `getHelper()` + `useFrame` camera sync; commit on `dragging-changed` for scale/rotate.
 
 ### Changed

@@ -87,6 +87,37 @@ Checked 2026-12-07 with `npm view <pkg>@<pin> engines`.
 - **eslint-plugin-react-hooks@7.1.1:** `eslint` includes `^10.0.0`. **`eslint-plugin-react@7.37.5` not adopted** (peer stops at ESLint 9.7).
 - **@testing-library/jest-dom@8.0.0:** `vitest` `>=5 <6`; **jsdom@31.0.1** `engines` OK on Node v26.14.0.
 
+## Proposed, not installed (Milestone 2 plan, 2026-12-07)
+
+Nothing in this section is in `pnpm-lock.yaml`. Do not install until the owner approves `decisions/0011-milestone-2-plan.md` and the Playwright subtask (M2.15) starts.
+
+`npm view` on 2026-12-07, Node `v26.14.0`, npm `11.21.3`. `dist-tags.latest` only. No alpha, beta, rc, or canary.
+
+| Package | Version | License | engines.node | Peers vs current pins | Role |
+| ------- | ------- | ------- | ------------ | --------------------- | ---- |
+| @playwright/test | 1.65.2 | Apache-2.0 | `>=20` (v26.14.0 OK) | none | **proposed** root devDependency for M2.15 |
+| playwright | 1.65.2 | Apache-2.0 | `>=20` (v26.14.0 OK) | none; exact dependency of `@playwright/test@1.65.2` | **proposed** pin beside the test package |
+
+### Researched, not proposed for install
+
+The plan keeps the inspector on Tailwind 4 and autosave on `localStorage`. These versions are recorded so a later approval can pin them without repeating the lookup.
+
+| Package | Latest stable | License | engines / peers | Note |
+| ------- | ------------- | ------- | --------------- | ---- |
+| shadcn | 4.24.1 | MIT | `node >=20.18.1` (v26.14.0 OK). No peer deps. Depends on `zod: ^4.2.0` (our `zod@4.6.7` satisfies). | CLI only. Not a runtime library. |
+| radix-ui | 1.8.3 | MIT | peers `react` / `react-dom` include `^19` (our `19.3.1` OK). `sideEffects: false`. | Depends on the full `@radix-ui/react-*` set. |
+| class-variance-authority | 0.7.1 | Apache-2.0 | no engines, no peers. Depends on `clsx: ^2.1.1`. | |
+| clsx | 2.1.1 | MIT | `node >=6` | |
+| tailwind-merge | 3.7.3 | MIT | no engines, no peers | |
+| lucide-react | 1.88.0 | ISC | peer `react` includes `^19.0.0` (our `19.3.1` OK) | The shadcn v4 sample app pins `0.474.0`, which is older than `latest`. |
+| tw-animate-css | 1.4.0 | MIT | no engines, no peers | Describes itself as Tailwind CSS v4 compatible. |
+| @radix-ui/react-slot | 1.5.2 | MIT | React 16–19 peer, includes our `19.3.1` | Pulled by `radix-ui@1.8.3` anyway. |
+| @radix-ui/react-label | 2.1.19 | MIT | same React peer | |
+| @radix-ui/react-slider | 1.6.3 | MIT | same React peer | |
+| idb | 8.0.4 | ISC | no engines, no peers | IndexedDB helper. Not used if autosave stays on `localStorage`. |
+
+Raw `npm view` transcripts: `decisions/0011-milestone-2-plan.md`, section “Dependency research”.
+
 ## Upgrade policy
 
 Upgrade the 3D stack (three, R3F, drei) together on a branch with full tests. Record installs with date and lockfile commit. Mark **installed** only after `pnpm-lock.yaml` exists.

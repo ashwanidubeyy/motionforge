@@ -59,6 +59,7 @@ export function EditorTransformControls() {
       const guardResult = handleTransformDragEnd({
         document: useSceneStore.getState().document,
         objectId,
+        object3D: attached,
         proposed,
       });
       if (guardResult.kind === "reverted") {

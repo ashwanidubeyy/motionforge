@@ -25,6 +25,25 @@ describe("scene-bridge-sync", () => {
     built.data.dispose();
   });
 
+  it("allows patch when adding to an empty synced scene that matches the handle", () => {
+    const empty = createDefaultScene();
+    const built = buildScene(empty);
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    const withCube = addPrimitiveToScene(empty, "cube");
+    expect(withCube.ok).toBe(true);
+    if (!withCube.ok) {
+      return;
+    }
+    const operations = diffScenes(empty, withCube.data);
+    expect(
+      operationsNeedFullRebuild(built.data, empty, operations),
+    ).toBe(false);
+    built.data.dispose();
+  });
+
   it("requires rebuild when add ops target ids already on the handle", () => {
     const empty = createDefaultScene();
     const withCube = addPrimitiveToScene(empty, "cube");

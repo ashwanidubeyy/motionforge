@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.16B save/load)
+Last updated: 2026-12-07 (Milestone 2 planning)
 
 ## Open
 
@@ -28,9 +28,17 @@ Last updated: 2026-12-07 (M1.16B save/load)
 
 - **`eslint-plugin-react@7.37.5`** peer requires `eslint` `^9.7` max. Studio uses **`eslint-plugin-react-hooks@7.1.1`** only until a React plugin supports ESLint 10.
 
+### KI-011 — Product-showcase fixtures are not in the repo
+
+- The Milestone 2 brief names `examples/product-showcase/scene.v1-export.json` and `scene.v2-target.json`. On 2026-12-07 they are absent from the working tree and from `git ls-files` (HEAD `4a49f8c`). M2.2 cannot prove a real v1 export until the files are added. Do not replace them with a synthetic export.
+
+### KI-012 — Settings/camera/light edits still full-rebuild the viewport
+
+- Per decision 0007, `sceneNeedsRebuild` still disposes the handle for settings/cameras/lights/activeCamera changes. Add/remove/replace/reparent patch incrementally again after `0014-scene-bridge-lifecycle`. M2 may add finer-grained light/camera patches (decision 0011 M2.6).
+
 ### KI-002 — Incomplete memory bootstrap
 
-- `MASTER_PROMPT.md` is still the memory-setup stub, not the full product prompt.
+- `MASTER_PROMPT.md` is still the memory-setup stub, not the full product prompt. Re-read 2026-12-07: the file has no sections 5, 6, 7, or 12. Milestone 2 planning used README sections 5, 6, 7, 9, 12, and 14.
 
 ## Resolved
 
@@ -45,3 +53,7 @@ Pinned **`@types/node@26.6.11`** (Node 26 major) satisfies vite and vitest optio
 ### KI-006 — Temporary Studio viewport lights (resolved 2026-12-07)
 
 - Removed with M1.13; document lights come from `buildScene` / `SceneHandle`.
+
+### KI-013 — Studio typecheck fails: gizmo commit omits `object3D` (resolved 2026-12-07)
+
+- `EditorTransformControls.tsx` now passes `object3D: attached` into `handleTransformDragEnd` so invalid commits can revert the mesh transform.
