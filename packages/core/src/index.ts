@@ -1,1 +1,22 @@
-export const CORE_PACKAGE_VERSION = "0.0.0" as const;
+export { canonicalJsonStringify } from "./canonical-json.js";
+export type { CoreError, CoreResult } from "./results.js";
+export { coreErr, coreOk, singleCoreError } from "./results.js";
+export {
+  SceneMigrationManager,
+  type SceneMigrationStep,
+} from "./scene-migration-manager.js";
+export { serializeScene } from "./scene-serializer.js";
+export {
+  deserializeScene,
+  type DeserializeSceneOptions,
+} from "./scene-deserializer.js";
+export {
+  createDefaultScene,
+  createPrimitiveObject,
+  defaultFactoryDeps,
+  type Clock,
+  type CreatePrimitiveObjectOptions,
+  type FactoryDeps,
+  type IdGenerator,
+  type PrimitiveKind,
+} from "./scene-factory.js";

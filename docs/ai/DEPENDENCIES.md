@@ -32,7 +32,7 @@
 | typescript-eslint | 8.74.0 | MIT | root |
 | @eslint/js | 10.0.1 | MIT | root (flat ESLint config) |
 | @types/node | 26.6.11 | MIT | root (Node **26** major) |
-| nanoid | 6.0.2 | MIT | core |
+| nanoid | 6.0.2 | MIT | core (primitive IDs via factory) |
 
 ### @types/node vs vite / vitest peers (pinned package versions)
 

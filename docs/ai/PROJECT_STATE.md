@@ -13,8 +13,8 @@ M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 - [x] **M1.3** ESLint + Prettier (root + package extends)
 - [x] **M1.4** `packages/schema` — scene v1 Zod schema + exports (no React/Three)
 - [x] **M1.5** Schema unit tests (Vitest): valid/invalid documents
-- [ ] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
-- [ ] **M1.7** Core round-trip tests (JSON ↔ typed document)
+- [x] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
+- [x] **M1.7** Core round-trip tests (JSON ↔ typed document)
 - [ ] **M1.8** `packages/runtime` — build scene from document (Three.js only)
 - [ ] **M1.9** Runtime tests + minimal dev harness page (loads JSON in browser)
 - [ ] **M1.10** `apps/studio` — Vite + React + Tailwind shell app
@@ -29,11 +29,11 @@ M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 
 ## Last completed work
 
-M1.4–M1.5 scene schema v1 — `implementations/0002-scene-schema-v1.md`
+M1.6–M1.7 core serialization — `implementations/0003-core-serialization.md`
 
 ## Next step
 
-**M1.6 + M1.7** — core package + round-trip tests (one session).
+**M1.8** — `packages/runtime` build scene from document (Three.js only).
 
 ## Session grouping (approved)
 
@@ -50,12 +50,14 @@ M1.4–M1.5 scene schema v1 — `implementations/0002-scene-schema-v1.md`
 
 - 0001 – monorepo tooling – `implementations/0001-monorepo-tooling.md`
 - 0002 – scene schema v1 – `implementations/0002-scene-schema-v1.md`
+- 0003 – core serialization – `implementations/0003-core-serialization.md`
 
 ### Decisions
 
 - 0001 – Milestone 1 plan – `decisions/0001-milestone-1-plan.md`
 - 0002 – Flat structure and rotation – `decisions/0002-scene-document-flat-structure-and-rotation.md`
+- 0003 – Core migration and results – `decisions/0003-core-migration-and-result-types.md`
 
 ### Latest session
 
-- `sessions/2026-12-07-s05.md`
+- `sessions/2026-12-07-s06.md`
