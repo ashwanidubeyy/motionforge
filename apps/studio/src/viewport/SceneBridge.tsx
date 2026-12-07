@@ -1,8 +1,10 @@
 import { buildScene, type SceneHandle } from "@motionforge/runtime";
-import { useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState } from "react";
+import { type ThreeEvent, useThree } from "@react-three/fiber";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Color, type Scene } from "three";
+import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
+import { findDocumentObjectId } from "./find-document-object-id";
 import { applyOperations } from "./scene-sync/apply-operations";
 import { diffScenes } from "./scene-sync/diff-scenes";
 import { setActiveSceneHandle } from "./scene-bridge-registry";
@@ -95,9 +97,22 @@ export function SceneBridge() {
     };
   }, [invalidate, rootScene]);
 
+  const handleSceneClick = useCallback(
+    (event: ThreeEvent<MouseEvent>) => {
+      event.stopPropagation();
+      const documentId = findDocumentObjectId(event.object);
+      if (documentId === null) {
+        return;
+      }
+      useSelectionStore.getState().select(documentId);
+      invalidate();
+    },
+    [invalidate],
+  );
+
   if (bridge.scene === null) {
     return null;
   }
 
-  return <primitive object={bridge.scene} />;
+  return <primitive object={bridge.scene} onClick={handleSceneClick} />;
 }

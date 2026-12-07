@@ -1,3 +1,6 @@
+import { useEffect } from "react";
+import { useSelectionEscape } from "../hooks/use-selection-escape";
+import { bindSelectionDocumentSync } from "../selection/selection-document-sync";
 import { UI } from "../constants/ui";
 import { SidePanel } from "./SidePanel";
 import { TimelinePanel } from "./TimelinePanel";
@@ -6,6 +9,12 @@ import { CenterColumn } from "./CenterColumn";
 import { HierarchyPanel } from "./HierarchyPanel";
 
 export function EditorShell() {
+  useSelectionEscape();
+
+  useEffect(() => {
+    return bindSelectionDocumentSync();
+  }, []);
+
   return (
     <div className="grid h-dvh w-full grid-rows-[auto_1fr_auto] overflow-hidden bg-editor-bg text-editor-text">
       <div className="col-span-full">

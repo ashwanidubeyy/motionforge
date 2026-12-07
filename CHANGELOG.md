@@ -13,7 +13,8 @@
 - Studio R3F viewport with editor camera, Drei grid/axes, WebGL2 gate, demand frameloop — M1.11–M1.12 complete (`implementations/0007-studio-viewport.md`).
 - Document ↔ viewport bridge: SceneStore, diff/apply sync, SceneBridge, core edit helpers, DEV `checkSync` — M1.13 complete (`implementations/0008-document-viewport-bridge.md`).
 - Runtime tests for `replaceObject`, `reparentObject`, `setBackgroundColor` — 16 runtime Vitest tests total.
-- Create primitives toolbar, hierarchy panel, single `addPrimitiveFromToolbar` write path — M1.14 (`implementations/0009-create-primitives-hierarchy.md`; manual verification pending).
+- Create primitives toolbar, hierarchy panel, single `addPrimitiveFromToolbar` write path — M1.14 complete (`implementations/0009-create-primitives-hierarchy.md`).
+- Object selection: SelectionStore, viewport picking, BoxHelper outline, hierarchy tree selection — M1.15 (`implementations/0010-object-selection.md`; manual verification pending).
 
 ### Changed
 

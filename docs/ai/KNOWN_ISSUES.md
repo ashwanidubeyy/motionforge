@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.14 primitives)
+Last updated: 2026-12-07 (M1.15 selection)
 
 ## Open
 

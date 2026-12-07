@@ -1,5 +1,6 @@
 import { Canvas } from "@react-three/fiber";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
+import { useSelectionStore } from "../stores/selection-store";
 import type { EditorCameraConfig } from "./editor-camera-config";
 import { EditorAxes } from "./EditorAxes";
 import { EditorCamera } from "./EditorCamera";
@@ -7,6 +8,7 @@ import { EditorGrid } from "./EditorGrid";
 import { readEditorViewportTheme } from "./editor-theme";
 import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
 import { SceneBridge } from "./SceneBridge";
+import { SelectionHighlight } from "./SelectionHighlight";
 
 type ViewportCanvasProps = {
   cameraConfig: EditorCameraConfig;
@@ -21,12 +23,19 @@ export function ViewportCanvas({
 }: ViewportCanvasProps) {
   const gridTheme = useMemo(() => readEditorViewportTheme(), []);
 
+  const handlePointerMissed = useCallback(() => {
+    if (useSelectionStore.getState().selectedObjectId !== null) {
+      useSelectionStore.getState().clear();
+    }
+  }, []);
+
   return (
     <Canvas
       className="absolute inset-0 touch-none"
       frameloop="demand"
       dpr={[1, 2]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
+      onPointerMissed={handlePointerMissed}
       onCreated={({ gl }) => {
         gl.setClearColor(cameraConfig.backgroundColor);
       }}
@@ -38,6 +47,7 @@ export function ViewportCanvas({
       <color attach="background" args={[cameraConfig.backgroundColor]} />
       <EditorCamera config={cameraConfig} />
       <SceneBridge />
+      <SelectionHighlight />
       <EditorGrid theme={gridTheme} />
       <EditorAxes />
     </Canvas>

@@ -4,10 +4,12 @@ import {
   createDefaultScene,
   createPrimitiveObject,
 } from "@motionforge/core";
+import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { UI } from "../constants/ui";
 import { useSceneStore } from "../stores/scene-store";
+import { useSelectionStore } from "../stores/selection-store";
 import { HierarchyPanel } from "./HierarchyPanel";
 
 function renderHierarchy(document = useSceneStore.getState().document) {
@@ -15,6 +17,14 @@ function renderHierarchy(document = useSceneStore.getState().document) {
   const view = render(<HierarchyPanel />);
   return { ...view, queries: within(view.container) };
 }
+
+beforeEach(() => {
+  useSelectionStore.setState({
+    selectedObjectId: null,
+    select: useSelectionStore.getState().select,
+    clear: useSelectionStore.getState().clear,
+  });
+});
 
 describe("HierarchyPanel", () => {
   it("shows the empty state when there are no objects", () => {
@@ -64,5 +74,74 @@ describe("HierarchyPanel", () => {
     const { queries } = renderHierarchy(withChild.data);
     expect(queries.getByText(/Parent/)).toBeInTheDocument();
     expect(queries.getByText(/Child/)).toBeInTheDocument();
+  });
+
+  it("selects a row on click and sets aria-selected", async () => {
+    const user = userEvent.setup();
+    let document = createDefaultScene();
+    const first = addPrimitiveToScene(document, "sphere", { name: "PickMe" });
+    expect(first.ok).toBe(true);
+    if (!first.ok) {
+      return;
+    }
+    document = first.data;
+    const objectId = document.rootIds[0];
+    expect(objectId).toBeDefined();
+    if (objectId === undefined) {
+      return;
+    }
+    const { queries } = renderHierarchy(document);
+    const row = queries.getByRole("treeitem", {
+      name: UI.hierarchy.rowLabel("PickMe", "sphere"),
+    });
+    await user.click(row);
+    expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
+    expect(row).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("selects a row with keyboard Enter", async () => {
+    const user = userEvent.setup();
+    const added = addPrimitiveToScene(createDefaultScene(), "cube", {
+      name: "KeyTarget",
+    });
+    expect(added.ok).toBe(true);
+    if (!added.ok) {
+      return;
+    }
+    const objectId = added.data.rootIds[0];
+    expect(objectId).toBeDefined();
+    if (objectId === undefined) {
+      return;
+    }
+    const { queries } = renderHierarchy(added.data);
+    const row = queries.getByRole("treeitem", {
+      name: UI.hierarchy.rowLabel("KeyTarget", "box"),
+    });
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
+  });
+
+  it("selects a row with keyboard Space", async () => {
+    const user = userEvent.setup();
+    const added = addPrimitiveToScene(createDefaultScene(), "plane", {
+      name: "SpaceTarget",
+    });
+    expect(added.ok).toBe(true);
+    if (!added.ok) {
+      return;
+    }
+    const objectId = added.data.rootIds[0];
+    expect(objectId).toBeDefined();
+    if (objectId === undefined) {
+      return;
+    }
+    const { queries } = renderHierarchy(added.data);
+    const row = queries.getByRole("treeitem", {
+      name: UI.hierarchy.rowLabel("SpaceTarget", "plane"),
+    });
+    row.focus();
+    await user.keyboard(" ");
+    expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
   });
 });

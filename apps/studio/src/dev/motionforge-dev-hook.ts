@@ -7,6 +7,7 @@ import {
 import { validateSceneDocument } from "@motionforge/schema";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
 import type { PrimitiveKind } from "@motionforge/core";
+import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import { getActiveSceneHandle } from "../viewport/scene-bridge-registry";
 import { checkDocumentHandleSync, type SyncCheckResult } from "./check-sync";
@@ -18,6 +19,7 @@ export type MotionforgeDevApi = {
   removeObject: (id: string) => void;
   setBackground: (hex: string) => void;
   checkSync: () => SyncCheckResult;
+  select: (id: string) => void;
 };
 
 function applyDocumentResult(
@@ -70,7 +72,15 @@ export function registerMotionforgeDevHook(): void {
       return checkDocumentHandleSync(
         useSceneStore.getState().document,
         getActiveSceneHandle(),
+        useSelectionStore.getState().selectedObjectId,
       );
+    },
+    select: (id) => {
+      if (useSceneStore.getState().document.objects[id] === undefined) {
+        console.error(`motionforge dev: unknown object "${id}"`);
+        return;
+      }
+      useSelectionStore.getState().select(id);
     },
   };
   window.__motionforgeDev = api;

@@ -3,6 +3,13 @@ export type EditorViewportTheme = {
   gridSection: string;
 };
 
+export function readSelectionOutlineColor(): string {
+  const styles = getComputedStyle(document.documentElement);
+  return (
+    styles.getPropertyValue("--color-editor-selection").trim() || "#5b9aff"
+  );
+}
+
 export function readEditorViewportTheme(): EditorViewportTheme {
   const styles = getComputedStyle(document.documentElement);
   return {

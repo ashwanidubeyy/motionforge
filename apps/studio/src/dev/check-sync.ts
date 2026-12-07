@@ -2,9 +2,13 @@ import type { SceneDocument } from "@motionforge/schema";
 import { Mesh } from "three";
 import type { SceneHandle } from "@motionforge/runtime";
 
+export type SyncCheckPayload = {
+  selectedObjectId: string | null;
+};
+
 export type SyncCheckResult =
-  | { ok: true }
-  | { ok: false; mismatches: string[] };
+  | ({ ok: true } & SyncCheckPayload)
+  | ({ ok: false; mismatches: string[] } & SyncCheckPayload);
 
 function meshIdsInScene(handle: SceneHandle): Set<string> {
   const ids = new Set<string>();
@@ -22,9 +26,14 @@ function meshIdsInScene(handle: SceneHandle): Set<string> {
 export function checkDocumentHandleSync(
   document: SceneDocument,
   handle: SceneHandle | null,
+  selectedObjectId: string | null,
 ): SyncCheckResult {
   if (handle === null) {
-    return { ok: false, mismatches: ["No active SceneHandle registered"] };
+    return {
+      ok: false,
+      mismatches: ["No active SceneHandle registered"],
+      selectedObjectId,
+    };
   }
 
   const mismatches: string[] = [];
@@ -58,7 +67,7 @@ export function checkDocumentHandleSync(
   }
 
   if (mismatches.length > 0) {
-    return { ok: false, mismatches };
+    return { ok: false, mismatches, selectedObjectId };
   }
-  return { ok: true };
+  return { ok: true, selectedObjectId };
 }

@@ -22,5 +22,7 @@ export const UI = {
   },
   hierarchy: {
     empty: "No objects yet. Use the toolbar to add a shape.",
+    treeLabel: "Scene hierarchy",
+    rowLabel: (name: string, kind: string) => `${name}, ${kind}`,
   },
 } as const;
