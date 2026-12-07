@@ -5,6 +5,7 @@
 ### Milestone 2
 
 - Milestone 2 plan **accepted** (owner 2026-12-07): `docs/ai/decisions/0011-milestone-2-plan.md`. Docs-only session `sessions/2026-12-07-s19.md`. No schema, package, or dependency install in that session.
+- **M2.0** SceneBridge baseline and studio typecheck (`0014-m2-0-typecheck-and-bridge.md`): KI-013, lifecycle/checkSync tests, incremental mesh sync; awaiting owner manual verification.
 
 ### Milestone 1
 

@@ -44,7 +44,7 @@ Status: **Milestone 1 closed** (owner sign-off 2026-12-07)
 
 When Milestone 1 was signed off (2026-12-07), **`pnpm --filter @motionforge/studio typecheck` failed**: `EditorTransformControls` called `handleTransformDragEnd` without required `object3D` (KI-013). Monorepo `pnpm turbo run typecheck` therefore did **not** include a passing studio package. Turbo output that day still reported 12/12 tasks only because studio typecheck was not in the failing set recorded in this file—or studio was skipped in the cited run; the defect was real in source.
 
-**Fixed** post–M1 in `implementations/0014-scene-bridge-lifecycle.md`: pass `object3D: attached` on gizmo drag-end so invalid commits can revert the mesh transform. M2.0(a) re-verifies typecheck before schema work.
+**Fixed** post–M1; **M2.0 signed off in code** in `implementations/0014-m2-0-typecheck-and-bridge.md` (see also `0014-scene-bridge-lifecycle.md`).
 
 ## Open known issues (still)
 

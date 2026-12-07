@@ -63,4 +63,29 @@ describe("checkDocumentHandleSync", () => {
       result.mismatches.some((line) => line.includes("objectMap is empty")),
     ).toBe(true);
   });
+
+  it("reproduces empty-viewport desync then passes after a fresh handle is built", () => {
+    const withCube = addPrimitiveToScene(createDefaultScene(), "cube");
+    expect(withCube.ok).toBe(true);
+    if (!withCube.ok) {
+      return;
+    }
+    const disposed = buildScene(withCube.data);
+    expect(disposed.ok).toBe(true);
+    if (!disposed.ok) {
+      return;
+    }
+    disposed.data.dispose();
+    const broken = checkDocumentHandleSync(withCube.data, disposed.data, null);
+    expect(broken.ok).toBe(false);
+
+    const healed = buildScene(withCube.data);
+    expect(healed.ok).toBe(true);
+    if (!healed.ok) {
+      return;
+    }
+    const fixed = checkDocumentHandleSync(withCube.data, healed.data, null);
+    expect(fixed.ok).toBe(true);
+    healed.data.dispose();
+  });
 });

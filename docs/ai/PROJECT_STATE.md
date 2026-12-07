@@ -4,51 +4,33 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-**Milestone 2 – Professional editor: accepted, not started.**
+**Milestone 2 – Professional editor: M2.0 done in code; owner manual pending.**
 
-Plan: `decisions/0011-milestone-2-plan.md` (status: **accepted**, owner 2026-12-07).
-
-Milestone 1 closed (`implementations/0013-milestone-1-verification.md`).
+Plan: `decisions/0011-milestone-2-plan.md` (accepted).
 
 ## Milestone 2 checklist
 
-Detail in decision 0011. Start coding only after owner confirms showcase files + `MASTER_PROMPT.md` on branch (`git ls-files`).
-
-- [ ] **M2.0** Bridge baseline: KI-013, lifecycle module + Node tests, checkSync meshes, 0013 honesty note
-- [ ] **M2.1** Schema v2, migration, validation tests (materialId, id uniqueness, cylinder height)
-- [ ] **M2.2** Showcase fixtures in git → migrate v1 export; v2 car + palette
-- [ ] **M2.3** Runtime cylinder, torus, group
-- [ ] **M2.4** Runtime shared materials
-- [ ] **M2.5** Runtime point, spot, directional pose
-- [ ] **M2.6** Id patch non-transform edits (KI-012)
-- [ ] **M2.7** `@motionforge/editor` commands + history
-- [ ] **M2.8** Studio executor; one gizmo undo per drag
-- [ ] **M2.9** Hierarchy: rename, delete, group, reparent, show, hide
-- [ ] **M2.10** Selection: object | light | camera; hierarchy sections; light helpers
-- [ ] **M2.11** Inspector: transform + geometry (degrees)
-- [ ] **M2.12** Inspector: materials, lights, cameras, background
-- [ ] **M2.13** localStorage autosave (owner-approved)
-- [ ] **M2.14** Toolbar: cylinder, torus, point, spot lights
-- [ ] **M2.15** Car scene Studio + harness; palette acceptance
-- [ ] **M2.16** Remove DEV hook (KI-008)
-- [ ] **M2.17** Playwright smoke; gizmo drag time-boxed (KI-004)
+- [x] **M2.0** implemented, awaiting manual verification (`implementations/0014-m2-0-typecheck-and-bridge.md`)
+- [ ] **M2.1** Schema v2 + migration (do not start until M2.0 manual sign-off)
+- [ ] **M2.2** Showcase: `scene.v1-export.json`, `scene.v2-target.json` (KI-011; `car.json` in git)
+- [ ] **M2.3–M2.17** per decision 0011
 
 ## Next step
 
-Verify owner commit: `git ls-files examples/product-showcase/` and full `docs/ai/MASTER_PROMPT.md`. Then first M2 coding session: **M2.0** sign-off (much may exist in `0014`) → **M2.1**.
+Owner runs M2.0 manual checklist in `0014-m2-0-typecheck-and-bridge.md`. Then **M2.1** only.
 
 ## Blockers
 
-- Showcase JSON + full MASTER_PROMPT **not** at HEAD `1953b82` in last docs verification; owner reports committed—re-verify before M2.2.
+- M2.2: `scene.v1-export.json` and `scene.v2-target.json` not in `git ls-files` yet.
 
 ## Index
 
 | # | Slug |
 |---|------|
-| 0013 | milestone-1-verification |
 | 0014 | scene-bridge-lifecycle |
+| 0014-m2-0 | m2-0-typecheck-and-bridge |
 | decision 0011 | milestone-2-plan |
 
 ## Latest session
 
-`sessions/2026-12-07-s19.md`
+`sessions/2026-12-07-s20.md`

@@ -28,17 +28,13 @@ Last updated: 2026-12-07 (Milestone 2 accepted)
 
 - **`eslint-plugin-react@7.37.5`** peer requires `eslint` `^9.7` max. Studio uses **`eslint-plugin-react-hooks@7.1.1`** only until a React plugin supports ESLint 10.
 
-### KI-011 — Product-showcase fixtures (verify in git)
+### KI-011 — Product-showcase fixture names (M2.2)
 
-- Paths: `examples/product-showcase/scene.v1-export.json` (real M1 export), `scene.v2-target.json` (v2 car + torus fixes). **Owner committed 2026-12-07** per acceptance of decision 0011. **Docs verification at HEAD `1953b82`:** directory and paths were **not** in `git ls-files` and not on disk—pull/sync and run `git ls-files examples/product-showcase/` before M2.2. Do not use synthetic stand-ins labeled as the M1 export.
+- In git: `examples/product-showcase/car.json`, `docs/ai/MASTER_PROMPT.md` (858 lines). **Still missing for M2.2:** `scene.v1-export.json`, `scene.v2-target.json` per decision 0011. Do not label `car.json` as the official v1 export unless renamed/duplicated per plan.
 
 ### KI-012 — Settings/camera/light edits still full-rebuild the viewport
 
-- Per decision 0007, `sceneNeedsRebuild` still disposes the handle for settings/cameras/lights/activeCamera changes. Add/remove/replace/reparent patch incrementally again after `0014-scene-bridge-lifecycle`. M2 may add finer-grained light/camera patches (decision 0011 M2.6).
-
-### KI-002 — MASTER_PROMPT bootstrap (verify in git)
-
-- **Owner committed the full `docs/ai/MASTER_PROMPT.md` 2026-12-07** per decision 0011 acceptance. **Docs verification at HEAD `1953b82`:** file is still the 12-line setup stub with no sections 5–7. After the full prompt is on the branch, close KI-002 and treat MASTER_PROMPT §§4–7 as primary architecture memory (same substance as README §5–7 for Milestone 2 scope).
+- Per decision 0007, `sceneNeedsRebuild` still full-rebuilds for settings/cameras/lights/activeCamera. Mesh add/remove/replace/reparent patch incrementally (M2.0, `0014-m2-0-typecheck-and-bridge.md`). Finer light/camera patches: **M2.6**.
 
 ## Resolved
 
@@ -54,6 +50,10 @@ Pinned **`@types/node@26.6.11`** (Node 26 major) satisfies vite and vitest optio
 
 - Removed with M1.13; document lights come from `buildScene` / `SceneHandle`.
 
-### KI-013 — Studio typecheck fails: gizmo commit omits `object3D` (resolved 2026-12-07)
+### KI-002 — Incomplete memory bootstrap (resolved 2026-12-07)
 
-- `EditorTransformControls.tsx` now passes `object3D: attached` into `handleTransformDragEnd` so invalid commits can revert the mesh transform.
+- Full `docs/ai/MASTER_PROMPT.md` in git (858 lines). Use §§4–7 for architecture memory; §12 for coding standards.
+
+### KI-013 — Studio typecheck: gizmo commit omits `object3D` (resolved 2026-12-07, M2.0)
+
+- `EditorTransformControls.tsx` passes `object3D: attached`; revert path tested in `transform-commit-guard.test.ts`. Verified `pnpm --filter @motionforge/studio typecheck` in `0014-m2-0-typecheck-and-bridge.md`.
