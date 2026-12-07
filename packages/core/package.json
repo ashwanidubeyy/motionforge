@@ -1,0 +1,18 @@
+{
+  "name": "@motionforge/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "pnpm -w exec tsc --noEmit -p packages/core/tsconfig.json",
+    "lint": "pnpm -w exec eslint packages/core/src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@motionforge/schema": "workspace:*",
+    "nanoid": "6.0.2"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

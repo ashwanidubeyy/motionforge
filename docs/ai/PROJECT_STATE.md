@@ -4,13 +4,13 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-M1 – Foundation (status: **in progress** — Phase B clear; awaiting go for Phase C)
+M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 
 ## Milestone 1 subtask checklist
 
-- [ ] **M1.1** Monorepo + pnpm workspaces + Turborepo + root scripts + `.gitignore`
-- [ ] **M1.2** Shared strict TypeScript config (`tsconfig` base, path refs)
-- [ ] **M1.3** ESLint + Prettier (root + package extends)
+- [x] **M1.1** Monorepo + pnpm workspaces + Turborepo + root scripts + `.gitignore`
+- [x] **M1.2** Shared strict TypeScript config (`tsconfig` base, path refs)
+- [x] **M1.3** ESLint + Prettier (root + package extends)
 - [ ] **M1.4** `packages/schema` — scene v1 Zod schema + exports (no React/Three)
 - [ ] **M1.5** Schema unit tests (Vitest): valid/invalid documents
 - [ ] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
@@ -29,11 +29,11 @@ M1 – Foundation (status: **in progress** — Phase B clear; awaiting go for Ph
 
 ## Last completed work
 
-Phase B re-check (Node 26) — `DEPENDENCIES.md`, `sessions/2026-12-07-s03.md`
+M1.1–M1.3 monorepo tooling — `implementations/0001-monorepo-tooling.md`
 
 ## Next step
 
-Human go → **Phase C** M1.1–M1.3 (monorepo, TS, lint + installs).
+**M1.4** — `packages/schema` scene v1 Zod schema + exports.
 
 ## Session grouping (approved)
 
@@ -42,13 +42,13 @@ Human go → **Phase C** M1.1–M1.3 (monorepo, TS, lint + installs).
 
 ## Blockers / open questions
 
-- None for Node toolchain (KI-001 / KI-003 resolved on v26.14.0).
+- None for toolchain.
 
 ## Index
 
 ### Implementations
 
-(none yet)
+- 0001 – monorepo tooling – `implementations/0001-monorepo-tooling.md`
 
 ### Decisions
 
@@ -56,4 +56,4 @@ Human go → **Phase C** M1.1–M1.3 (monorepo, TS, lint + installs).
 
 ### Latest session
 
-- `sessions/2026-12-07-s03.md`
+- `sessions/2026-12-07-s04.md`

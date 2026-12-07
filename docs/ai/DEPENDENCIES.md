@@ -1,6 +1,6 @@
 # Dependencies
 
-**Status:** proposed, not installed (researched 2026-12-07 via `npm view`).
+**Status:** installed 2026-12-07 (`pnpm-lock.yaml` committed with Phase C).
 
 **Approved pins:** TypeScript `5.9.3`, Zod `4.6.7` (human approval 2026-12-07).
 
@@ -30,8 +30,9 @@
 | eslint | 10.16.0 | MIT | root |
 | prettier | 3.10.2 | MIT | root |
 | typescript-eslint | 8.74.0 | MIT | root |
-| @types/node | 26.6.11 | MIT | root, packages (Node **26** major) |
-| nanoid | 6.0.2 | MIT | core or studio |
+| @eslint/js | 10.0.1 | MIT | root (flat ESLint config) |
+| @types/node | 26.6.11 | MIT | root (Node **26** major) |
+| nanoid | 6.0.2 | MIT | core |
 
 ### @types/node vs vite / vitest peers (pinned package versions)
 

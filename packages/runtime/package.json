@@ -1,0 +1,18 @@
+{
+  "name": "@motionforge/runtime",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "pnpm -w exec tsc --noEmit -p packages/runtime/tsconfig.json",
+    "lint": "pnpm -w exec eslint packages/runtime/src",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  }
+}

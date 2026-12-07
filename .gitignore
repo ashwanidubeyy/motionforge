@@ -1,0 +1,11 @@
+# Keep .cursor/ in git (especially .cursor/rules/) for the same AI rules on other machines.
+# Do not add .cursor to this file.
+
+node_modules
+dist
+.turbo
+*.log
+.DS_Store
+coverage
+.env
+.env.*
