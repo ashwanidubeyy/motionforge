@@ -91,10 +91,16 @@ importers:
 
   packages/runtime:
     dependencies:
+      '@motionforge/schema':
+        specifier: workspace:*
+        version: link:../schema
       three:
         specifier: 0.187.0
         version: 0.187.0
     devDependencies:
+      '@motionforge/core':
+        specifier: workspace:*
+        version: link:../core
       '@types/three':
         specifier: 0.187.0
         version: 0.187.0

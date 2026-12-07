@@ -4,7 +4,7 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
+M1 – Foundation (status: **in progress** — M1.1–M1.8 complete)
 
 ## Milestone 1 subtask checklist
 
@@ -15,7 +15,7 @@ M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 - [x] **M1.5** Schema unit tests (Vitest): valid/invalid documents
 - [x] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
 - [x] **M1.7** Core round-trip tests (JSON ↔ typed document)
-- [ ] **M1.8** `packages/runtime` — build scene from document (Three.js only)
+- [x] **M1.8** `packages/runtime` — build scene from document + Vitest suite (Node, no WebGL)
 - [ ] **M1.9** Runtime tests + minimal dev harness page (loads JSON in browser)
 - [ ] **M1.10** `apps/studio` — Vite + React + Tailwind shell app
 - [ ] **M1.11** Studio viewport — R3F `Canvas`, perspective camera
@@ -29,11 +29,11 @@ M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 
 ## Last completed work
 
-M1.6–M1.7 core serialization — `implementations/0003-core-serialization.md`
+M1.8 runtime scene builder and 9 Vitest tests — `implementations/0004-runtime-scene-builder.md`
 
 ## Next step
 
-**M1.8** — `packages/runtime` build scene from document (Three.js only).
+**M1.9** — minimal dev harness page (browser); do not start until approved.
 
 ## Session grouping (approved)
 
@@ -51,13 +51,15 @@ M1.6–M1.7 core serialization — `implementations/0003-core-serialization.md`
 - 0001 – monorepo tooling – `implementations/0001-monorepo-tooling.md`
 - 0002 – scene schema v1 – `implementations/0002-scene-schema-v1.md`
 - 0003 – core serialization – `implementations/0003-core-serialization.md`
+- 0004 – runtime scene builder – `implementations/0004-runtime-scene-builder.md`
 
 ### Decisions
 
 - 0001 – Milestone 1 plan – `decisions/0001-milestone-1-plan.md`
 - 0002 – Flat structure and rotation – `decisions/0002-scene-document-flat-structure-and-rotation.md`
 - 0003 – Core migration and results – `decisions/0003-core-migration-and-result-types.md`
+- 0004 – Runtime material and plane – `decisions/0004-runtime-default-material-and-plane-orientation.md`
 
 ### Latest session
 
-- `sessions/2026-12-07-s06.md`
+- `sessions/2026-12-07-s08.md`

@@ -1,1 +1,9 @@
-export const RUNTIME_PACKAGE_VERSION = "0.0.0" as const;
+export {
+  buildScene,
+  type BuildSceneOptions,
+} from "./scene-manager.js";
+export type {
+  BuildSceneError,
+  BuildSceneResult,
+} from "./build-results.js";
+export type { SceneHandle } from "./scene-handle.js";
