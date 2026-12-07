@@ -59,7 +59,7 @@ describe("bindSelectionDocumentSync", () => {
     unbind();
   });
 
-  it("keeps selection when the object id remains after a document update", () => {
+  it("keeps selection when an object is replaced with the same id", () => {
     const added = addPrimitiveToScene(createDefaultScene(), "sphere");
     expect(added.ok).toBe(true);
     if (!added.ok) {
@@ -78,11 +78,35 @@ describe("bindSelectionDocumentSync", () => {
     useSceneStore.getState().setDocument(added.data);
     useSelectionStore.getState().select(objectId);
     const unbind = bindSelectionDocumentSync();
+    const boxAdded = addPrimitiveToScene(added.data, "cube", {
+      name: "Geometry donor",
+    });
+    expect(boxAdded.ok).toBe(true);
+    if (!boxAdded.ok) {
+      unbind();
+      return;
+    }
+    const donorId = boxAdded.data.rootIds.find((id) => id !== objectId);
+    expect(donorId).toBeDefined();
+    if (donorId === undefined) {
+      unbind();
+      return;
+    }
+    const donor = boxAdded.data.objects[donorId];
+    expect(donor).toBeDefined();
+    if (donor === undefined) {
+      unbind();
+      return;
+    }
     const updated = {
-      ...added.data,
+      ...boxAdded.data,
       objects: {
-        ...added.data.objects,
-        [objectId]: { ...object, name: "Renamed sphere" },
+        ...boxAdded.data.objects,
+        [objectId]: {
+          ...object,
+          name: "Replaced mesh",
+          geometry: donor.geometry,
+        },
       },
     };
     useSceneStore.getState().setDocument(updated);

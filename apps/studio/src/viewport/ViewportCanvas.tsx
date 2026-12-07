@@ -1,6 +1,8 @@
 import { Canvas } from "@react-three/fiber";
 import { useCallback, useMemo } from "react";
 import { useSelectionStore } from "../stores/selection-store";
+import { isGizmoPointerActive } from "./gizmo-pointer-guard";
+import { EditorTransformControls } from "./EditorTransformControls";
 import type { EditorCameraConfig } from "./editor-camera-config";
 import { EditorAxes } from "./EditorAxes";
 import { EditorCamera } from "./EditorCamera";
@@ -24,6 +26,9 @@ export function ViewportCanvas({
   const gridTheme = useMemo(() => readEditorViewportTheme(), []);
 
   const handlePointerMissed = useCallback(() => {
+    if (isGizmoPointerActive()) {
+      return;
+    }
     if (useSelectionStore.getState().selectedObjectId !== null) {
       useSelectionStore.getState().clear();
     }
@@ -48,6 +53,7 @@ export function ViewportCanvas({
       <EditorCamera config={cameraConfig} />
       <SceneBridge />
       <SelectionHighlight />
+      <EditorTransformControls />
       <EditorGrid theme={gridTheme} />
       <EditorAxes />
     </Canvas>

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useGizmoModeShortcuts } from "../hooks/use-gizmo-mode-shortcuts";
 import { useSelectionEscape } from "../hooks/use-selection-escape";
 import { bindSelectionDocumentSync } from "../selection/selection-document-sync";
 import { UI } from "../constants/ui";
@@ -10,6 +11,7 @@ import { HierarchyPanel } from "./HierarchyPanel";
 
 export function EditorShell() {
   useSelectionEscape();
+  useGizmoModeShortcuts();
 
   useEffect(() => {
     return bindSelectionDocumentSync();

@@ -1,7 +1,6 @@
 import {
   addPrimitiveToScene,
   removeObjectFromScene,
-  setObjectTransform,
   setSceneBackgroundColor,
 } from "@motionforge/core";
 import { validateSceneDocument } from "@motionforge/schema";
@@ -15,7 +14,6 @@ import { checkDocumentHandleSync, type SyncCheckResult } from "./check-sync";
 export type MotionforgeDevApi = {
   loadFixture: () => void;
   addPrimitive: (kind: PrimitiveKind) => void;
-  moveObject: (id: string, x: number, y: number, z: number) => void;
   removeObject: (id: string) => void;
   setBackground: (hex: string) => void;
   checkSync: () => SyncCheckResult;
@@ -45,20 +43,6 @@ export function registerMotionforgeDevHook(): void {
     addPrimitive: (kind) => {
       const current = useSceneStore.getState().document;
       applyDocumentResult(addPrimitiveToScene(current, kind));
-    },
-    moveObject: (id, x, y, z) => {
-      const current = useSceneStore.getState().document;
-      const object = current.objects[id];
-      if (object === undefined) {
-        console.error(`motionforge dev: unknown object "${id}"`);
-        return;
-      }
-      applyDocumentResult(
-        setObjectTransform(current, id, {
-          ...object.transform,
-          position: { x, y, z },
-        }),
-      );
     },
     removeObject: (id) => {
       const current = useSceneStore.getState().document;

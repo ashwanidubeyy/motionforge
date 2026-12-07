@@ -9,6 +9,11 @@ import {
   attachSelectionOutline,
   type SelectionOutlineHandle,
 } from "./selection-outline-helper";
+import {
+  registerSelectionOutlineRebuild,
+  registerSelectionOutlineRefresh,
+  unregisterSelectionOutlineRegistry,
+} from "./selection-outline-registry";
 
 export function SelectionHighlight() {
   const invalidate = useThree((state) => state.invalidate);
@@ -48,20 +53,35 @@ export function SelectionHighlight() {
       }
     });
 
+    const refreshOutlineTransform = (): void => {
+      if (outlineRef.current !== null) {
+        const result = outlineRef.current.update();
+        if (result === "skipped") {
+          return;
+        }
+        invalidate();
+        return;
+      }
+      syncOutline();
+    };
+
     const unsubscribeDocument = useSceneStore.subscribe((state, prev) => {
       if (state.document === prev.document) {
         return;
       }
       if (useSelectionStore.getState().selectedObjectId !== null) {
-        syncOutline();
+        refreshOutlineTransform();
       }
     });
 
+    registerSelectionOutlineRefresh(refreshOutlineTransform);
+    registerSelectionOutlineRebuild(syncOutline);
     syncOutline();
 
     return () => {
       unsubscribeSelection();
       unsubscribeDocument();
+      unregisterSelectionOutlineRegistry();
       clearOutline();
     };
   }, [invalidate]);

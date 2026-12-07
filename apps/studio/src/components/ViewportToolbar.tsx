@@ -1,6 +1,7 @@
 import type { PrimitiveKind } from "@motionforge/core";
 import { addPrimitiveFromToolbar } from "../actions/create-primitive";
 import { UI } from "../constants/ui";
+import { TransformModeToolbar } from "./TransformModeToolbar";
 
 function ToolbarButton({
   kind,
@@ -32,6 +33,7 @@ export function ViewportToolbar() {
       <ToolbarButton kind="sphere" label={UI.toolbar.addSphere} />
       <ToolbarButton kind="cube" label={UI.toolbar.addCube} />
       <ToolbarButton kind="plane" label={UI.toolbar.addPlane} />
+      <TransformModeToolbar />
     </div>
   );
 }

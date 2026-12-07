@@ -19,6 +19,14 @@ export const UI = {
     addSphere: "Add Sphere",
     addCube: "Add Cube",
     addPlane: "Add Plane",
+    transformModes: "Transform modes",
+    translate: "Move",
+    rotate: "Rotate",
+    scale: "Scale",
+  },
+  transform: {
+    invalidCommit:
+      "Transform could not be applied (invalid scale or values). Reverted to the last saved transform.",
   },
   hierarchy: {
     empty: "No objects yet. Use the toolbar to add a shape.",

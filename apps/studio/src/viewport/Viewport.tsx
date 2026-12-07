@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { UI } from "../constants/ui";
 import { getEditorCameraConfigFromDefaultScene } from "./editor-camera-config";
 import { isWebGL2Available } from "./webgl";
+import { ViewportFeedbackBanner } from "../components/ViewportFeedbackBanner";
 import { ViewportCanvas } from "./ViewportCanvas";
 import { ViewportMessage } from "./ViewportMessage";
 
@@ -41,6 +42,7 @@ export function Viewport() {
           setCanvasSession((value) => value + 1);
         }}
       />
+      <ViewportFeedbackBanner />
       {contextLost ? (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center bg-editor-viewport/90 px-6"

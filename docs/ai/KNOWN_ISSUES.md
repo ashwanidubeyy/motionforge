@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.15 selection)
+Last updated: 2026-12-07 (M1.16A scale guard fix)
 
 ## Open
 
@@ -10,7 +10,11 @@ Last updated: 2026-12-07 (M1.15 selection)
 
 ### KI-008 — DEV console hook (`window.__motionforgeDev`)
 
-- Temporary until **M1.16** (exposes `moveObject` until transform gizmo UI). Includes `checkSync()` for document vs handle vs mesh sync. Registered only when `import.meta.env.DEV`; not in production bundles.
+- Temporary debug aid until productized inspector/tools. APIs: `loadFixture`, `addPrimitive`, `removeObject`, `setBackground`, `select`, `checkSync` (includes `selectedObjectId`). Registered only when `import.meta.env.DEV`; not in production bundles.
+
+### KI-010 — Scale-through-zero outline NaN (mitigated 2026-12-07)
+
+- **Fixed in code (M1.16A):** drag-scale clamp + defensive `BoxHelper.update` + outline rebuild on revert. Re-verify in browser after scale-through-zero on all axes.
 
 ### KI-009 — Studio edits not undoable; scene not persisted (M1.14)
 

@@ -14,7 +14,9 @@
 - Document ↔ viewport bridge: SceneStore, diff/apply sync, SceneBridge, core edit helpers, DEV `checkSync` — M1.13 complete (`implementations/0008-document-viewport-bridge.md`).
 - Runtime tests for `replaceObject`, `reparentObject`, `setBackgroundColor` — 16 runtime Vitest tests total.
 - Create primitives toolbar, hierarchy panel, single `addPrimitiveFromToolbar` write path — M1.14 complete (`implementations/0009-create-primitives-hierarchy.md`).
-- Object selection: SelectionStore, viewport picking, BoxHelper outline, hierarchy tree selection — M1.15 (`implementations/0010-object-selection.md`; manual verification pending).
+- Object selection: SelectionStore, viewport picking, BoxHelper outline, hierarchy tree selection — M1.15 complete (`implementations/0010-object-selection.md`).
+- Transform gizmo (translate/rotate/scale), one `commitTransform` write per drag, validation revert banner — M1.16A (`implementations/0011-transform-controls.md`; manual verification pending).
+- Fix scale-through-zero spam: clamp drag scale, defensive BoxHelper update, outline rebuild on revert (M1.16A).
 
 ### Changed
 

@@ -1,4 +1,5 @@
 import { BoxHelper, Color, type Material, type Object3D } from "three";
+import { safeUpdateBoxHelper } from "./selection-outline-math";
 
 function disposeLineMaterial(material: Material | Material[]): void {
   if (Array.isArray(material)) {
@@ -11,7 +12,7 @@ function disposeLineMaterial(material: Material | Material[]): void {
 }
 
 export type SelectionOutlineHandle = {
-  update: () => void;
+  update: () => "updated" | "skipped";
   dispose: () => void;
 };
 
@@ -22,11 +23,12 @@ export function attachSelectionOutline(
 ): SelectionOutlineHandle {
   const helper = new BoxHelper(target, new Color(colorCss).getHex());
   parent.add(helper);
-  helper.update();
+  safeUpdateBoxHelper(helper, target);
 
   return {
     update: () => {
-      helper.update();
+      const result = safeUpdateBoxHelper(helper, target);
+      return result.kind === "updated" ? "updated" : "skipped";
     },
     dispose: () => {
       helper.geometry.dispose();

@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 Milestone / task: M1 – step 15
-Status: partial — **implemented, awaiting manual verification**
+Status: **complete** (manual verification 2026-12-07)
 
 ## Objective
 
@@ -23,9 +23,9 @@ Click viewport or hierarchy to select; outline + row highlight; no gizmo, delete
 - `SelectionHighlight` uses `useEffect` + `store.subscribe` only; render returns a static `<group ref>`.
 - Orbit does not touch Zustand → hierarchy rows do not re-render while orbiting.
 
-## Manual-only verification
+## Manual-only verification (user)
 
-- Outline visibility, nearest-hit overlap, orbit-without-accidental-select, immediate redraw after select.
+- Outline visibility, nearest-hit overlap, **orbit-versus-click** (R3F movement threshold + OrbitControls), immediate redraw after select.
 
 ## Verification (real results)
 
