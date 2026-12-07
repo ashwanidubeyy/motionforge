@@ -1,6 +1,6 @@
 import { setObjectTransform, type CoreError } from "@motionforge/core";
 import type { SceneDocument, Transform } from "@motionforge/schema";
-import { useSceneStore } from "../stores/scene-store";
+import { applyDocumentEdit } from "./scene-document-write";
 
 function transformsEqual(left: Transform, right: Transform): boolean {
   return (
@@ -96,6 +96,6 @@ export function documentTransformForObject(
 
 export function applyCommitTransformResult(result: CommitTransformResult): void {
   if (result.kind === "ok") {
-    useSceneStore.getState().setDocument(result.document);
+    applyDocumentEdit(result.document);
   }
 }

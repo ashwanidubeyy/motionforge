@@ -48,6 +48,21 @@ describe("diffScenes", () => {
     ]);
   });
 
+  it("emits rebuild when object ids are fully replaced", () => {
+    const previous = createDefaultScene();
+    const withSphere = addPrimitiveToScene(previous, "sphere");
+    expect(withSphere.ok).toBe(true);
+    if (!withSphere.ok) {
+      return;
+    }
+    const withCube = addPrimitiveToScene(createDefaultScene(), "cube");
+    expect(withCube.ok).toBe(true);
+    if (!withCube.ok) {
+      return;
+    }
+    expect(diffScenes(withSphere.data, withCube.data)).toEqual([{ type: "rebuild" }]);
+  });
+
   it("emits rebuild when background settings change", () => {
     const previous = createDefaultScene();
     const nextResult = setSceneBackgroundColor(previous, "#112233");

@@ -1,11 +1,17 @@
 import {
   addPrimitiveToScene,
+  deserializeScene,
   removeObjectFromScene,
+  serializeScene,
   setSceneBackgroundColor,
+  type PrimitiveKind,
 } from "@motionforge/core";
 import { validateSceneDocument } from "@motionforge/schema";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
-import type { PrimitiveKind } from "@motionforge/core";
+import {
+  applyDocumentEdit,
+  applyDocumentReplace,
+} from "../actions/scene-document-write";
 import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import { getActiveSceneHandle } from "../viewport/scene-bridge-registry";
@@ -27,7 +33,7 @@ function applyDocumentResult(
     console.error("motionforge dev:", result.errors);
     return;
   }
-  useSceneStore.getState().setDocument(result.data);
+  applyDocumentEdit(result.data);
 }
 
 export function registerMotionforgeDevHook(): void {
@@ -38,7 +44,17 @@ export function registerMotionforgeDevHook(): void {
         console.error("motionforge dev: invalid fixture", validated.errors);
         return;
       }
-      useSceneStore.getState().setDocument(validated.data);
+      const serialized = serializeScene(validated.data);
+      if (!serialized.ok) {
+        console.error("motionforge dev: invalid fixture", serialized.errors);
+        return;
+      }
+      const loaded = deserializeScene(serialized.data);
+      if (!loaded.ok) {
+        console.error("motionforge dev: fixture load failed", loaded.errors);
+        return;
+      }
+      applyDocumentReplace(loaded.data);
     },
     addPrimitive: (kind) => {
       const current = useSceneStore.getState().document;

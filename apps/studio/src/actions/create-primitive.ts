@@ -6,6 +6,7 @@ import {
 } from "@motionforge/core";
 import type { SceneDocument } from "@motionforge/schema";
 import { useSceneStore } from "../stores/scene-store";
+import { applyDocumentEdit } from "./scene-document-write";
 import { allocatePrimitiveName } from "./primitive-naming";
 import { defaultTransformForPrimitive } from "./primitive-placement";
 
@@ -23,7 +24,7 @@ export function addPrimitiveFromToolbar(kind: PrimitiveKind): CoreResult<SceneDo
   const current = useSceneStore.getState().document;
   const result = createPrimitiveInDocument(current, kind);
   if (result.ok) {
-    useSceneStore.getState().setDocument(result.data);
+    applyDocumentEdit(result.data);
   }
   return result;
 }

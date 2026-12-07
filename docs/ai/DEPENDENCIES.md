@@ -1,6 +1,6 @@
 # Dependencies
 
-**Status:** installed 2026-12-07 (`pnpm-lock.yaml` committed with Phase C).
+**Status:** installed 2026-12-07 (`pnpm install --frozen-lockfile` OK for M1.16B verify).
 
 **Approved pins:** TypeScript `5.9.3`, Zod `4.6.7` (human approval 2026-12-07).
 

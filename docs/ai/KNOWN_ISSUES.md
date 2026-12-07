@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.16A scale guard fix)
+Last updated: 2026-12-07 (M1.16B save/load)
 
 ## Open
 
@@ -10,15 +10,15 @@ Last updated: 2026-12-07 (M1.16A scale guard fix)
 
 ### KI-008 — DEV console hook (`window.__motionforgeDev`)
 
-- Temporary debug aid until productized inspector/tools. APIs: `loadFixture`, `addPrimitive`, `removeObject`, `setBackground`, `select`, `checkSync` (includes `selectedObjectId`). Registered only when `import.meta.env.DEV`; not in production bundles.
+- Optional debug aid. `loadFixture` uses validate → serialize → `deserializeScene` → `applyDocumentReplace` (same path as **Open JSON**). APIs: `loadFixture`, `addPrimitive`, `removeObject`, `setBackground`, `select`, `checkSync`. DEV only; not in production bundles.
 
 ### KI-010 — Scale-through-zero outline NaN (mitigated 2026-12-07)
 
 - **Fixed in code (M1.16A):** drag-scale clamp + defensive `BoxHelper.update` + outline rebuild on revert. Re-verify in browser after scale-through-zero on all axes.
 
-### KI-009 — Studio edits not undoable; scene not persisted (M1.14)
+### KI-009 — No undo/redo or autosave
 
-- Toolbar creates validate through core edits but **no undo/redo** until M2 command system. **No save/load** in UI until M1.16; reload returns an empty default scene.
+- **Download JSON** / **Open JSON** (M1.16B) persist scenes manually. **No undo/redo** until M2 commands. **No autosave** until M2. Unsaved dot + `beforeunload` when dirty.
 
 ### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
 

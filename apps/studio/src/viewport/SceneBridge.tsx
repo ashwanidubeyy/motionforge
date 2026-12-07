@@ -2,9 +2,12 @@ import { buildScene, type SceneHandle } from "@motionforge/runtime";
 import { type ThreeEvent, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Color, type Scene } from "three";
+import type { SceneDocument } from "@motionforge/schema";
 import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import { findDocumentObjectId } from "./find-document-object-id";
+import { isGizmoPointerActive } from "./gizmo-pointer-guard";
+import { operationsAreTransformOnly } from "./scene-bridge-sync";
 import { applyOperations } from "./scene-sync/apply-operations";
 import { diffScenes } from "./scene-sync/diff-scenes";
 import { setActiveSceneHandle } from "./scene-bridge-registry";
@@ -18,7 +21,7 @@ function syncRootSceneBackground(rootScene: Scene, hexColor: string): void {
   rootScene.background = new Color(hexColor);
 }
 
-function rebuildHandle(document: Parameters<typeof buildScene>[0]): SceneHandle {
+function rebuildHandle(document: SceneDocument): SceneHandle {
   const built = buildScene(document);
   if (!built.ok) {
     throw new Error(
@@ -28,8 +31,8 @@ function rebuildHandle(document: Parameters<typeof buildScene>[0]): SceneHandle 
   return built.data;
 }
 
-function createInitialBridgeState(): BridgeState {
-  const built = buildScene(useSceneStore.getState().document);
+function buildBridgeState(document: SceneDocument): BridgeState {
+  const built = buildScene(document);
   if (!built.ok) {
     return { scene: null, handle: null };
   }
@@ -40,11 +43,49 @@ function createInitialBridgeState(): BridgeState {
 export function SceneBridge() {
   const invalidate = useThree((state) => state.invalidate);
   const rootScene = useThree((state) => state.scene);
-  const [bridge, setBridge] = useState<BridgeState>(createInitialBridgeState);
-  const handleForCleanup = useRef<SceneHandle | null>(bridge.handle);
+  const invalidateRef = useRef(invalidate);
+  const rootSceneRef = useRef(rootScene);
+
+  const [bridge, setBridge] = useState<BridgeState>(() =>
+    buildBridgeState(useSceneStore.getState().document),
+  );
+  const handleForCleanup = useRef<SceneHandle | null>(null);
+  const syncedDocumentRef = useRef<SceneDocument | null>(null);
+  const editorCameraEpochRef = useRef(
+    useSceneStore.getState().editorCameraEpoch,
+  );
+
+  const installHandleForCleanup = useCallback((handle: SceneHandle | null): void => {
+    if (handleForCleanup.current === handle) {
+      return;
+    }
+    handleForCleanup.current?.dispose();
+    handleForCleanup.current = handle;
+  }, []);
+
+  const replaceBridgeFromStore = useCallback((): void => {
+    const document = useSceneStore.getState().document;
+    setBridge((current) => {
+      current.handle?.dispose();
+      const next = buildBridgeState(document);
+      syncedDocumentRef.current = document;
+      installHandleForCleanup(next.handle);
+      syncRootSceneBackground(rootSceneRef.current, document.settings.backgroundColor);
+      invalidateRef.current();
+      return next;
+    });
+  }, [installHandleForCleanup]);
 
   useEffect(() => {
-    handleForCleanup.current = bridge.handle;
+    invalidateRef.current = invalidate;
+    rootSceneRef.current = rootScene;
+  }, [invalidate, rootScene]);
+
+  useEffect(() => {
+    installHandleForCleanup(bridge.handle);
+  }, [bridge.handle, installHandleForCleanup]);
+
+  useEffect(() => {
     setActiveSceneHandle(bridge.handle);
     return () => {
       setActiveSceneHandle(null);
@@ -52,50 +93,87 @@ export function SceneBridge() {
   }, [bridge.handle]);
 
   useEffect(() => {
-    syncRootSceneBackground(
-      rootScene,
-      useSceneStore.getState().document.settings.backgroundColor,
-    );
-
-    let previousDocument = useSceneStore.getState().document;
+    syncedDocumentRef.current = useSceneStore.getState().document;
+    editorCameraEpochRef.current = useSceneStore.getState().editorCameraEpoch;
 
     const unsubscribe = useSceneStore.subscribe((state) => {
       const nextDocument = state.document;
-      if (nextDocument === previousDocument) {
+      const syncedDocument = syncedDocumentRef.current;
+      const epochChanged =
+        state.editorCameraEpoch !== editorCameraEpochRef.current;
+
+      if (epochChanged) {
+        editorCameraEpochRef.current = state.editorCameraEpoch;
+        replaceBridgeFromStore();
         return;
       }
 
-      const operations = diffScenes(previousDocument, nextDocument);
-      if (operations.length > 0) {
+      if (syncedDocument === null || nextDocument === syncedDocument) {
+        return;
+      }
+
+      if (isGizmoPointerActive()) {
+        return;
+      }
+
+      const operations = diffScenes(syncedDocument, nextDocument);
+
+      if (operations.length === 0) {
+        syncedDocumentRef.current = nextDocument;
+        return;
+      }
+
+      if (!operationsAreTransformOnly(operations)) {
         setBridge((current) => {
-          if (current.handle === null) {
-            return current;
-          }
-          const rebuilt = applyOperations(current.handle, operations, {
-            document: nextDocument,
-            rebuild: rebuildHandle,
-          });
+          current.handle?.dispose();
+          const rebuilt = buildBridgeState(nextDocument);
+          syncedDocumentRef.current = nextDocument;
+          installHandleForCleanup(rebuilt.handle);
           syncRootSceneBackground(
-            rootScene,
+            rootSceneRef.current,
             nextDocument.settings.backgroundColor,
           );
-          invalidate();
-          if (rebuilt === current.handle) {
-            return current;
-          }
-          return { handle: rebuilt, scene: rebuilt.scene };
+          invalidateRef.current();
+          return rebuilt;
         });
+        return;
       }
-      previousDocument = nextDocument;
+
+      setBridge((current) => {
+        if (current.handle === null) {
+          const built = buildBridgeState(nextDocument);
+          syncedDocumentRef.current = nextDocument;
+          installHandleForCleanup(built.handle);
+          syncRootSceneBackground(
+            rootSceneRef.current,
+            nextDocument.settings.backgroundColor,
+          );
+          invalidateRef.current();
+          return built;
+        }
+
+        const nextHandle = applyOperations(current.handle, operations, {
+          document: nextDocument,
+          rebuild: rebuildHandle,
+        });
+        syncedDocumentRef.current = nextDocument;
+        syncRootSceneBackground(
+          rootSceneRef.current,
+          nextDocument.settings.backgroundColor,
+        );
+        invalidateRef.current();
+        return { handle: nextHandle, scene: nextHandle.scene };
+      });
     });
 
     return () => {
       unsubscribe();
       handleForCleanup.current?.dispose();
       handleForCleanup.current = null;
+      syncedDocumentRef.current = null;
       setActiveSceneHandle(null);
     };
-  }, [invalidate, rootScene]);
+  }, [installHandleForCleanup, replaceBridgeFromStore]);
 
   const handleSceneClick = useCallback(
     (event: ThreeEvent<MouseEvent>) => {
@@ -105,9 +183,9 @@ export function SceneBridge() {
         return;
       }
       useSelectionStore.getState().select(documentId);
-      invalidate();
+      invalidateRef.current();
     },
-    [invalidate],
+    [],
   );
 
   if (bridge.scene === null) {

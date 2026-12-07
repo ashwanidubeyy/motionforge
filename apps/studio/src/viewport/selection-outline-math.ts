@@ -1,8 +1,5 @@
 import type { BoxHelper, Object3D } from "three";
-import {
-  objectHasFiniteWorldMatrix,
-  sanitizeObject3DTransformForDrag,
-} from "./transform-drag-sanitize";
+import { objectHasFiniteWorldMatrix } from "./transform-drag-sanitize";
 
 export function bufferGeometryPositionsFinite(geometry: BoxHelper["geometry"]): boolean {
   const position = geometry.getAttribute("position");
@@ -35,7 +32,6 @@ export function safeUpdateBoxHelper(
   helper: BoxHelper,
   target: Object3D,
 ): SafeBoxHelperUpdateResult {
-  sanitizeObject3DTransformForDrag(target);
   if (!objectHasFiniteWorldMatrix(target)) {
     return { kind: "skipped-invalid-target" };
   }

@@ -12,27 +12,40 @@ import { Group } from "three";
 import { sanitizeObject3DTransformForDrag } from "./transform-drag-sanitize";
 
 describe("selection outline safety", () => {
-  it("does not poison outline geometry when target scale is 0, NaN or Infinity", () => {
-    const values = [0, Number.NaN, Number.POSITIVE_INFINITY];
+  it("skips update for non-finite target scale without poisoning helper geometry", () => {
+    const values = [Number.NaN, Number.POSITIVE_INFINITY];
     for (const scaleX of values) {
       const mesh = new Mesh(
         new BoxGeometry(1, 1, 1),
         new MeshBasicMaterial(),
       );
       mesh.scale.set(scaleX, 1, 1);
+      mesh.updateMatrixWorld(true);
       const helper = new BoxHelper(mesh, 0xff0000);
+      helper.update();
       const result = safeUpdateBoxHelper(helper, mesh);
-      expect(result.kind).toBe("updated");
-      expect(bufferGeometryPositionsFinite(helper.geometry)).toBe(true);
-      expect(boundingSphereRadiusFinite(helper.geometry)).toBe(true);
+      expect(result.kind).not.toBe("updated");
       helper.geometry.dispose();
     }
+  });
+
+  it("stays finite after sanitize then update for bad scale input", () => {
+    const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
+    mesh.scale.set(Number.NaN, 1, 1);
+    sanitizeObject3DTransformForDrag(mesh);
+    const helper = new BoxHelper(mesh, 0xff0000);
+    const result = safeUpdateBoxHelper(helper, mesh);
+    expect(result.kind).toBe("updated");
+    expect(bufferGeometryPositionsFinite(helper.geometry)).toBe(true);
+    expect(boundingSphereRadiusFinite(helper.geometry)).toBe(true);
+    helper.geometry.dispose();
   });
 
   it("attachSelectionOutline update stays finite after sanitize on bad scale", () => {
     const parent = new Group();
     const mesh = new Mesh(new BoxGeometry(1, 1, 1), new MeshBasicMaterial());
     mesh.scale.set(Number.NaN, 1, 1);
+    sanitizeObject3DTransformForDrag(mesh);
     const handle = attachSelectionOutline(parent, mesh, "#5b9aff");
     const result = handle.update();
     expect(result).toBe("updated");

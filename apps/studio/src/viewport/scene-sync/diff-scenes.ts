@@ -108,17 +108,32 @@ function additionOrder(document: SceneDocument, addedIds: string[]): string[] {
   return [...addedIds].sort((a, b) => depth(a) - depth(b));
 }
 
+function isWholesaleObjectReplace(
+  previousIds: Set<string>,
+  nextIds: Set<string>,
+): boolean {
+  if (previousIds.size === 0 || nextIds.size === 0) {
+    return false;
+  }
+  const overlap = [...previousIds].filter((id) => nextIds.has(id)).length;
+  return overlap === 0;
+}
+
 export function diffScenes(
   previous: SceneDocument,
   next: SceneDocument,
 ): SceneOperation[] {
-  if (sceneNeedsRebuild(previous, next)) {
+  const previousIds = new Set(Object.keys(previous.objects));
+  const nextIds = new Set(Object.keys(next.objects));
+
+  if (
+    sceneNeedsRebuild(previous, next) ||
+    isWholesaleObjectReplace(previousIds, nextIds)
+  ) {
     return [{ type: "rebuild" }];
   }
 
   const operations: SceneOperation[] = [];
-  const previousIds = new Set(Object.keys(previous.objects));
-  const nextIds = new Set(Object.keys(next.objects));
 
   const removed = [...previousIds].filter((id) => !nextIds.has(id));
   for (const id of removalOrder(previous, removed)) {

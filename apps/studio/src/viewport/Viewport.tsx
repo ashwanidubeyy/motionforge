@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { UI } from "../constants/ui";
-import { getEditorCameraConfigFromDefaultScene } from "./editor-camera-config";
+import { getEditorCameraConfigFromDocument } from "./editor-camera-config";
+import { useSceneStore } from "../stores/scene-store";
 import { isWebGL2Available } from "./webgl";
 import { ViewportFeedbackBanner } from "../components/ViewportFeedbackBanner";
 import { ViewportCanvas } from "./ViewportCanvas";
@@ -8,9 +9,11 @@ import { ViewportMessage } from "./ViewportMessage";
 
 export function Viewport() {
   const webgl2Available = useMemo(() => isWebGL2Available(), []);
+  const document = useSceneStore((state) => state.document);
+  const editorCameraEpoch = useSceneStore((state) => state.editorCameraEpoch);
   const cameraConfig = useMemo(
-    () => getEditorCameraConfigFromDefaultScene(),
-    [],
+    () => getEditorCameraConfigFromDocument(document),
+    [document],
   );
   const [contextLost, setContextLost] = useState(false);
   const [canvasSession, setCanvasSession] = useState(0);
@@ -32,7 +35,7 @@ export function Viewport() {
       aria-label={UI.viewport.ariaLabel}
     >
       <ViewportCanvas
-        key={canvasSession}
+        key={`${String(canvasSession)}-${String(editorCameraEpoch)}`}
         cameraConfig={cameraConfig}
         onContextLost={() => {
           setContextLost(true);

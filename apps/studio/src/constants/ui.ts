@@ -1,6 +1,15 @@
 export const UI = {
   appName: "MotionForge",
-  projectName: "Untitled scene",
+  topBar: {
+    projectNameLabel: "Project name",
+    unsavedChanges: "Unsaved changes",
+  },
+  sceneFiles: {
+    toolbarLabel: "Scene file",
+    downloadJson: "Download JSON",
+    openJson: "Open JSON",
+    newScene: "New scene",
+  },
   panels: {
     hierarchy: "Hierarchy",
     viewport: "Viewport (M1.11)",

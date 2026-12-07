@@ -17,6 +17,10 @@
 - Object selection: SelectionStore, viewport picking, BoxHelper outline, hierarchy tree selection — M1.15 complete (`implementations/0010-object-selection.md`).
 - Transform gizmo (translate/rotate/scale), one `commitTransform` write per drag, validation revert banner — M1.16A (`implementations/0011-transform-controls.md`; manual verification pending).
 - Fix scale-through-zero spam: clamp drag scale, defensive BoxHelper update, outline rebuild on revert (M1.16A).
+- M1.16A transform gizmo — manual verification complete (2026-12-07).
+- Save/load/reset: Download JSON, Open JSON, New scene, dirty indicator, beforeunload guard, `applyDocumentReplace` path (M1.16B).
+- Fix Studio crash on Open JSON: SceneBridge resync on mount / `editorCameraEpoch`, wholesale scene diff rebuild; TransformControls uses `getHelper()` for Three 0.187.
+- Fix primitives missing in viewport: remove stale `replaceBridgeFromDocument` on SceneBridge mount that could overwrite incremental adds.
 
 ### Changed
 

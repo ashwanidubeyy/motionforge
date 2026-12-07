@@ -1,6 +1,5 @@
-import { useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import type { Object3D, Object3DEventMap } from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import { useSceneStore } from "../stores/scene-store";
@@ -28,11 +27,21 @@ export function EditorTransformControls() {
   ) as OrbitControls | null | undefined;
   const controlsRef = useRef<TransformControls | null>(null);
   const attachedIdRef = useRef<string | null>(null);
+  const isDraggingRef = useRef(false);
+
+  useFrame(() => {
+    const transformControls = controlsRef.current;
+    if (transformControls === null) {
+      return;
+    }
+    transformControls.camera = camera;
+  });
 
   useEffect(() => {
     const transformControls = new TransformControls(camera, gl.domElement);
+    const gizmoRoot = transformControls.getHelper();
     controlsRef.current = transformControls;
-    scene.add(transformControls as unknown as Object3D<Object3DEventMap>);
+    scene.add(gizmoRoot);
 
     const setOrbitEnabled = (enabled: boolean): void => {
       if (orbit !== null && orbit !== undefined) {
@@ -40,15 +49,40 @@ export function EditorTransformControls() {
       }
     };
 
+    const commitDragIfNeeded = (): void => {
+      const objectId = attachedIdRef.current;
+      const attached = transformControls.object;
+      if (objectId === null || attached === undefined) {
+        return;
+      }
+      const proposed = readLocalTransformFromObject3D(attached);
+      const guardResult = handleTransformDragEnd({
+        document: useSceneStore.getState().document,
+        objectId,
+        proposed,
+      });
+      if (guardResult.kind === "reverted") {
+        useViewportFeedbackStore.getState().showMessage(guardResult.message);
+        sanitizeObject3DTransformForDrag(attached);
+        rebuildSelectionOutline();
+      }
+      invalidate();
+    };
+
     const onDraggingChanged = (event: { value: unknown }): void => {
       const dragging = event.value === true;
+      const wasDragging = isDraggingRef.current;
+      isDraggingRef.current = dragging;
       setGizmoPointerActive(dragging);
       setOrbitEnabled(!dragging);
+      if (wasDragging && !dragging) {
+        commitDragIfNeeded();
+      }
     };
 
     const onObjectChange = (): void => {
       const attached = transformControls.object;
-      if (attached !== null) {
+      if (attached !== null && isDraggingRef.current) {
         sanitizeObject3DTransformForDrag(attached);
       }
       refreshSelectionOutline();
@@ -63,24 +97,6 @@ export function EditorTransformControls() {
     const onMouseUp = (): void => {
       setGizmoPointerActive(false);
       setOrbitEnabled(true);
-      const objectId = attachedIdRef.current;
-      const attached = transformControls.object;
-      if (objectId === null || attached === null) {
-        return;
-      }
-      const proposed = readLocalTransformFromObject3D(attached);
-      const guardResult = handleTransformDragEnd({
-        document: useSceneStore.getState().document,
-        objectId,
-        object3D: attached,
-        proposed,
-      });
-      if (guardResult.kind === "reverted") {
-        useViewportFeedbackStore.getState().showMessage(guardResult.message);
-        sanitizeObject3DTransformForDrag(attached);
-        rebuildSelectionOutline();
-      }
-      invalidate();
     };
 
     transformControls.addEventListener("dragging-changed", onDraggingChanged);
@@ -109,7 +125,6 @@ export function EditorTransformControls() {
         attachedIdRef.current !== selectedId ||
         transformControls.object !== object;
       if (needsAttach) {
-        sanitizeObject3DTransformForDrag(object);
         transformControls.attach(object);
         attachedIdRef.current = selectedId;
       }
@@ -146,7 +161,7 @@ export function EditorTransformControls() {
       transformControls.removeEventListener("mouseDown", onMouseDown);
       transformControls.removeEventListener("mouseUp", onMouseUp);
       transformControls.detach();
-      scene.remove(transformControls as unknown as Object3D<Object3DEventMap>);
+      scene.remove(gizmoRoot);
       transformControls.dispose();
       controlsRef.current = null;
       attachedIdRef.current = null;

@@ -1,4 +1,5 @@
 import { createDefaultScene } from "@motionforge/core";
+import type { SceneDocument } from "@motionforge/schema";
 
 export type EditorCameraConfig = {
   fov: number;
@@ -9,8 +10,9 @@ export type EditorCameraConfig = {
   backgroundColor: string;
 };
 
-export function getEditorCameraConfigFromDefaultScene(): EditorCameraConfig {
-  const document = createDefaultScene();
+export function getEditorCameraConfigFromDocument(
+  document: SceneDocument,
+): EditorCameraConfig {
   const camera = document.cameras[document.activeCameraId];
   if (camera === undefined) {
     throw new Error("Default scene is missing its active camera");
@@ -24,4 +26,8 @@ export function getEditorCameraConfigFromDefaultScene(): EditorCameraConfig {
     target: [camera.target.x, camera.target.y, camera.target.z],
     backgroundColor: document.settings.backgroundColor,
   };
+}
+
+export function getEditorCameraConfigFromDefaultScene(): EditorCameraConfig {
+  return getEditorCameraConfigFromDocument(createDefaultScene());
 }
