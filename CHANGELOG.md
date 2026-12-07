@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Milestone 1
+
+- **Milestone 1 complete** — owner end-to-end verification 2026-12-07 (`0013-milestone-1-verification.md`).
+
 ### Added
 
 - Monorepo scaffold (pnpm workspaces, Turborepo, TypeScript strict base, ESLint, Prettier) — M1.1–M1.3 (`implementations/0001-monorepo-tooling.md`).
@@ -15,12 +19,14 @@
 - Runtime tests for `replaceObject`, `reparentObject`, `setBackgroundColor` — 16 runtime Vitest tests total.
 - Create primitives toolbar, hierarchy panel, single `addPrimitiveFromToolbar` write path — M1.14 complete (`implementations/0009-create-primitives-hierarchy.md`).
 - Object selection: SelectionStore, viewport picking, BoxHelper outline, hierarchy tree selection — M1.15 complete (`implementations/0010-object-selection.md`).
-- Transform gizmo (translate/rotate/scale), one `commitTransform` write per drag, validation revert banner — M1.16A (`implementations/0011-transform-controls.md`; manual verification pending).
+- Transform gizmo (translate/rotate/scale), one `commitTransform` write per drag, validation revert banner — M1.16A (`implementations/0011-transform-controls.md`).
 - Fix scale-through-zero spam: clamp drag scale, defensive BoxHelper update, outline rebuild on revert (M1.16A).
 - M1.16A transform gizmo — manual verification complete (2026-12-07).
 - Save/load/reset: Download JSON, Open JSON, New scene, dirty indicator, beforeunload guard, `applyDocumentReplace` path (M1.16B).
 - Fix Studio crash on Open JSON: SceneBridge resync on mount / `editorCameraEpoch`, wholesale scene diff rebuild; TransformControls uses `getHelper()` for Three 0.187.
 - Fix primitives missing in viewport: remove stale `replaceBridgeFromDocument` on SceneBridge mount that could overwrite incremental adds.
+- SceneBridge sync hardening: synced-document ref, full rebuild on structural edits, dispose guard, gizmo-drag deferral.
+- Transform gizmo: `getHelper()` + `useFrame` camera sync; commit on `dragging-changed` for scale/rotate.
 
 ### Changed
 

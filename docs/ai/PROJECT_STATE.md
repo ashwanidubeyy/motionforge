@@ -4,17 +4,17 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-M1 – Foundation (**M1.16A complete**; **M1.16B implemented, awaiting manual verification**; Milestone 1 **not** closed until owner signs off per `0013-milestone-1-verification.md`)
+**Milestone 1 – Foundation: CLOSED** (owner sign-off 2026-12-07, `0013-milestone-1-verification.md`)
 
 ## Milestone 1 subtask checklist
 
 - [x] **M1.1–M1.15** (`implementations/0001`–`0010`)
 - [x] **M1.16A** Transform controls (`0011-transform-controls.md`)
-- [ ] **M1.16B** Save / load / reset — **implemented, awaiting manual verification** (`0012-save-load-reset.md`)
+- [x] **M1.16B** Save / load / reset (`0012-save-load-reset.md`; owner E2E 2026-12-07)
 
 ## Next step
 
-Owner manual: M1.16B + Milestone 1 E2E (`0013-milestone-1-verification.md`). **Do not start Milestone 2.**
+**Do not start Milestone 2** until explicitly requested. When starting M2, read `README.md` Milestone 2 and `MASTER_PROMPT.md` (when completed).
 
 ## Index
 
@@ -26,4 +26,4 @@ Owner manual: M1.16B + Milestone 1 E2E (`0013-milestone-1-verification.md`). **D
 
 ## Latest session
 
-`sessions/2026-12-07-s16.md`
+`sessions/2026-12-07-s17.md`

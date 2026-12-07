@@ -5,7 +5,7 @@ A self-hosted, browser-based 3D creation and interactive animation platform, mad
 - **MotionForge Studio**: a visual editor for building, animating, and configuring interactive 3D scenes.
 - **MotionForge Runtime**: an independent rendering engine that plays exported scenes on any website, with no dependency on Studio or any third-party 3D platform.
 
-> **Status:** Milestone 1 implemented, awaiting owner verification. The single source of truth for current progress is `docs/ai/PROJECT_STATE.md` and `docs/ai/implementations/0013-milestone-1-verification.md`.
+> **Status:** Milestone 1 complete. The single source of truth for current progress is `docs/ai/PROJECT_STATE.md` and `docs/ai/implementations/0013-milestone-1-verification.md`.
 
 ---
 

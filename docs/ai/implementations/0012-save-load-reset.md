@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 Milestone / task: M1 – step 16B
-Status: partial — **implemented, awaiting manual verification**
+Status: **complete** (owner manual verification 2026-12-07)
 
 ## Objective
 
