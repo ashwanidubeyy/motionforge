@@ -1,4 +1,4 @@
-import type { MeshObject, SceneDocument } from "./scene-schema.js";
+import type { SceneDocument, SceneObject } from "./scene-schema.js";
 
 export type ValidationIssue = {
   path: string;
@@ -18,8 +18,25 @@ export function collectCrossReferenceIssues(
     });
   }
 
+  const entityIdOwners = new Map<string, string>();
+
+  const registerEntityId = (id: string, ownerPath: string): void => {
+    const existing = entityIdOwners.get(id);
+    if (existing !== undefined && existing !== ownerPath) {
+      issues.push({
+        path: ownerPath,
+        message: `Id "${id}" is already used by ${existing}`,
+      });
+      return;
+    }
+    if (existing === undefined) {
+      entityIdOwners.set(id, ownerPath);
+    }
+  };
+
   const objectIdValues = new Set<string>();
   for (const objectId of objectIds) {
+    registerEntityId(objectId, `objects.${objectId}`);
     const objectEntry = document.objects[objectId];
     if (objectEntry === undefined) {
       continue;
@@ -44,6 +61,37 @@ export function collectCrossReferenceIssues(
           message: `Unknown parent object "${objectEntry.parentId}"`,
         });
       }
+    }
+    if (objectEntry.type === "mesh") {
+      if (!(objectEntry.materialId in document.materials)) {
+        issues.push({
+          path: `objects.${objectId}.materialId`,
+          message: `Unknown material "${objectEntry.materialId}"`,
+        });
+      }
+    }
+  }
+
+  const materialIds = Object.keys(document.materials);
+  const materialIdValues = new Set<string>();
+  for (const materialKey of materialIds) {
+    registerEntityId(materialKey, `materials.${materialKey}`);
+    const material = document.materials[materialKey];
+    if (material === undefined) {
+      continue;
+    }
+    if (materialIdValues.has(material.id)) {
+      issues.push({
+        path: `materials.${material.id}.id`,
+        message: `Duplicate material id "${material.id}"`,
+      });
+    }
+    materialIdValues.add(material.id);
+    if (material.id !== materialKey) {
+      issues.push({
+        path: `materials.${materialKey}.id`,
+        message: "Material id field must match its record key",
+      });
     }
   }
 
@@ -103,6 +151,7 @@ export function collectCrossReferenceIssues(
 
   const cameraIds = Object.keys(document.cameras);
   for (const cameraId of cameraIds) {
+    registerEntityId(cameraId, `cameras.${cameraId}`);
     const camera = document.cameras[cameraId];
     if (camera !== undefined && camera.id !== cameraId) {
       issues.push({
@@ -114,6 +163,7 @@ export function collectCrossReferenceIssues(
 
   const lightIds = Object.keys(document.lights);
   for (const lightId of lightIds) {
+    registerEntityId(lightId, `lights.${lightId}`);
     const light = document.lights[lightId];
     if (light !== undefined && light.id !== lightId) {
       issues.push({
@@ -138,12 +188,11 @@ function hasParentCycle(
       return true;
     }
     visited.add(currentId);
-    const objectEntry: MeshObject | undefined = document.objects[currentId];
+    const objectEntry: SceneObject | undefined = document.objects[currentId];
     if (objectEntry === undefined) {
       return false;
     }
-    const parentId: string | null = objectEntry.parentId;
-    currentId = parentId;
+    currentId = objectEntry.parentId;
   }
 
   return false;

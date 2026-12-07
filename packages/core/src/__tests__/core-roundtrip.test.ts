@@ -4,6 +4,9 @@ import {
   type SceneDocument,
 } from "@motionforge/schema";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   SceneMigrationManager,
@@ -14,7 +17,7 @@ import {
 } from "../index.js";
 
 function validatedPrimitivesFixture(): SceneDocument {
-  const result = validateSceneDocument(sceneWithPrimitivesFixture);
+  const result = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
   if (!result.ok) {
     throw new Error("fixture should be valid");
   }
@@ -40,7 +43,7 @@ function deepFreeze<T>(value: T): T {
 
 describe("fixture import", () => {
   it("loads the shared schema fixture from another package", () => {
-    const result = validateSceneDocument(sceneWithPrimitivesFixture);
+    const result = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
     expect(result.ok).toBe(true);
   });
 });
@@ -137,8 +140,8 @@ describe("serializeScene and deserializeScene", () => {
     expect(result.ok).toBe(false);
   });
 
-  it("returns errors for unsupported schemaVersion that fails validation", () => {
-    const document = structuredClone(validatedPrimitivesFixture()) as Record<
+  it("returns errors for v1-shaped document with schemaVersion 2", () => {
+    const document = structuredClone(sceneWithPrimitivesFixture) as Record<
       string,
       unknown
     >;
@@ -159,6 +162,58 @@ describe("serializeScene and deserializeScene", () => {
 });
 
 describe("SceneMigrationManager via deserializeScene", () => {
+  it("migrates the v1 primitives fixture to schema v2", () => {
+    const result = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.data.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(result.data.materials["material-default"]).toBeDefined();
+    for (const object of Object.values(result.data.objects)) {
+      if (object.type === "mesh") {
+        expect(object.materialId).toBe("material-default");
+      }
+    }
+    const directional = Object.values(result.data.lights).find(
+      (light) => light.type === "directional",
+    );
+    expect(directional?.type).toBe("directional");
+    if (directional?.type === "directional") {
+      expect(directional.position).toEqual({ x: 5, y: 10, z: 7 });
+    }
+    expect(result.data.metadata.updatedAt).toBe(
+      (
+        sceneWithPrimitivesFixture as { metadata: { updatedAt: string } }
+      ).metadata.updatedAt,
+    );
+  });
+
+  it("migrates the product showcase v1 export (cylinder, torus, point lights)", () => {
+    const carPath = join(
+      fileURLToPath(new URL(".", import.meta.url)),
+      "../../../../examples/product-showcase/scene.v1-export.json",
+    );
+    const json = readFileSync(carPath, "utf8");
+    const result = deserializeScene(json);
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.data.schemaVersion).toBe(2);
+    expect(result.data.objects.platform?.type).toBe("mesh");
+    if (result.data.objects.platform?.type === "mesh") {
+      expect(result.data.objects.platform.geometry.type).toBe("cylinder");
+      expect(result.data.objects.platform.materialId).toBeDefined();
+    }
+    const pointBlue = result.data.lights["light-blue"];
+    expect(pointBlue?.type).toBe("point");
+    if (pointBlue?.type === "point") {
+      expect(pointBlue.distance).toBe(0);
+      expect(pointBlue.decay).toBe(2);
+    }
+  });
+
   it("passes current version through unchanged", () => {
     const manager = new SceneMigrationManager();
     const migrated = manager.migrate(validatedPrimitivesFixture());
@@ -175,7 +230,7 @@ describe("SceneMigrationManager via deserializeScene", () => {
       migrationSteps: [
         {
           fromVersion: 0,
-          toVersion: 1,
+          toVersion: SCHEMA_VERSION,
           migrate: (document) => {
             const legacy = document as Record<string, unknown>;
             const fixture = validatedPrimitivesFixture();

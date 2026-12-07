@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "metadata": {
     "id": "22222222-2222-4222-8222-222222222222",
     "name": "Neon Product Showcase",
@@ -18,16 +18,8 @@
       "fov": 40,
       "near": 0.1,
       "far": 1000,
-      "position": {
-        "x": 7,
-        "y": 5,
-        "z": 9
-      },
-      "target": {
-        "x": 0,
-        "y": 1,
-        "z": 0
-      }
+      "position": { "x": 7, "y": 5, "z": 9 },
+      "target": { "x": 0, "y": 1, "z": 0 }
     }
   },
   "lights": {
@@ -41,29 +33,69 @@
       "id": "light-key",
       "type": "directional",
       "color": "#ffffff",
-      "intensity": 2
+      "intensity": 2,
+      "position": { "x": 5, "y": 10, "z": 7 },
+      "target": { "x": 0, "y": 0, "z": 0 }
     },
     "light-blue": {
       "id": "light-blue",
       "type": "point",
       "color": "#176bff",
       "intensity": 35,
-      "position": {
-        "x": -4,
-        "y": 3,
-        "z": 2
-      }
+      "position": { "x": -4, "y": 3, "z": 2 },
+      "distance": 0,
+      "decay": 2
     },
     "light-purple": {
       "id": "light-purple",
       "type": "point",
       "color": "#a020f0",
       "intensity": 30,
-      "position": {
-        "x": 4,
-        "y": 2,
-        "z": -3
-      }
+      "position": { "x": 4, "y": 2, "z": -3 },
+      "distance": 0,
+      "decay": 2
+    }
+  },
+  "materials": {
+    "material-platform": {
+      "id": "material-platform",
+      "name": "Platform",
+      "type": "standard",
+      "color": "#1b2030",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "roughness": 0.35,
+      "metalness": 0.6
+    },
+    "material-car-body": {
+      "id": "material-car-body",
+      "name": "Car Body",
+      "type": "standard",
+      "color": "#2a3150",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "roughness": 0.25,
+      "metalness": 0.8
+    },
+    "material-wheel": {
+      "id": "material-wheel",
+      "name": "Wheel",
+      "type": "standard",
+      "color": "#0a0a0f",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "roughness": 0.8,
+      "metalness": 0.1
+    },
+    "material-neon": {
+      "id": "material-neon",
+      "name": "Neon Ring",
+      "type": "standard",
+      "color": "#176bff",
+      "emissive": "#176bff",
+      "emissiveIntensity": 2.5,
+      "roughness": 0.4,
+      "metalness": 0
     }
   },
   "objects": {
@@ -73,29 +105,19 @@
       "type": "mesh",
       "visible": true,
       "parentId": null,
+      "materialId": "material-platform",
       "geometry": {
         "type": "cylinder",
         "radiusTop": 3,
         "radiusBottom": 3,
         "height": 0.3,
-        "radialSegments": 64
+        "radialSegments": 64,
+        "heightSegments": 1
       },
       "transform": {
-        "position": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "car-body": {
@@ -104,28 +126,12 @@
       "type": "mesh",
       "visible": true,
       "parentId": null,
-      "geometry": {
-        "type": "box",
-        "width": 3.5,
-        "height": 0.65,
-        "depth": 1.5
-      },
+      "materialId": "material-car-body",
+      "geometry": { "type": "box", "width": 3.5, "height": 0.65, "depth": 1.5 },
       "transform": {
-        "position": {
-          "x": 0,
-          "y": 1,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0.2,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": 0, "y": 1, "z": 0 },
+        "rotation": { "x": 0, "y": 0.2, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "car-cabin": {
@@ -134,28 +140,12 @@
       "type": "mesh",
       "visible": true,
       "parentId": "car-body",
-      "geometry": {
-        "type": "box",
-        "width": 1.7,
-        "height": 0.7,
-        "depth": 1.2
-      },
+      "materialId": "material-car-body",
+      "geometry": { "type": "box", "width": 1.7, "height": 0.7, "depth": 1.2 },
       "transform": {
-        "position": {
-          "x": 0,
-          "y": 0.65,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": 0, "y": 0.65, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "wheel-front-left": {
@@ -164,29 +154,19 @@
       "type": "mesh",
       "visible": true,
       "parentId": "car-body",
+      "materialId": "material-wheel",
       "geometry": {
         "type": "cylinder",
         "radiusTop": 0.38,
         "radiusBottom": 0.38,
         "height": 0.22,
-        "radialSegments": 32
+        "radialSegments": 32,
+        "heightSegments": 1
       },
       "transform": {
-        "position": {
-          "x": -1,
-          "y": -0.35,
-          "z": 0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": -1, "y": -0.35, "z": 0.78 },
+        "rotation": { "x": 1.5707963267948966, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "wheel-front-right": {
@@ -195,29 +175,19 @@
       "type": "mesh",
       "visible": true,
       "parentId": "car-body",
+      "materialId": "material-wheel",
       "geometry": {
         "type": "cylinder",
         "radiusTop": 0.38,
         "radiusBottom": 0.38,
         "height": 0.22,
-        "radialSegments": 32
+        "radialSegments": 32,
+        "heightSegments": 1
       },
       "transform": {
-        "position": {
-          "x": -1,
-          "y": -0.35,
-          "z": -0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": -1, "y": -0.35, "z": -0.78 },
+        "rotation": { "x": 1.5707963267948966, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "wheel-rear-left": {
@@ -226,29 +196,19 @@
       "type": "mesh",
       "visible": true,
       "parentId": "car-body",
+      "materialId": "material-wheel",
       "geometry": {
         "type": "cylinder",
         "radiusTop": 0.38,
         "radiusBottom": 0.38,
         "height": 0.22,
-        "radialSegments": 32
+        "radialSegments": 32,
+        "heightSegments": 1
       },
       "transform": {
-        "position": {
-          "x": 1,
-          "y": -0.35,
-          "z": 0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": 1, "y": -0.35, "z": 0.78 },
+        "rotation": { "x": 1.5707963267948966, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "wheel-rear-right": {
@@ -257,29 +217,19 @@
       "type": "mesh",
       "visible": true,
       "parentId": "car-body",
+      "materialId": "material-wheel",
       "geometry": {
         "type": "cylinder",
         "radiusTop": 0.38,
         "radiusBottom": 0.38,
         "height": 0.22,
-        "radialSegments": 32
+        "radialSegments": 32,
+        "heightSegments": 1
       },
       "transform": {
-        "position": {
-          "x": 1,
-          "y": -0.35,
-          "z": -0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": 1, "y": -0.35, "z": -0.78 },
+        "rotation": { "x": 1.5707963267948966, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     },
     "neon-ring": {
@@ -288,6 +238,7 @@
       "type": "mesh",
       "visible": true,
       "parentId": null,
+      "materialId": "material-neon",
       "geometry": {
         "type": "torus",
         "radius": 3.8,
@@ -296,21 +247,9 @@
         "tubularSegments": 12
       },
       "transform": {
-        "position": {
-          "x": 0,
-          "y": 0.3,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
+        "position": { "x": 0, "y": 0.3, "z": 0 },
+        "rotation": { "x": 1.5707963267948966, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
       }
     }
   },

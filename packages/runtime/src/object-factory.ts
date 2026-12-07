@@ -1,5 +1,5 @@
-import type { MeshObject } from "@motionforge/schema";
-import { Mesh } from "three";
+import type { GroupObject, MeshObject } from "@motionforge/schema";
+import { Group, Mesh } from "three";
 import type { BufferGeometry, Material } from "three";
 import type { GeometryFactory } from "./geometry-factory.js";
 import { applyTransformToObject3D } from "./transform.js";
@@ -18,5 +18,14 @@ export class ObjectFactory {
     mesh.userData.motionforgeId = documentObject.id;
     applyTransformToObject3D(mesh, documentObject.transform);
     return mesh;
+  }
+
+  createGroup(documentObject: GroupObject): Group {
+    const group = new Group();
+    group.name = documentObject.name;
+    group.visible = documentObject.visible;
+    group.userData.motionforgeId = documentObject.id;
+    applyTransformToObject3D(group, documentObject.transform);
+    return group;
   }
 }

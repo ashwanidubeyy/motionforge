@@ -1,3 +1,9 @@
+import {
+  DEFAULT_MATERIAL_ID,
+  defaultStandardMaterialRecord,
+  migratedDirectionalLightPosition,
+  migratedDirectionalLightTarget,
+} from "./material-defaults.js";
 import { SCHEMA_VERSION, type SceneDocument } from "./scene-schema.js";
 import { validateSceneDocument } from "./validate.js";
 
@@ -51,7 +57,12 @@ export function createEmptyScene(input: CreateEmptySceneInput): SceneDocument {
         type: "directional",
         color: "#ffffff",
         intensity: 1,
+        position: { ...migratedDirectionalLightPosition },
+        target: { ...migratedDirectionalLightTarget },
       },
+    },
+    materials: {
+      [DEFAULT_MATERIAL_ID]: { ...defaultStandardMaterialRecord },
     },
     objects: {},
     rootIds: [],

@@ -11,7 +11,10 @@ describe("createPrimitiveInDocument", () => {
     if (result.ok) {
       expect(validateSceneDocument(result.data).ok).toBe(true);
       const object = Object.values(result.data.objects)[0];
-      expect(object?.geometry.type).toBe("sphere");
+      expect(object?.type).toBe("mesh");
+      if (object?.type === "mesh") {
+        expect(object.geometry.type).toBe("sphere");
+      }
     }
   });
 
@@ -26,9 +29,9 @@ describe("createPrimitiveInDocument", () => {
     const plane = createPrimitiveInDocument(document, "plane");
     expect(plane.ok).toBe(true);
     if (plane.ok) {
-      const kinds = Object.values(plane.data.objects).map(
-        (object) => object.geometry.type,
-      );
+      const kinds = Object.values(plane.data.objects)
+        .filter((object) => object.type === "mesh")
+        .map((object) => object.geometry.type);
       expect(kinds).toContain("box");
       expect(kinds).toContain("plane");
     }

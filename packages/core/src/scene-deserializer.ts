@@ -3,6 +3,7 @@ import {
   type SceneDocument,
   type SceneValidationError,
 } from "@motionforge/schema";
+import { migrateDocumentV1ToV2 } from "./migrations/migrate-v1-to-v2.js";
 import {
   SceneMigrationManager,
   type SceneMigrationStep,
@@ -10,6 +11,12 @@ import {
 import { coreErr, coreOk, type CoreResult } from "./results.js";
 
 const defaultMigrationManager = new SceneMigrationManager();
+
+defaultMigrationManager.register({
+  fromVersion: 1,
+  toVersion: 2,
+  migrate: migrateDocumentV1ToV2,
+});
 
 function mapValidationErrors(
   errors: SceneValidationError[],

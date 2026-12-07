@@ -4,8 +4,13 @@
 
 ### Milestone 2
 
+- **M2.2** Product showcase v1/v2 fixtures, palette materials in `car.json`, core/runtime acceptance tests (`0019-m2-2-product-showcase.md`).
+- **M2.4** Runtime `materialId` registry, sharing, ref-count, patch APIs (`0018-m2-4-runtime-materials.md`).
+- **M2.5** Runtime point/spot lights (`0017-m2-5-runtime-lights.md`); full migrated car builds in viewport.
+- **M2.3** Runtime cylinder, torus, document groups (`0016-m2-3-runtime-geometry-groups.md`).
+- **M2.1** Schema v2, v1→v2 migration, cross-ref validation (`0015-m2-1-schema-v2.md`): materials, extended geometry/light types in schema; default migration on `deserializeScene`; loose migration for v1 showcase exports.
 - Milestone 2 plan **accepted** (owner 2026-12-07): `docs/ai/decisions/0011-milestone-2-plan.md`. Docs-only session `sessions/2026-12-07-s19.md`. No schema, package, or dependency install in that session.
-- **M2.0** SceneBridge baseline and studio typecheck (`0014-m2-0-typecheck-and-bridge.md`): KI-013, lifecycle/checkSync tests, incremental mesh sync; awaiting owner manual verification.
+- **M2.0** SceneBridge baseline and studio typecheck (`0014-m2-0-typecheck-and-bridge.md`): KI-013, lifecycle/checkSync tests, incremental mesh sync; owner manual verification 2026-12-07.
 
 ### Milestone 1
 

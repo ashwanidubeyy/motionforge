@@ -4,10 +4,7 @@ import {
   deserializeScene,
   serializeScene,
 } from "@motionforge/core";
-import {
-  validateSceneDocument,
-  type SceneDocument,
-} from "@motionforge/schema";
+import type { SceneDocument } from "@motionforge/schema";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
 import {
   AmbientLight,
@@ -24,7 +21,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildScene } from "../scene-manager.js";
 
 function validatedPrimitivesDocument(): SceneDocument {
-  const result = validateSceneDocument(sceneWithPrimitivesFixture);
+  const result = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
   if (!result.ok) {
     throw new Error("fixture should be valid");
   }
@@ -292,8 +289,13 @@ describe("buildScene", () => {
     expect(cameraResult.ok).toBe(false);
 
     const lightDocument = structuredClone(validatedPrimitivesDocument());
-    const sun = lightDocument.lights["light-sun"] as { type: string };
-    sun.type = "spot";
+    lightDocument.lights["light-unknown"] = {
+      id: "light-unknown",
+      type: "hemisphere",
+      color: "#ffffff",
+      intensity: 1,
+      position: { x: 0, y: 0, z: 0 },
+    } as unknown as (typeof lightDocument.lights)[string];
 
     expect(() => buildScene(lightDocument)).not.toThrow();
     const lightResult = buildScene(lightDocument);

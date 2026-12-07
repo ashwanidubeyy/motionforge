@@ -214,9 +214,10 @@ describe("incremental add remove transform sequence", () => {
     }
     applyPlan(moved.data);
 
-    const cubeIdAfter = Object.keys(moved.data.objects).find(
-      (id) => moved.data.objects[id]?.geometry.type === "box",
-    );
+    const cubeIdAfter = Object.keys(moved.data.objects).find((id) => {
+      const object = moved.data.objects[id];
+      return object?.type === "mesh" && object.geometry.type === "box";
+    });
     expect(cubeIdAfter).toBeDefined();
     if (cubeIdAfter === undefined) {
       return;

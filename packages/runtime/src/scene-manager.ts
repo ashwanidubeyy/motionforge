@@ -1,11 +1,11 @@
 import type { SceneDocument } from "@motionforge/schema";
-import { Color, Scene } from "three";
+import { Color, Scene, type Object3D } from "three";
 import { validateSceneForBuild } from "./build-validation.js";
 import { buildErr, buildOk, type BuildSceneResult } from "./build-results.js";
 import { CameraManager } from "./camera-manager.js";
 import { GeometryFactory } from "./geometry-factory.js";
 import { LightingManager } from "./lighting-manager.js";
-import { MaterialFactory } from "./material-factory.js";
+import { createMaterialRegistry } from "./material-factory.js";
 import { ObjectFactory } from "./object-factory.js";
 import { ResourceManager } from "./resource-manager.js";
 import { RuntimeSceneHandle } from "./scene-handle.js";
@@ -54,7 +54,7 @@ export function buildScene(
   const aspect = options?.aspect ?? 16 / 9;
   const resources = new ResourceManager();
   const geometryFactory = new GeometryFactory(resources);
-  const materialFactory = new MaterialFactory(resources);
+  const materialRegistry = createMaterialRegistry(document);
   const objectFactory = new ObjectFactory(geometryFactory);
 
   const scene = new Scene();
@@ -78,33 +78,48 @@ export function buildScene(
     scene,
     cameraManager,
     objectFactory,
-    materialFactory,
+    materialRegistry,
     resources,
     [...document.rootIds],
+    lightingManager,
   );
 
   const order = hierarchyOrder(document);
-  const meshes = new Map<string, ReturnType<ObjectFactory["createMesh"]>>();
+  const builtObjects = new Map<string, Object3D>();
 
   for (const objectId of order) {
     const documentObject = document.objects[objectId];
     if (documentObject === undefined) {
       continue;
     }
-    const mesh = objectFactory.createMesh(
-      documentObject,
-      materialFactory.defaultMeshMaterial,
-    );
-    meshes.set(objectId, mesh);
+    if (documentObject.type === "mesh") {
+      builtObjects.set(
+        objectId,
+        objectFactory.createMesh(
+          documentObject,
+          materialRegistry.acquire(documentObject.materialId),
+        ),
+      );
+      continue;
+    }
+    if (documentObject.type === "group") {
+      builtObjects.set(objectId, objectFactory.createGroup(documentObject));
+    }
   }
 
   for (const objectId of order) {
     const documentObject = document.objects[objectId];
-    const mesh = meshes.get(objectId);
-    if (documentObject === undefined || mesh === undefined) {
+    const object3d = builtObjects.get(objectId);
+    if (documentObject === undefined || object3d === undefined) {
       continue;
     }
-    handle.linkMesh(documentObject, mesh);
+    if (documentObject.type === "mesh") {
+      handle.linkMesh(documentObject, object3d);
+      continue;
+    }
+    if (documentObject.type === "group") {
+      handle.linkGroup(documentObject, object3d);
+    }
   }
 
   return buildOk(handle);

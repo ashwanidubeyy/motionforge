@@ -1,4 +1,5 @@
 import {
+  DEFAULT_MATERIAL_ID,
   createEmptyScene,
   validateSceneDocument,
   type MeshGeometry,
@@ -82,6 +83,7 @@ export function createPrimitiveObject(
     name: options.name,
     parentId,
     type: "mesh",
+    materialId: DEFAULT_MATERIAL_ID,
     geometry: geometryForKind(kind),
     transform: {
       position: { ...transform.position },

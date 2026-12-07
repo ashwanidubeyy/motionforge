@@ -4,33 +4,27 @@ Last updated: 2026-12-07
 
 ## Current milestone
 
-**Milestone 2 – Professional editor: M2.0 done in code; owner manual pending.**
+**Milestone 2.** **M2.2 complete.** Next: **M2.6** editor UX (incremental light/camera/settings sync per KI-012).
 
-Plan: `decisions/0011-milestone-2-plan.md` (accepted).
+Plan: `decisions/0011-milestone-2-plan.md`.
 
 ## Milestone 2 checklist
 
-- [x] **M2.0** implemented, awaiting manual verification (`implementations/0014-m2-0-typecheck-and-bridge.md`)
-- [ ] **M2.1** Schema v2 + migration (do not start until M2.0 manual sign-off)
-- [ ] **M2.2** Showcase: `scene.v1-export.json`, `scene.v2-target.json` (KI-011; `car.json` in git)
-- [ ] **M2.3–M2.17** per decision 0011
+- [x] **M2.0** – **M2.1** – **M2.3** – **M2.5** – **M2.4** – **M2.2** (`0019-m2-2-product-showcase.md`)
+- [ ] **M2.6–M2.17** Editor UX
+
+## Owner goal
+
+Open **`examples/product-showcase/car.json`**, see full scene with correct colors, edit with undo.
+
+## Car today
+
+`car.json` is v2 with palette materials. Deserialize + build succeed; viewport shows platform/body/wheels/neon colors (M2.4 registry). Full property editing and undo for all fields: **M2.7–M2.12**.
 
 ## Next step
 
-Owner runs M2.0 manual checklist in `0014-m2-0-typecheck-and-bridge.md`. Then **M2.1** only.
-
-## Blockers
-
-- M2.2: `scene.v1-export.json` and `scene.v2-target.json` not in `git ls-files` yet.
-
-## Index
-
-| # | Slug |
-|---|------|
-| 0014 | scene-bridge-lifecycle |
-| 0014-m2-0 | m2-0-typecheck-and-bridge |
-| decision 0011 | milestone-2-plan |
+**M2.6** — incremental viewport sync for lights/cameras/settings (see decision 0007, KI-012).
 
 ## Latest session
 
-`sessions/2026-12-07-s20.md`
+`sessions/2026-12-07-s23.md`

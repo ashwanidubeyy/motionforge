@@ -127,6 +127,9 @@ describe("scene document edits", () => {
     if (object === undefined) {
       return;
     }
+    if (object.type !== "mesh") {
+      throw new Error("expected mesh from primitive");
+    }
     const duplicate = addObjectToScene(first.data, object);
     expect(duplicate.ok).toBe(false);
   });

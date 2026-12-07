@@ -1,0 +1,202 @@
+import { deserializeScene } from "@motionforge/core";
+import { createEmptyScene, DEFAULT_MATERIAL_ID } from "@motionforge/schema";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  BufferGeometry,
+  CylinderGeometry,
+  Group,
+  Mesh,
+  TorusGeometry,
+} from "three";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { buildScene } from "../scene-manager.js";
+import type { SceneDocument } from "@motionforge/schema";
+
+const halfPi = Math.PI / 2;
+
+function meshTransform() {
+  return {
+    position: { x: 0, y: 0, z: 0 },
+    rotation: { x: 0, y: 0, z: 0 },
+    scale: { x: 1, y: 1, z: 1 },
+  };
+}
+
+function documentWithCylinderAndTorus(): SceneDocument {
+  const base = createEmptyScene({ name: "geo" });
+  return {
+    ...base,
+    objects: {
+      "mesh-cyl": {
+        id: "mesh-cyl",
+        name: "Cylinder",
+        type: "mesh",
+        parentId: null,
+        visible: true,
+        materialId: DEFAULT_MATERIAL_ID,
+        geometry: {
+          type: "cylinder",
+          radiusTop: 1,
+          radiusBottom: 1,
+          height: 2,
+          radialSegments: 16,
+          heightSegments: 1,
+        },
+        transform: meshTransform(),
+      },
+      "mesh-torus": {
+        id: "mesh-torus",
+        name: "Ring",
+        type: "mesh",
+        parentId: null,
+        visible: true,
+        materialId: DEFAULT_MATERIAL_ID,
+        geometry: {
+          type: "torus",
+          radius: 2,
+          tube: 0.08,
+          radialSegments: 8,
+          tubularSegments: 24,
+        },
+        transform: {
+          ...meshTransform(),
+          rotation: { x: halfPi, y: 0, z: 0 },
+        },
+      },
+    },
+    rootIds: ["mesh-cyl", "mesh-torus"],
+  };
+}
+
+function documentWithGroupChild(): SceneDocument {
+  const base = createEmptyScene({ name: "group" });
+  return {
+    ...base,
+    objects: {
+      "grp-root": {
+        id: "grp-root",
+        name: "Assembly",
+        type: "group",
+        parentId: null,
+        visible: true,
+        transform: meshTransform(),
+      },
+      "mesh-child": {
+        id: "mesh-child",
+        name: "Child box",
+        type: "mesh",
+        parentId: "grp-root",
+        visible: true,
+        materialId: DEFAULT_MATERIAL_ID,
+        geometry: { type: "box", width: 1, height: 1, depth: 1 },
+        transform: meshTransform(),
+      },
+    },
+    rootIds: ["grp-root"],
+  };
+}
+
+describe("cylinder, torus, and groups", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("builds cylinder and torus geometry from document fields", () => {
+    const built = buildScene(documentWithCylinderAndTorus());
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    const cyl = built.data.getObject("mesh-cyl");
+    const torus = built.data.getObject("mesh-torus");
+    if (!(cyl instanceof Mesh) || !(torus instanceof Mesh)) {
+      throw new Error("expected meshes");
+    }
+    expect(cyl.geometry).toBeInstanceOf(CylinderGeometry);
+    expect(torus.geometry).toBeInstanceOf(TorusGeometry);
+    expect(torus.rotation.x).toBeCloseTo(halfPi);
+  });
+
+  it("parents a mesh under a document group", () => {
+    const built = buildScene(documentWithGroupChild());
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    const group = built.data.getObject("grp-root");
+    const child = built.data.getObject("mesh-child");
+    if (!(group instanceof Group) || !(child instanceof Mesh)) {
+      throw new Error("expected group and child mesh");
+    }
+    expect(child.parent).toBe(group);
+    expect(group.parent).toBe(built.data.scene);
+  });
+
+  it("disposes replaced geometry when swapping cylinder for a box", () => {
+    const built = buildScene(documentWithCylinderAndTorus());
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    const handle = built.data;
+    const mesh = handle.getObject("mesh-cyl");
+    if (!(mesh instanceof Mesh)) {
+      throw new Error("expected cylinder mesh");
+    }
+    const disposeSpy = vi.spyOn(mesh.geometry, "dispose");
+    handle.replaceObject({
+      id: "mesh-cyl",
+      name: "Box instead",
+      type: "mesh",
+      parentId: null,
+      visible: true,
+      materialId: DEFAULT_MATERIAL_ID,
+      geometry: { type: "box", width: 1, height: 1, depth: 1 },
+      transform: meshTransform(),
+    });
+    expect(disposeSpy).toHaveBeenCalledTimes(1);
+    handle.dispose();
+  });
+
+  it("builds migrated showcase meshes when point lights are omitted", () => {
+    const carPath = join(
+      fileURLToPath(new URL(".", import.meta.url)),
+      "../../../../examples/product-showcase/car.json",
+    );
+    const loaded = deserializeScene(readFileSync(carPath, "utf8"));
+    expect(loaded.ok).toBe(true);
+    if (!loaded.ok) {
+      return;
+    }
+    const document = structuredClone(loaded.data);
+    delete document.lights["light-blue"];
+    delete document.lights["light-purple"];
+
+    const built = buildScene(document);
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    expect(built.data.objectMap.size).toBe(8);
+    const platform = built.data.getObject("platform");
+    const ring = built.data.getObject("neon-ring");
+    const cabin = built.data.getObject("car-cabin");
+    if (!(platform instanceof Mesh) || !(ring instanceof Mesh)) {
+      throw new Error("expected platform and ring meshes");
+    }
+    expect(platform.geometry).toBeInstanceOf(CylinderGeometry);
+    expect(ring.geometry).toBeInstanceOf(TorusGeometry);
+    const body = built.data.getObject("car-body");
+    if (!(body instanceof Mesh) || !(cabin instanceof Mesh)) {
+      throw new Error("expected body and cabin");
+    }
+    expect(cabin.parent).toBe(body);
+
+    const disposeGeometry = vi.spyOn(BufferGeometry.prototype, "dispose");
+    built.data.removeObject("wheel-front-left");
+    expect(disposeGeometry).toHaveBeenCalled();
+    built.data.dispose();
+  });
+});

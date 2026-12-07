@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 Milestone: M2.0
-Status: implemented, awaiting manual verification
+Status: complete (owner manual sign-off 2026-12-07)
 
 ## Objective
 

@@ -67,7 +67,14 @@ export function sceneNeedsRebuild(
   if (stableJson(previous.lights) !== stableJson(next.lights)) {
     return true;
   }
+  if (stableJson(previous.materials) !== stableJson(next.materials)) {
+    return true;
+  }
   return false;
+}
+
+function documentHasOnlyMeshes(document: SceneDocument): boolean {
+  return Object.values(document.objects).every((object) => object.type === "mesh");
 }
 
 function removalOrder(document: SceneDocument, removedIds: string[]): string[] {
@@ -128,7 +135,9 @@ export function diffScenes(
 
   if (
     sceneNeedsRebuild(previous, next) ||
-    isWholesaleObjectReplace(previousIds, nextIds)
+    isWholesaleObjectReplace(previousIds, nextIds) ||
+    !documentHasOnlyMeshes(previous) ||
+    !documentHasOnlyMeshes(next)
   ) {
     return [{ type: "rebuild" }];
   }
@@ -143,7 +152,7 @@ export function diffScenes(
   const added = [...nextIds].filter((id) => !previousIds.has(id));
   for (const id of additionOrder(next, added)) {
     const object = next.objects[id];
-    if (object !== undefined) {
+    if (object !== undefined && object.type === "mesh") {
       operations.push({ type: "add", object });
     }
   }
@@ -154,7 +163,12 @@ export function diffScenes(
     }
     const prevObject = previous.objects[id];
     const nextObject = next.objects[id];
-    if (prevObject === undefined || nextObject === undefined) {
+    if (
+      prevObject === undefined ||
+      nextObject === undefined ||
+      prevObject.type !== "mesh" ||
+      nextObject.type !== "mesh"
+    ) {
       continue;
     }
     const parentChanged = prevObject.parentId !== nextObject.parentId;

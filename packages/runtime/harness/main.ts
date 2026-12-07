@@ -1,6 +1,5 @@
 import { deserializeScene, serializeScene } from "@motionforge/core";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
-import { validateSceneDocument } from "@motionforge/schema";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { WebGLRenderer } from "three";
 import {
@@ -266,9 +265,9 @@ function loadFromJson(jsonText: string): void {
 }
 
 function defaultFixtureJson(): string | null {
-  const validated = validateSceneDocument(sceneWithPrimitivesFixture);
-  if (!validated.ok) {
-    const errors: BuildSceneError[] = validated.errors.map((issue) => ({
+  const loaded = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
+  if (!loaded.ok) {
+    const errors: BuildSceneError[] = loaded.errors.map((issue) => ({
       path: issue.path,
       message: issue.message,
     }));
@@ -276,7 +275,7 @@ function defaultFixtureJson(): string | null {
     setStatus("Fixture error");
     return null;
   }
-  const serialized = serializeScene(validated.data);
+  const serialized = serializeScene(loaded.data);
   if (!serialized.ok) {
     showMessage(formatErrors("Could not serialize fixture", serialized.errors));
     setStatus("Fixture error");

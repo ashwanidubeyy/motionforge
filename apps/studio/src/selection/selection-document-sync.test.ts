@@ -98,6 +98,9 @@ describe("bindSelectionDocumentSync", () => {
       unbind();
       return;
     }
+    if (object.type !== "mesh" || donor.type !== "mesh") {
+      throw new Error("expected mesh objects");
+    }
     const updated = {
       ...boxAdded.data,
       objects: {

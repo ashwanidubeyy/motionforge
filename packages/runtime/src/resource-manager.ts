@@ -1,20 +1,14 @@
-import type { BufferGeometry, Material, Mesh } from "three";
+import type { BufferGeometry, Mesh } from "three";
+import type { Material } from "three";
 
 export class ResourceManager {
   private readonly geometries = new Set<BufferGeometry>();
-
-  private readonly materials = new Set<Material>();
 
   private disposed = false;
 
   trackGeometry(geometry: BufferGeometry): BufferGeometry {
     this.geometries.add(geometry);
     return geometry;
-  }
-
-  trackMaterial(material: Material): Material {
-    this.materials.add(material);
-    return material;
   }
 
   releaseGeometry(geometry: BufferGeometry): void {
@@ -39,9 +33,5 @@ export class ResourceManager {
       geometry.dispose();
     }
     this.geometries.clear();
-    for (const material of this.materials) {
-      material.dispose();
-    }
-    this.materials.clear();
   }
 }

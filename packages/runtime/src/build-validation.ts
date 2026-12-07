@@ -27,7 +27,12 @@ export function validateSceneForBuild(
     if (light === undefined) {
       continue;
     }
-    if (light.type !== "ambient" && light.type !== "directional") {
+    const supported =
+      light.type === "ambient" ||
+      light.type === "directional" ||
+      light.type === "point" ||
+      light.type === "spot";
+    if (!supported) {
       errors.push({
         path: `lights.${lightId}.type`,
         message: `Unsupported light type "${light.type}"`,

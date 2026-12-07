@@ -26,7 +26,8 @@ function HierarchyRow({
     return null;
   }
 
-  const kind = geometryKindLabel(object.geometry);
+  const kind =
+    object.type === "mesh" ? geometryKindLabel(object.geometry) : object.type;
   const childIds = Object.keys(document.objects).filter(
     (id) => document.objects[id]?.parentId === objectId,
   );

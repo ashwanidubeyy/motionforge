@@ -7,7 +7,23 @@ import {
   vec3Schema,
 } from "./primitives.js";
 
-export const SCHEMA_VERSION = 1 as const;
+export const SCHEMA_VERSION = 2 as const;
+
+const unitIntervalSchema = finiteNumberSchema.refine(
+  (value) => value >= 0 && value <= 1,
+  { message: "Expected a number between 0 and 1" },
+);
+
+const positiveFiniteNumberSchema = finiteNumberSchema.refine(
+  (value) => value > 0,
+  { message: "Expected a positive number" },
+);
+
+const intAtLeast = (minimum: number): z.ZodNumber =>
+  finiteNumberSchema.refine(
+    (value) => Number.isInteger(value) && value >= minimum,
+    { message: `Expected an integer >= ${String(minimum)}` },
+  );
 
 const boxGeometrySchema = z.strictObject({
   type: z.literal("box"),
@@ -27,25 +43,78 @@ const planeGeometrySchema = z.strictObject({
   height: finiteNumberSchema,
 });
 
+const cylinderGeometrySchema = z.strictObject({
+  type: z.literal("cylinder"),
+  radiusTop: finiteNumberSchema,
+  radiusBottom: finiteNumberSchema,
+  height: positiveFiniteNumberSchema,
+  radialSegments: intAtLeast(3),
+  heightSegments: intAtLeast(1),
+});
+
+const torusGeometrySchema = z.strictObject({
+  type: z.literal("torus"),
+  radius: positiveFiniteNumberSchema,
+  tube: positiveFiniteNumberSchema,
+  radialSegments: intAtLeast(3),
+  tubularSegments: intAtLeast(3),
+});
+
 export const meshGeometrySchema = z.discriminatedUnion("type", [
   boxGeometrySchema,
   sphereGeometrySchema,
   planeGeometrySchema,
+  cylinderGeometrySchema,
+  torusGeometrySchema,
 ]);
 
 export type MeshGeometry = z.infer<typeof meshGeometrySchema>;
 
-export const meshObjectSchema = z.strictObject({
+export const standardMaterialSchema = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  type: z.literal("standard"),
+  color: hexColorSchema,
+  emissive: hexColorSchema,
+  emissiveIntensity: finiteNumberSchema.refine((value) => value >= 0, {
+    message: "Expected emissive intensity >= 0",
+  }),
+  roughness: unitIntervalSchema,
+  metalness: unitIntervalSchema,
+});
+
+export type StandardMaterial = z.infer<typeof standardMaterialSchema>;
+
+const sceneObjectBaseSchema = {
   id: z.string().min(1),
   name: z.string().min(1),
   parentId: z.string().min(1).nullable(),
-  type: z.literal("mesh"),
-  geometry: meshGeometrySchema,
   transform: transformSchema,
   visible: z.boolean(),
+};
+
+export const meshObjectSchema = z.strictObject({
+  ...sceneObjectBaseSchema,
+  type: z.literal("mesh"),
+  geometry: meshGeometrySchema,
+  materialId: z.string().min(1),
 });
 
 export type MeshObject = z.infer<typeof meshObjectSchema>;
+
+export const groupObjectSchema = z.strictObject({
+  ...sceneObjectBaseSchema,
+  type: z.literal("group"),
+});
+
+export type GroupObject = z.infer<typeof groupObjectSchema>;
+
+export const sceneObjectSchema = z.discriminatedUnion("type", [
+  meshObjectSchema,
+  groupObjectSchema,
+]);
+
+export type SceneObject = z.infer<typeof sceneObjectSchema>;
 
 export const perspectiveCameraSchema = z.strictObject({
   id: z.string().min(1),
@@ -71,11 +140,51 @@ export const directionalLightSchema = z.strictObject({
   type: z.literal("directional"),
   color: hexColorSchema,
   intensity: finiteNumberSchema,
+  position: vec3Schema,
+  target: vec3Schema,
+});
+
+export const pointLightSchema = z.strictObject({
+  id: z.string().min(1),
+  type: z.literal("point"),
+  color: hexColorSchema,
+  intensity: finiteNumberSchema,
+  position: vec3Schema,
+  distance: finiteNumberSchema.refine((value) => value >= 0, {
+    message: "Expected distance >= 0",
+  }),
+  decay: finiteNumberSchema.refine((value) => value >= 0, {
+    message: "Expected decay >= 0",
+  }),
+});
+
+const halfPi = Math.PI / 2;
+
+export const spotLightSchema = z.strictObject({
+  id: z.string().min(1),
+  type: z.literal("spot"),
+  color: hexColorSchema,
+  intensity: finiteNumberSchema,
+  position: vec3Schema,
+  target: vec3Schema,
+  distance: finiteNumberSchema.refine((value) => value >= 0, {
+    message: "Expected distance >= 0",
+  }),
+  decay: finiteNumberSchema.refine((value) => value >= 0, {
+    message: "Expected decay >= 0",
+  }),
+  angle: finiteNumberSchema.refine(
+    (value) => value > 0 && value <= halfPi,
+    { message: "Expected 0 < angle <= π/2 radians" },
+  ),
+  penumbra: unitIntervalSchema,
 });
 
 export const lightSchema = z.discriminatedUnion("type", [
   ambientLightSchema,
   directionalLightSchema,
+  pointLightSchema,
+  spotLightSchema,
 ]);
 
 export type SceneLight = z.infer<typeof lightSchema>;
@@ -99,7 +208,8 @@ export const sceneDocumentSchema = z.strictObject({
   cameras: z.record(z.string().min(1), perspectiveCameraSchema),
   activeCameraId: z.string().min(1),
   lights: z.record(z.string().min(1), lightSchema),
-  objects: z.record(z.string().min(1), meshObjectSchema),
+  materials: z.record(z.string().min(1), standardMaterialSchema),
+  objects: z.record(z.string().min(1), sceneObjectSchema),
   rootIds: z.array(z.string().min(1)),
   assetManifest: z.array(assetManifestEntrySchema),
 });

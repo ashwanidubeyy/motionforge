@@ -1,5 +1,11 @@
 import type { MeshGeometry } from "@motionforge/schema";
-import { BoxGeometry, PlaneGeometry, SphereGeometry } from "three";
+import {
+  BoxGeometry,
+  CylinderGeometry,
+  PlaneGeometry,
+  SphereGeometry,
+  TorusGeometry,
+} from "three";
 import type { BufferGeometry } from "three";
 import type { ResourceManager } from "./resource-manager.js";
 
@@ -17,10 +23,36 @@ export class GeometryFactory {
         new SphereGeometry(geometry.radius, 32, 16),
       );
     }
-    // PlaneGeometry is centered on the origin in the XY plane; the mesh
-    // normal points along +Z (Three.js default).
-    return this.resources.trackGeometry(
-      new PlaneGeometry(geometry.width, geometry.height),
-    );
+    if (geometry.type === "plane") {
+      return this.resources.trackGeometry(
+        new PlaneGeometry(geometry.width, geometry.height),
+      );
+    }
+    if (geometry.type === "cylinder") {
+      return this.resources.trackGeometry(
+        new CylinderGeometry(
+          geometry.radiusTop,
+          geometry.radiusBottom,
+          geometry.height,
+          geometry.radialSegments,
+          geometry.heightSegments,
+        ),
+      );
+    }
+    if (geometry.type === "torus") {
+      // Three.js TorusGeometry(radius, tube, radialSegments, tubularSegments):
+      // radialSegments = segments around the tube cross-section;
+      // tubularSegments = segments along the ring (see three/src/geometries/TorusGeometry.js).
+      return this.resources.trackGeometry(
+        new TorusGeometry(
+          geometry.radius,
+          geometry.tube,
+          geometry.radialSegments,
+          geometry.tubularSegments,
+        ),
+      );
+    }
+    const unreachable: never = geometry;
+    throw new Error(`Unsupported geometry type "${String(unreachable)}"`);
   }
 }

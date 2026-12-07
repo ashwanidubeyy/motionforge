@@ -2,11 +2,9 @@ import {
   addPrimitiveToScene,
   deserializeScene,
   removeObjectFromScene,
-  serializeScene,
   setSceneBackgroundColor,
   type PrimitiveKind,
 } from "@motionforge/core";
-import { validateSceneDocument } from "@motionforge/schema";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
 import {
   applyDocumentEdit,
@@ -39,17 +37,7 @@ function applyDocumentResult(
 export function registerMotionforgeDevHook(): void {
   const api: MotionforgeDevApi = {
     loadFixture: () => {
-      const validated = validateSceneDocument(sceneWithPrimitivesFixture);
-      if (!validated.ok) {
-        console.error("motionforge dev: invalid fixture", validated.errors);
-        return;
-      }
-      const serialized = serializeScene(validated.data);
-      if (!serialized.ok) {
-        console.error("motionforge dev: invalid fixture", serialized.errors);
-        return;
-      }
-      const loaded = deserializeScene(serialized.data);
+      const loaded = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
       if (!loaded.ok) {
         console.error("motionforge dev: fixture load failed", loaded.errors);
         return;

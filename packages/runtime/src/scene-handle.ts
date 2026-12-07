@@ -1,4 +1,9 @@
-import type { MeshObject, Transform } from "@motionforge/schema";
+import type {
+  GroupObject,
+  MeshObject,
+  StandardMaterial,
+  Transform,
+} from "@motionforge/schema";
 import {
   Color,
   Mesh,
@@ -9,7 +14,12 @@ import {
   type Scene,
 } from "three";
 import type { CameraManager } from "./camera-manager.js";
-import type { MaterialFactory } from "./material-factory.js";
+import type { LightingManager } from "./lighting-manager.js";
+import {
+  assignMeshMaterial,
+  MaterialRegistry,
+  readMeshMaterialId,
+} from "./material-registry.js";
 import type { ObjectFactory } from "./object-factory.js";
 import type { ResourceManager } from "./resource-manager.js";
 import { applyTransformToObject3D } from "./transform.js";
@@ -28,6 +38,8 @@ export type SceneHandle = {
   reparentObject: (id: string, parentId: string | null) => void;
   setBackgroundColor: (hexColor: string) => void;
   setAspect: (aspect: number) => void;
+  setObjectMaterial: (objectId: string, materialId: string) => void;
+  updateMaterial: (materialId: string, material: StandardMaterial) => void;
   dispose: () => void;
 };
 
@@ -38,7 +50,7 @@ export class RuntimeSceneHandle implements SceneHandle {
 
   private readonly objectFactory: ObjectFactory;
 
-  private readonly materialFactory: MaterialFactory;
+  private readonly materialRegistry: MaterialRegistry;
 
   private readonly resources: ResourceManager;
 
@@ -48,23 +60,27 @@ export class RuntimeSceneHandle implements SceneHandle {
 
   private readonly rootIds: string[];
 
+  private readonly lightingManager: LightingManager | null;
+
   private disposed = false;
 
   constructor(
     scene: Scene,
     cameraManager: CameraManager,
     objectFactory: ObjectFactory,
-    materialFactory: MaterialFactory,
+    materialRegistry: MaterialRegistry,
     resources: ResourceManager,
     rootIds: string[],
+    lightingManager?: LightingManager,
   ) {
     this.scene = scene;
     this.cameraManager = cameraManager;
     this.camera = cameraManager.camera;
     this.objectFactory = objectFactory;
-    this.materialFactory = materialFactory;
+    this.materialRegistry = materialRegistry;
     this.resources = resources;
     this.rootIds = [...rootIds];
+    this.lightingManager = lightingManager ?? null;
   }
 
   get objectMap(): ReadonlyMap<string, Object3D> {
@@ -98,8 +114,9 @@ export class RuntimeSceneHandle implements SceneHandle {
     }
     const mesh = this.objectFactory.createMesh(
       documentObject,
-      this.materialFactory.defaultMeshMaterial,
+      this.materialRegistry.acquire(documentObject.materialId),
     );
+    mesh.userData.motionforgeMaterialId = documentObject.materialId;
     this.objects.set(documentObject.id, mesh);
     this.attachToParent(documentObject.id, documentObject.parentId, mesh);
   }
@@ -146,8 +163,9 @@ export class RuntimeSceneHandle implements SceneHandle {
     this.removeMeshEntry(documentObject.id);
     const mesh = this.objectFactory.createMesh(
       documentObject,
-      this.materialFactory.defaultMeshMaterial,
+      this.materialRegistry.acquire(documentObject.materialId),
     );
+    mesh.userData.motionforgeMaterialId = documentObject.materialId;
     this.objects.set(documentObject.id, mesh);
     for (const child of detachedChildren) {
       mesh.add(child);
@@ -185,6 +203,24 @@ export class RuntimeSceneHandle implements SceneHandle {
     this.cameraManager.setAspect(aspect);
   }
 
+  setObjectMaterial(objectId: string, materialId: string): void {
+    if (this.disposed) {
+      return;
+    }
+    const object = this.objects.get(objectId);
+    if (!(object instanceof Mesh)) {
+      return;
+    }
+    assignMeshMaterial(object as RuntimeMesh, this.materialRegistry, materialId);
+  }
+
+  updateMaterial(materialId: string, material: StandardMaterial): void {
+    if (this.disposed) {
+      return;
+    }
+    this.materialRegistry.updateMaterial(materialId, material);
+  }
+
   dispose(): void {
     if (this.disposed) {
       return;
@@ -195,13 +231,22 @@ export class RuntimeSceneHandle implements SceneHandle {
     }
     this.objects.clear();
     this.rootIds.length = 0;
+    this.lightingManager?.dispose();
+    this.materialRegistry.disposeAll();
     this.resources.dispose();
   }
 
   linkMesh(documentObject: MeshObject, object: Object3D): void {
     if (object instanceof Mesh) {
       object.userData.motionforgeId = documentObject.id;
+      object.userData.motionforgeMaterialId = documentObject.materialId;
     }
+    this.objects.set(documentObject.id, object);
+    this.attachToParent(documentObject.id, documentObject.parentId, object);
+  }
+
+  linkGroup(documentObject: GroupObject, object: Object3D): void {
+    object.userData.motionforgeId = documentObject.id;
     this.objects.set(documentObject.id, object);
     this.attachToParent(documentObject.id, documentObject.parentId, object);
   }
@@ -213,6 +258,10 @@ export class RuntimeSceneHandle implements SceneHandle {
     }
     object.removeFromParent();
     if (object instanceof Mesh) {
+      const materialId = readMeshMaterialId(object);
+      if (materialId !== undefined) {
+        this.materialRegistry.release(materialId);
+      }
       this.resources.releaseMeshGeometry(object as RuntimeMesh);
     }
     this.objects.delete(id);
