@@ -3,10 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fixtures": "./src/fixtures/index.ts"
+  },
   "scripts": {
     "typecheck": "pnpm -w exec tsc --noEmit -p packages/schema/tsconfig.json",
-    "lint": "pnpm -w exec eslint packages/schema/src",
-    "test": "vitest run --passWithNoTests"
+    "lint": "pnpm -w exec eslint -c packages/schema/eslint.config.js packages/schema/src",
+    "test": "vitest run"
   },
   "dependencies": {
     "zod": "4.6.7"

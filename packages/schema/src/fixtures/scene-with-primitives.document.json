@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "metadata": {
+    "id": "11111111-1111-4111-8111-111111111111",
+    "name": "Primitives fixture",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "settings": {
+    "backgroundColor": "#0f0f0f"
+  },
+  "cameras": {
+    "cam-main": {
+      "id": "cam-main",
+      "type": "perspective",
+      "fov": 45,
+      "near": 0.1,
+      "far": 500,
+      "position": { "x": 3, "y": 2, "z": 5 },
+      "target": { "x": 0, "y": 0, "z": 0 }
+    }
+  },
+  "activeCameraId": "cam-main",
+  "lights": {
+    "light-ambient": {
+      "id": "light-ambient",
+      "type": "ambient",
+      "color": "#ffffff",
+      "intensity": 0.35
+    },
+    "light-sun": {
+      "id": "light-sun",
+      "type": "directional",
+      "color": "#fff5e6",
+      "intensity": 1.2
+    }
+  },
+  "objects": {
+    "mesh-box": {
+      "id": "mesh-box",
+      "name": "Box",
+      "parentId": null,
+      "type": "mesh",
+      "geometry": {
+        "type": "box",
+        "width": 1,
+        "height": 1,
+        "depth": 1
+      },
+      "transform": {
+        "position": { "x": -2, "y": 0.5, "z": 0 },
+        "rotation": { "x": 0, "y": 0.4, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "visible": true
+    },
+    "mesh-sphere": {
+      "id": "mesh-sphere",
+      "name": "Sphere",
+      "parentId": null,
+      "type": "mesh",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.6
+      },
+      "transform": {
+        "position": { "x": 0, "y": 0.6, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "visible": true
+    },
+    "mesh-plane": {
+      "id": "mesh-plane",
+      "name": "Ground",
+      "parentId": null,
+      "type": "mesh",
+      "geometry": {
+        "type": "plane",
+        "width": 10,
+        "height": 10
+      },
+      "transform": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": -1.5707963267948966, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      },
+      "visible": true
+    }
+  },
+  "rootIds": ["mesh-box", "mesh-sphere", "mesh-plane"],
+  "assetManifest": []
+}

@@ -11,8 +11,8 @@ M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 - [x] **M1.1** Monorepo + pnpm workspaces + Turborepo + root scripts + `.gitignore`
 - [x] **M1.2** Shared strict TypeScript config (`tsconfig` base, path refs)
 - [x] **M1.3** ESLint + Prettier (root + package extends)
-- [ ] **M1.4** `packages/schema` — scene v1 Zod schema + exports (no React/Three)
-- [ ] **M1.5** Schema unit tests (Vitest): valid/invalid documents
+- [x] **M1.4** `packages/schema` — scene v1 Zod schema + exports (no React/Three)
+- [x] **M1.5** Schema unit tests (Vitest): valid/invalid documents
 - [ ] **M1.6** `packages/core` — serializer, deserializer, factory, ID helpers
 - [ ] **M1.7** Core round-trip tests (JSON ↔ typed document)
 - [ ] **M1.8** `packages/runtime` — build scene from document (Three.js only)
@@ -29,11 +29,11 @@ M1 – Foundation (status: **in progress** — M1.1–M1.3 complete)
 
 ## Last completed work
 
-M1.1–M1.3 monorepo tooling — `implementations/0001-monorepo-tooling.md`
+M1.4–M1.5 scene schema v1 — `implementations/0002-scene-schema-v1.md`
 
 ## Next step
 
-**M1.4** — `packages/schema` scene v1 Zod schema + exports.
+**M1.6 + M1.7** — core package + round-trip tests (one session).
 
 ## Session grouping (approved)
 
@@ -49,11 +49,13 @@ M1.1–M1.3 monorepo tooling — `implementations/0001-monorepo-tooling.md`
 ### Implementations
 
 - 0001 – monorepo tooling – `implementations/0001-monorepo-tooling.md`
+- 0002 – scene schema v1 – `implementations/0002-scene-schema-v1.md`
 
 ### Decisions
 
 - 0001 – Milestone 1 plan – `decisions/0001-milestone-1-plan.md`
+- 0002 – Flat structure and rotation – `decisions/0002-scene-document-flat-structure-and-rotation.md`
 
 ### Latest session
 
-- `sessions/2026-12-07-s04.md`
+- `sessions/2026-12-07-s05.md`

@@ -1,0 +1,67 @@
+import { SCHEMA_VERSION, type SceneDocument } from "./scene-schema.js";
+import { validateSceneDocument } from "./validate.js";
+
+function createId(): string {
+  return crypto.randomUUID();
+}
+
+export type CreateEmptySceneInput = {
+  name: string;
+};
+
+export function createEmptyScene(input: CreateEmptySceneInput): SceneDocument {
+  const now = new Date().toISOString();
+  const sceneId = createId();
+  const cameraId = createId();
+  const ambientId = createId();
+  const directionalId = createId();
+
+  const document: SceneDocument = {
+    schemaVersion: SCHEMA_VERSION,
+    metadata: {
+      id: sceneId,
+      name: input.name,
+      createdAt: now,
+      updatedAt: now,
+    },
+    settings: {
+      backgroundColor: "#1a1a1a",
+    },
+    cameras: {
+      [cameraId]: {
+        id: cameraId,
+        type: "perspective",
+        fov: 50,
+        near: 0.1,
+        far: 1000,
+        position: { x: 4, y: 3, z: 6 },
+        target: { x: 0, y: 0, z: 0 },
+      },
+    },
+    activeCameraId: cameraId,
+    lights: {
+      [ambientId]: {
+        id: ambientId,
+        type: "ambient",
+        color: "#ffffff",
+        intensity: 0.4,
+      },
+      [directionalId]: {
+        id: directionalId,
+        type: "directional",
+        color: "#ffffff",
+        intensity: 1,
+      },
+    },
+    objects: {},
+    rootIds: [],
+    assetManifest: [],
+  };
+
+  const checked = validateSceneDocument(document);
+  if (!checked.ok) {
+    throw new Error("createEmptyScene produced an invalid document");
+  }
+
+  return checked.data;
+}
