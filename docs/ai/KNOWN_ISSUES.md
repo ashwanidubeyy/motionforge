@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (M1.13 bridge)
+Last updated: 2026-12-07 (M1.14 primitives)
 
 ## Open
 
@@ -10,7 +10,11 @@ Last updated: 2026-12-07 (M1.13 bridge)
 
 ### KI-008 — DEV console hook (`window.__motionforgeDev`)
 
-- Temporary until **M1.14** toolbar UI. Registered only when `import.meta.env.DEV`; not in production bundles.
+- Temporary until **M1.16** (exposes `moveObject` until transform gizmo UI). Includes `checkSync()` for document vs handle vs mesh sync. Registered only when `import.meta.env.DEV`; not in production bundles.
+
+### KI-009 — Studio edits not undoable; scene not persisted (M1.14)
+
+- Toolbar creates validate through core edits but **no undo/redo** until M2 command system. **No save/load** in UI until M1.16; reload returns an empty default scene.
 
 ### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
 

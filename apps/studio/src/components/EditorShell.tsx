@@ -2,7 +2,8 @@ import { UI } from "../constants/ui";
 import { SidePanel } from "./SidePanel";
 import { TimelinePanel } from "./TimelinePanel";
 import { TopBar } from "./TopBar";
-import { Viewport } from "../viewport/Viewport";
+import { CenterColumn } from "./CenterColumn";
+import { HierarchyPanel } from "./HierarchyPanel";
 
 export function EditorShell() {
   return (
@@ -11,9 +12,13 @@ export function EditorShell() {
         <TopBar />
       </div>
       <div className="grid min-h-0 grid-cols-[minmax(var(--panel-side-min),var(--panel-left-width))_1fr_minmax(var(--panel-side-min),var(--panel-right-width))]">
-        <SidePanel label={UI.panels.hierarchy} side="left" />
-        <Viewport />
-        <SidePanel label={UI.panels.inspector} side="right" />
+        <SidePanel label={UI.panels.hierarchy} side="left">
+          <HierarchyPanel />
+        </SidePanel>
+        <CenterColumn />
+        <SidePanel label={UI.panels.inspector} side="right">
+          <p className="p-4 text-sm text-editor-muted">{UI.panels.inspector}</p>
+        </SidePanel>
       </div>
       <TimelinePanel />
     </div>

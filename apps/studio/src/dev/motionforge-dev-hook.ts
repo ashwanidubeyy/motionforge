@@ -8,6 +8,8 @@ import { validateSceneDocument } from "@motionforge/schema";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
 import type { PrimitiveKind } from "@motionforge/core";
 import { useSceneStore } from "../stores/scene-store";
+import { getActiveSceneHandle } from "../viewport/scene-bridge-registry";
+import { checkDocumentHandleSync, type SyncCheckResult } from "./check-sync";
 
 export type MotionforgeDevApi = {
   loadFixture: () => void;
@@ -15,6 +17,7 @@ export type MotionforgeDevApi = {
   moveObject: (id: string, x: number, y: number, z: number) => void;
   removeObject: (id: string) => void;
   setBackground: (hex: string) => void;
+  checkSync: () => SyncCheckResult;
 };
 
 function applyDocumentResult(
@@ -62,6 +65,12 @@ export function registerMotionforgeDevHook(): void {
     setBackground: (hex) => {
       const current = useSceneStore.getState().document;
       applyDocumentResult(setSceneBackgroundColor(current, hex));
+    },
+    checkSync: () => {
+      return checkDocumentHandleSync(
+        useSceneStore.getState().document,
+        getActiveSceneHandle(),
+      );
     },
   };
   window.__motionforgeDev = api;

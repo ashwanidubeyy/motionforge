@@ -9,9 +9,11 @@
 - Core serialization, migration manager, factory, and round-trip tests in `@motionforge/core` — M1.6–M1.7 (`implementations/0003-core-serialization.md`).
 - Runtime `buildScene`, `BuildSceneResult`, `SceneHandle`, and nine Vitest tests (fixture, transforms, subtree removal, dispose, core round-trip) in `@motionforge/runtime` — M1.8 (`implementations/0004-runtime-scene-builder.md`).
 - Standalone Vite runtime harness (`harness:dev` / `harness:build`) with scene info panel, WebGL context restore, and cleanup — M1.9 complete (`implementations/0005-runtime-harness.md`; manual verification 2026-12-07).
-- Studio dark editor shell (grid layout, placeholder panels, Tailwind 4 tokens, Vitest smoke test) — M1.10 in progress (`implementations/0006-studio-shell.md`; manual verification pending).
+- Studio dark editor shell (grid layout, placeholder panels, Tailwind 4 tokens, Vitest smoke test) — M1.10 complete (`implementations/0006-studio-shell.md`).
 - Studio R3F viewport with editor camera, Drei grid/axes, WebGL2 gate, demand frameloop — M1.11–M1.12 complete (`implementations/0007-studio-viewport.md`).
-- Document ↔ viewport bridge: SceneStore, diff/apply sync, SceneBridge, core edit helpers, DEV console hook — M1.13 (`implementations/0008-document-viewport-bridge.md`; manual verification pending).
+- Document ↔ viewport bridge: SceneStore, diff/apply sync, SceneBridge, core edit helpers, DEV `checkSync` — M1.13 complete (`implementations/0008-document-viewport-bridge.md`).
+- Runtime tests for `replaceObject`, `reparentObject`, `setBackgroundColor` — 16 runtime Vitest tests total.
+- Create primitives toolbar, hierarchy panel, single `addPrimitiveFromToolbar` write path — M1.14 (`implementations/0009-create-primitives-hierarchy.md`; manual verification pending).
 
 ### Changed
 

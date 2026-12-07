@@ -2,7 +2,7 @@
 
 Date: 2026-12-07
 Milestone / task: M1 – step 13
-Status: partial — **implemented, awaiting manual verification**
+Status: **complete** (manual verification 2026-12-07)
 
 ## Objective
 

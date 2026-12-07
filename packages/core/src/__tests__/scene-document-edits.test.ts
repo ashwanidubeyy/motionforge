@@ -4,6 +4,7 @@ import {
   addPrimitiveToScene,
   removeObjectFromScene,
   setObjectTransform,
+  setSceneBackgroundColor,
 } from "../scene-document-edits.js";
 import { validateSceneDocument } from "@motionforge/schema";
 import { describe, expect, it } from "vitest";
@@ -20,7 +21,7 @@ function freezeDeep<T>(value: T): T {
 }
 
 describe("scene document edits", () => {
-  it("returns validated documents and does not mutate frozen inputs", () => {
+  it("addPrimitiveToScene returns a document that passes schema validation", () => {
     const base = createDefaultScene();
     const frozen = freezeDeep(structuredClone(base));
     const result = addPrimitiveToScene(frozen, "sphere");
@@ -34,7 +35,16 @@ describe("scene document edits", () => {
     }
   });
 
-  it("returns an error for unknown object removal", () => {
+  it("addPrimitiveToScene does not mutate a deep-frozen input document", () => {
+    const base = createDefaultScene();
+    const frozen = freezeDeep(structuredClone(base));
+    void addPrimitiveToScene(frozen, "cube");
+    expect(Object.keys(frozen.objects).length).toBe(
+      Object.keys(base.objects).length,
+    );
+  });
+
+  it("removeObjectFromScene returns an error for unknown object id", () => {
     const base = createDefaultScene();
     const result = removeObjectFromScene(base, "missing-id");
     expect(result.ok).toBe(false);
@@ -94,7 +104,17 @@ describe("scene document edits", () => {
     }
   });
 
-  it("rejects duplicate object ids on add", () => {
+  it("setSceneBackgroundColor returns a validated document with the new color", () => {
+    const base = createDefaultScene();
+    const result = setSceneBackgroundColor(base, "#aabbcc");
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.data.settings.backgroundColor).toBe("#aabbcc");
+      expect(validateSceneDocument(result.data).ok).toBe(true);
+    }
+  });
+
+  it("addObjectToScene rejects duplicate object ids", () => {
     const base = createDefaultScene();
     const first = addPrimitiveToScene(base, "cube");
     expect(first.ok).toBe(true);

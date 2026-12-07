@@ -2,7 +2,7 @@ export const UI = {
   appName: "MotionForge",
   projectName: "Untitled scene",
   panels: {
-    hierarchy: "Hierarchy (M1.14)",
+    hierarchy: "Hierarchy",
     viewport: "Viewport (M1.11)",
     inspector: "Inspector (M2)",
     timeline: "Timeline (M2)",
@@ -13,5 +13,14 @@ export const UI = {
       "WebGL2 is not available. Enable hardware acceleration or try another browser.",
     contextLost:
       "WebGL context was lost. Restore it in DevTools or reload the page.",
+  },
+  toolbar: {
+    ariaLabel: "Add objects",
+    addSphere: "Add Sphere",
+    addCube: "Add Cube",
+    addPlane: "Add Plane",
+  },
+  hierarchy: {
+    empty: "No objects yet. Use the toolbar to add a shape.",
   },
 } as const;

@@ -5,6 +5,7 @@ import { Color, type Scene } from "three";
 import { useSceneStore } from "../stores/scene-store";
 import { applyOperations } from "./scene-sync/apply-operations";
 import { diffScenes } from "./scene-sync/diff-scenes";
+import { setActiveSceneHandle } from "./scene-bridge-registry";
 
 type BridgeState = {
   scene: Scene | null;
@@ -42,6 +43,10 @@ export function SceneBridge() {
 
   useEffect(() => {
     handleForCleanup.current = bridge.handle;
+    setActiveSceneHandle(bridge.handle);
+    return () => {
+      setActiveSceneHandle(null);
+    };
   }, [bridge.handle]);
 
   useEffect(() => {
@@ -86,6 +91,7 @@ export function SceneBridge() {
       unsubscribe();
       handleForCleanup.current?.dispose();
       handleForCleanup.current = null;
+      setActiveSceneHandle(null);
     };
   }, [invalidate, rootScene]);
 

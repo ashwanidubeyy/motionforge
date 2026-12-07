@@ -33,6 +33,7 @@
 | vitest | 5.1.2 | MIT | root, schema, core, runtime, studio |
 | eslint-plugin-react-hooks | 7.1.1 | MIT | root (Studio ESLint) |
 | @testing-library/react | 16.3.3 | MIT | studio |
+| @testing-library/user-event | 14.6.1 | MIT | studio (toolbar click tests) |
 | @testing-library/dom | 10.4.2 | MIT | studio |
 | @testing-library/jest-dom | 8.0.0 | MIT | studio |
 | jsdom | 31.0.1 | MIT | studio |

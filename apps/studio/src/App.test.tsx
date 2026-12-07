@@ -19,6 +19,7 @@ describe("Studio shell", () => {
     expect(screen.getByLabelText(UI.panels.inspector)).toBeInTheDocument();
     expect(screen.getByLabelText(UI.panels.timeline)).toBeInTheDocument();
     expect(screen.getByText(UI.viewport.webgl2Unavailable)).toBeInTheDocument();
+    expect(screen.getByText(UI.hierarchy.empty)).toBeInTheDocument();
     expect(screen.getAllByText(UI.panels.hierarchy).length).toBeGreaterThan(0);
   });
 });
