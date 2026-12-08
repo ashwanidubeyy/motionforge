@@ -1,12 +1,12 @@
 # Known issues
 
-Last updated: 2026-12-08 (M2.16 DEV hook removed)
+Last updated: 2026-12-08 (M2.17 Playwright smoke)
 
 ## Open
 
-### KI-004 — No automated browser rendering test
+### KI-004 — No full automated browser rendering / gizmo test
 
-- Runtime harness (M1.9) and Studio shell (M1.10) rely on manual browser checks. **Playwright** (or similar) smoke tests are a future item.
+- **M2.17:** Playwright smoke (`pnpm test:e2e`, `tests/e2e/`) covers toolbar add, hierarchy select, undo, Download/Open JSON, autosave reload. Translate-gizmo drag stays **manual** (`decisions/0013-m2-17-gizmo-e2e-manual.md`). Runtime harness visual checks still manual.
 
 ### KI-010 — Scale-through-zero outline NaN (mitigated 2026-12-07)
 

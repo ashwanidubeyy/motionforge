@@ -4,7 +4,7 @@ Last updated: 2026-12-08
 
 ## Current milestone
 
-**Milestone 2.** **M2.16 complete** (DEV hook removed, `0031`). **M2.17** Playwright smoke is next — not started.
+**Milestone 2.** **M2.17 complete** (Playwright smoke, `0032`). M2 owner checklist + optional CI e2e wiring remain.
 
 Plan: `decisions/0011-milestone-2-plan.md`. Patch vs rebuild: `decisions/0012-patch-versus-rebuild.md`.
 
@@ -20,8 +20,8 @@ Plan: `decisions/0011-milestone-2-plan.md`. Patch vs rebuild: `decisions/0012-pa
 - [x] **M2.13** localStorage autosave (`0028`) — verified 2026-12-08
 - [x] **M2.14** toolbar cylinder/torus/lights (`0029`) — verified 2026-12-08
 - [x] **M2.15** car showcase acceptance (`0030`) — verified 2026-12-08
-- [x] **M2.16** remove DEV hook (`0031`) — code complete; owner browser confirm pending
-- [ ] **M2.17** Playwright smoke
+- [x] **M2.16** remove DEV hook (`0031`) — verified 2026-12-08
+- [x] **M2.17** Playwright smoke (`0032`) — code complete; owner e2e + browser spot-check pending
 
 ## Owner goal
 
@@ -33,8 +33,8 @@ Open **`examples/product-showcase/car.json`**, see full scene with correct color
 
 ## Next step
 
-Owner: `window.__motionforgeDev` undefined in dev/prod; normal editing still works. Then schedule M2.17. Do not start M2.17 until M2.16 browser check is done.
+Owner: `pnpm exec playwright install chromium` (once), `pnpm test:e2e`, manual gizmo/visual pass. Milestone 2 checklist in `0011`.
 
 ## Latest session
 
-`sessions/2026-12-08-s14.md`
+`sessions/2026-12-08-s15.md`

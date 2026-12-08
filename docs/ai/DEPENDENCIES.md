@@ -16,7 +16,7 @@
 | @motionforge/core | workspace | — | runtime (devDep, tests), studio (camera seed, edits), editor |
 | @motionforge/editor | workspace | — | editor package; studio (history, commands) |
 | @motionforge/runtime | workspace | — | studio (SceneBridge) |
-| @motionforge/schema | workspace | — | studio (store, dev hook) |
+| @motionforge/schema | workspace | — | studio (store) |
 | @react-three/fiber | 9.8.2 | MIT | studio |
 | @react-three/drei | 10.7.9 | MIT | studio |
 | react | 19.3.1 | MIT | studio |
@@ -32,6 +32,8 @@
 | typescript | 5.9.3 | Apache-2.0 | root (all packages) |
 | turbo | 2.11.14 | MIT | root |
 | vitest | 5.1.2 | MIT | root, schema, core, runtime, studio |
+| @playwright/test | 1.65.2 | Apache-2.0 | root (e2e only) |
+| playwright | 1.65.2 | Apache-2.0 | root (browser driver for e2e) |
 | eslint-plugin-react-hooks | 7.1.1 | MIT | root (Studio ESLint) |
 | @testing-library/react | 16.3.3 | MIT | studio |
 | @testing-library/user-event | 14.6.1 | MIT | studio (toolbar click tests) |
