@@ -4,7 +4,8 @@
 
 ### Milestone 2
 
-- **M2.8** Studio wires toolbar add and gizmo transform through `@motionforge/editor` with undo/redo shortcuts; Open/New clear history (`0023-m2-8-studio-executor.md`). Awaiting review.
+- **M2.9** Hierarchy rename, delete subtree, group, reparent, and visibility through editor commands (`0024-m2-9-hierarchy-commands.md`). Awaiting review.
+- **M2.8** Studio executor (owner verified 2026-12-08) (`0023-m2-8-studio-executor.md`).
 - **M2.7** `@motionforge/editor` (owner verified 2026-12-08): command objects with before/after payloads, undo/redo, and coalesced transactions (`0022-m2-7-editor-commands.md`). No React or Three.js. Awaiting review.
 - **M2.6 cleanup** Strict v1→v2 migration only. Owner verified 2026-12-08. `scene.v1-export.json` is a real Milestone 1 Studio export (box and sphere, no materials). The old car draft is `invalid-v1-car-draft.json` and deserialize rejects it at `lights.light-blue.type`. SceneBridge exhaustive-deps warning cleared. KI-015, KI-016 (`0021-m2-6-strict-v1-migration.md`).
 - **M2.6** Id-level viewport patches for name, visibility, geometry, materials, lights, document camera, and background (`0020-m2-6-id-patching.md`, `0012-patch-versus-rebuild.md`). Full rebuild only for document replace, WebGL context restore, or a document that shares no object ids. KI-012 closed. Owner manual verification passed 2026-12-08.

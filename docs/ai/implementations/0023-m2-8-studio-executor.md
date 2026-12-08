@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 Milestone / task: M2.8
-Status: partial (wired and tested in Node/jsdom; owner manual Studio checklist not done)
+Status: done (owner verified 2026-12-08)
 
 ## Objective
 

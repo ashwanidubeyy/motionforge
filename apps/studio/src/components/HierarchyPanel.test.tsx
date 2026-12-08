@@ -6,14 +6,31 @@ import {
 } from "@motionforge/core";
 import userEvent from "@testing-library/user-event";
 import { render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { UI } from "../constants/ui";
 import { useSceneStore } from "../stores/scene-store";
 import { useSelectionStore } from "../stores/selection-store";
+import { useHistoryStore } from "../stores/history-store";
+import { useHierarchyUiStore } from "../stores/hierarchy-ui-store";
 import { HierarchyPanel } from "./HierarchyPanel";
 
+function setupStores(document: ReturnType<typeof createDefaultScene>) {
+  useSceneStore.setState({
+    document,
+    editorCameraEpoch: 0,
+    setDocument: useSceneStore.getState().setDocument,
+    replaceDocument: useSceneStore.getState().replaceDocument,
+  });
+  useHistoryStore.getState().resetHistory(document);
+  useHierarchyUiStore.setState({
+    pendingReparentSourceId: null,
+    beginReparent: useHierarchyUiStore.getState().beginReparent,
+    cancelReparent: useHierarchyUiStore.getState().cancelReparent,
+  });
+}
+
 function renderHierarchy(document = useSceneStore.getState().document) {
-  useSceneStore.setState({ document });
+  setupStores(document);
   const view = render(<HierarchyPanel />);
   return { ...view, queries: within(view.container) };
 }
@@ -21,6 +38,7 @@ function renderHierarchy(document = useSceneStore.getState().document) {
 beforeEach(() => {
   useSelectionStore.setState({
     selectedObjectId: null,
+    selectedObjectIds: [],
     select: useSelectionStore.getState().select,
     clear: useSelectionStore.getState().clear,
   });
@@ -143,5 +161,99 @@ describe("HierarchyPanel", () => {
     row.focus();
     await user.keyboard(" ");
     expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
+  });
+
+  it("renames via the row action and prompt", async () => {
+    const user = userEvent.setup();
+    const promptSpy = vi.spyOn(window, "prompt").mockReturnValue("Renamed");
+    const added = addPrimitiveToScene(createDefaultScene(), "sphere", {
+      name: "Before",
+    });
+    expect(added.ok).toBe(true);
+    if (!added.ok) {
+      return;
+    }
+    const objectId = added.data.rootIds[0];
+    expect(objectId).toBeDefined();
+    if (objectId === undefined) {
+      return;
+    }
+    const { queries } = renderHierarchy(added.data);
+    const rename = queries.getByRole("button", {
+      name: UI.hierarchy.rename("Before"),
+    });
+    await user.click(rename);
+    expect(promptSpy).toHaveBeenCalled();
+    expect(useSceneStore.getState().document.objects[objectId]?.name).toBe(
+      "Renamed",
+    );
+    promptSpy.mockRestore();
+  });
+
+  it("groups a multi-selection in one undo step", async () => {
+    const user = userEvent.setup();
+    let document = createDefaultScene();
+    const first = addPrimitiveToScene(document, "sphere", { name: "A" });
+    const second = addPrimitiveToScene(first.ok ? first.data : document, "cube", {
+      name: "B",
+    });
+    expect(second.ok).toBe(true);
+    if (!second.ok) {
+      return;
+    }
+    document = second.data;
+    const idA = document.rootIds[0];
+    const idB = document.rootIds[1];
+    expect(idA).toBeDefined();
+    expect(idB).toBeDefined();
+    if (idA === undefined || idB === undefined) {
+      return;
+    }
+    const { queries } = renderHierarchy(document);
+    const rowA = queries.getByRole("treeitem", {
+      name: UI.hierarchy.rowLabel("A", "sphere"),
+    });
+    await user.click(rowA);
+    useSelectionStore.getState().select(idB, { toggle: true });
+    const groupButton = screen.getByRole("button", {
+      name: UI.hierarchy.groupSelection,
+    });
+    await user.click(groupButton);
+    expect(useHistoryStore.getState().history.undo).toHaveLength(1);
+    expect(
+      useHistoryStore.getState().history.undo[0]?.commands[0]?.type,
+    ).toBe("groupObjects");
+  });
+
+  it("deletes a subtree and clears selection", async () => {
+    const user = userEvent.setup();
+    const document = createDefaultScene();
+    const parent = addPrimitiveToScene(document, "cube", { name: "Parent" });
+    expect(parent.ok).toBe(true);
+    if (!parent.ok) {
+      return;
+    }
+    const parentId = parent.data.rootIds[0];
+    expect(parentId).toBeDefined();
+    if (parentId === undefined) {
+      return;
+    }
+    const child = createPrimitiveObject("sphere", {
+      name: "Child",
+      parentId,
+    });
+    const withChild = addObjectToScene(parent.data, child);
+    expect(withChild.ok).toBe(true);
+    if (!withChild.ok) {
+      return;
+    }
+    const { queries } = renderHierarchy(withChild.data);
+    useSelectionStore.getState().select(parentId);
+    const del = queries.getByRole("button", {
+      name: UI.hierarchy.delete("Parent"),
+    });
+    await user.click(del);
+    expect(useSceneStore.getState().document.objects[parentId]).toBeUndefined();
+    expect(useSelectionStore.getState().selectedObjectId).toBeNull();
   });
 });

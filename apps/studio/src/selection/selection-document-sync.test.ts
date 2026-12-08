@@ -25,6 +25,7 @@ describe("bindSelectionDocumentSync", () => {
   beforeEach(() => {
     useSelectionStore.setState({
       selectedObjectId: null,
+      selectedObjectIds: [],
       select: useSelectionStore.getState().select,
       clear: useSelectionStore.getState().clear,
     });

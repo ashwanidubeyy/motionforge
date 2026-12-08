@@ -34,6 +34,7 @@ beforeEach(() => {
   useHistoryStore.getState().resetHistory(defaultDoc);
   useSelectionStore.setState({
     selectedObjectId: null,
+    selectedObjectIds: [],
     select: useSelectionStore.getState().select,
     clear: useSelectionStore.getState().clear,
   });

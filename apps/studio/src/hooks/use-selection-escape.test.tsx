@@ -7,6 +7,7 @@ describe("useSelectionEscape", () => {
   beforeEach(() => {
     useSelectionStore.setState({
       selectedObjectId: "mesh-a",
+      selectedObjectIds: ["mesh-a"],
       select: useSelectionStore.getState().select,
       clear: useSelectionStore.getState().clear,
     });
