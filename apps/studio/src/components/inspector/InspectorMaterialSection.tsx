@@ -1,0 +1,137 @@
+import { createSetMaterialFieldsCommand } from "@motionforge/editor";
+import type { SceneDocument, StandardMaterial } from "@motionforge/schema";
+import { useMemo } from "react";
+import {
+  commitInspectorMaterialAssignment,
+  commitInspectorMaterialFields,
+} from "../../actions/inspector-edits";
+import { applyInspectorCommand } from "../../actions/scene-command-executor";
+import { UI } from "../../constants/ui";
+import { formatInspectorNumber, parseInspectorNumber } from "../../inspector/angle-units";
+import { useSceneStore } from "../../stores/scene-store";
+import { InspectorHexField } from "./InspectorHexField";
+import { InspectorNumberField } from "./InspectorNumberField";
+import { InspectorRangeField } from "./InspectorRangeField";
+import { InspectorSection } from "./InspectorSection";
+import { InspectorSelectField } from "./InspectorSelectField";
+
+function patchMaterial(
+  material: StandardMaterial,
+  patch: Partial<StandardMaterial>,
+): StandardMaterial {
+  return { ...material, ...patch };
+}
+
+export function InspectorMaterialSection({
+  objectId,
+  materialId,
+  document,
+}: {
+  objectId: string;
+  materialId: string;
+  document: SceneDocument;
+}) {
+  const material = document.materials[materialId];
+  const materialOptions = useMemo(() => {
+    return Object.values(document.materials)
+      .sort((left, right) => left.name.localeCompare(right.name))
+      .map((entry) => ({
+        value: entry.id,
+        label: entry.name,
+      }));
+  }, [document.materials]);
+
+  if (material === undefined) {
+    return null;
+  }
+
+  const commitFields = (next: StandardMaterial) => {
+    commitInspectorMaterialFields(next);
+  };
+
+  const stepFields = (
+    patch: (material: StandardMaterial) => StandardMaterial,
+  ) => {
+    const current = useSceneStore.getState().document.materials[materialId];
+    if (current === undefined) {
+      return;
+    }
+    const draft = createSetMaterialFieldsCommand(
+      useSceneStore.getState().document,
+      patch(current),
+    );
+    applyInspectorCommand(draft);
+  };
+
+  return (
+    <InspectorSection title={UI.inspector.materialSection}>
+      <p className="text-xs text-editor-muted">{UI.inspector.sharedMaterialHint}</p>
+      <InspectorSelectField
+        label={UI.inspector.materialAssignment}
+        documentValue={materialId}
+        options={materialOptions}
+        onCommit={(value) => {
+          commitInspectorMaterialAssignment(objectId, value);
+        }}
+      />
+      <p className="text-sm text-editor-text">{material.name}</p>
+      <InspectorHexField
+        label={UI.inspector.material.color}
+        documentValue={material.color}
+        transactionLabel="material-color"
+        onCommitText={(hex) => {
+          commitFields(patchMaterial(material, { color: hex }));
+        }}
+        onApplyPicker={(hex) => {
+          stepFields((current) => ({ ...current, color: hex }));
+        }}
+      />
+      <InspectorHexField
+        label={UI.inspector.material.emissive}
+        documentValue={material.emissive}
+        transactionLabel="material-emissive"
+        onCommitText={(hex) => {
+          commitFields(patchMaterial(material, { emissive: hex }));
+        }}
+        onApplyPicker={(hex) => {
+          stepFields((current) => ({ ...current, emissive: hex }));
+        }}
+      />
+      <InspectorNumberField
+        label={UI.inspector.material.emissiveIntensity}
+        documentValue={material.emissiveIntensity}
+        formatDocumentValue={formatInspectorNumber}
+        parseInput={parseInspectorNumber}
+        valuesMatchDocument={(parsed, docValue) => parsed === docValue}
+        onCommit={(parsed) => {
+          if (parsed < 0) {
+            return;
+          }
+          commitFields(patchMaterial(material, { emissiveIntensity: parsed }));
+        }}
+      />
+      <InspectorRangeField
+        label={UI.inspector.material.roughness}
+        documentValue={material.roughness}
+        min={0}
+        max={1}
+        step={0.01}
+        transactionLabel="material-roughness"
+        onApply={(value) => {
+          stepFields((current) => ({ ...current, roughness: value }));
+        }}
+      />
+      <InspectorRangeField
+        label={UI.inspector.material.metalness}
+        documentValue={material.metalness}
+        min={0}
+        max={1}
+        step={0.01}
+        transactionLabel="material-metalness"
+        onApply={(value) => {
+          stepFields((current) => ({ ...current, metalness: value }));
+        }}
+      />
+    </InspectorSection>
+  );
+}

@@ -1,0 +1,48 @@
+import type { MeshGeometry } from "@motionforge/schema";
+
+export function meshGeometryEqual(
+  left: MeshGeometry,
+  right: MeshGeometry,
+): boolean {
+  if (left.type !== right.type) {
+    return false;
+  }
+  switch (left.type) {
+    case "box":
+      return (
+        right.type === "box" &&
+        left.width === right.width &&
+        left.height === right.height &&
+        left.depth === right.depth
+      );
+    case "sphere":
+      return right.type === "sphere" && left.radius === right.radius;
+    case "plane":
+      return (
+        right.type === "plane" &&
+        left.width === right.width &&
+        left.height === right.height
+      );
+    case "cylinder":
+      return (
+        right.type === "cylinder" &&
+        left.radiusTop === right.radiusTop &&
+        left.radiusBottom === right.radiusBottom &&
+        left.height === right.height &&
+        left.radialSegments === right.radialSegments &&
+        left.heightSegments === right.heightSegments
+      );
+    case "torus":
+      return (
+        right.type === "torus" &&
+        left.radius === right.radius &&
+        left.tube === right.tube &&
+        left.radialSegments === right.radialSegments &&
+        left.tubularSegments === right.tubularSegments
+      );
+    default: {
+      const unreachable: never = left;
+      return unreachable === right;
+    }
+  }
+}

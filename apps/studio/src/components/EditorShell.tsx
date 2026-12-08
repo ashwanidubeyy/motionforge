@@ -10,6 +10,7 @@ import { TimelinePanel } from "./TimelinePanel";
 import { TopBar } from "./TopBar";
 import { CenterColumn } from "./CenterColumn";
 import { HierarchyPanel } from "./HierarchyPanel";
+import { InspectorPanel } from "./InspectorPanel";
 
 export function EditorShell() {
   useSelectionEscape();
@@ -32,7 +33,7 @@ export function EditorShell() {
         </SidePanel>
         <CenterColumn />
         <SidePanel label={UI.panels.inspector} side="right">
-          <p className="p-4 text-sm text-editor-muted">{UI.panels.inspector}</p>
+          <InspectorPanel />
         </SidePanel>
       </div>
       <TimelinePanel />

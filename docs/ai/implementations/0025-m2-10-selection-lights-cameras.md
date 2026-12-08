@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 Milestone / task: M2.10
-Status: partial (code and tests done; owner manual checklist not done)
+Status: complete (owner verified 2026-12-08)
 
 ## Objective
 

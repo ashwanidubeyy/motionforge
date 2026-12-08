@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
+import { activeCameraSnapshot } from "./active-camera-snapshot";
 import { UI } from "../constants/ui";
-import { resolveEditorCameraConfig } from "./editor-camera-config";
+import { getEditorCameraConfigFromDocument } from "./editor-camera-config";
 import { useSceneStore } from "../stores/scene-store";
 import { isWebGL2Available } from "./webgl";
 import { ViewportFeedbackBanner } from "../components/ViewportFeedbackBanner";
@@ -12,15 +13,12 @@ export function Viewport() {
   const backgroundColor = useSceneStore(
     (state) => state.document.settings.backgroundColor,
   );
-  const editorCameraEpoch = useSceneStore((state) => state.editorCameraEpoch);
+  const activeCameraKey = useSceneStore((state) =>
+    activeCameraSnapshot(state.document),
+  );
   const cameraConfig = useMemo(
-    () =>
-      resolveEditorCameraConfig(
-        editorCameraEpoch,
-        useSceneStore.getState().document,
-        null,
-      ).config,
-    [editorCameraEpoch],
+    () => getEditorCameraConfigFromDocument(useSceneStore.getState().document),
+    [activeCameraKey],
   );
   const [contextLost, setContextLost] = useState(false);
   const [canvasSession, setCanvasSession] = useState(0);
@@ -42,8 +40,9 @@ export function Viewport() {
       aria-label={UI.viewport.ariaLabel}
     >
       <ViewportCanvas
-        key={`${String(canvasSession)}-${String(editorCameraEpoch)}`}
+        key={String(canvasSession)}
         cameraConfig={cameraConfig}
+        cameraRigKey={activeCameraKey}
         backgroundColor={backgroundColor}
         onContextLost={() => {
           setContextLost(true);

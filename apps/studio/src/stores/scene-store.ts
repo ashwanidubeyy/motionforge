@@ -7,6 +7,7 @@ export type SceneStoreState = {
   editorCameraEpoch: number;
   setDocument: (document: SceneDocument) => void;
   replaceDocument: (document: SceneDocument) => void;
+  resyncEditorCameraFromDocument: () => void;
 };
 
 export const useSceneStore = create<SceneStoreState>((set) => ({
@@ -18,6 +19,11 @@ export const useSceneStore = create<SceneStoreState>((set) => ({
   replaceDocument: (document) => {
     set((state) => ({
       document,
+      editorCameraEpoch: state.editorCameraEpoch + 1,
+    }));
+  },
+  resyncEditorCameraFromDocument: () => {
+    set((state) => ({
       editorCameraEpoch: state.editorCameraEpoch + 1,
     }));
   },

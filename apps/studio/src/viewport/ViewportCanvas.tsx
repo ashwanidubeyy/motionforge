@@ -15,6 +15,7 @@ import { SelectionHighlight } from "./SelectionHighlight";
 
 type ViewportCanvasProps = {
   cameraConfig: EditorCameraConfig;
+  cameraRigKey: string;
   backgroundColor: string;
   onContextLost: () => void;
   onContextRestored: () => void;
@@ -22,6 +23,7 @@ type ViewportCanvasProps = {
 
 export function ViewportCanvas({
   cameraConfig,
+  cameraRigKey,
   backgroundColor,
   onContextLost,
   onContextRestored,
@@ -53,7 +55,7 @@ export function ViewportCanvas({
         onContextRestored={onContextRestored}
       />
       <color attach="background" args={[backgroundColor]} />
-      <EditorCamera config={cameraConfig} />
+      <EditorCamera key={cameraRigKey} config={cameraConfig} />
       <SceneBridge />
       <EditorLightHelpers />
       <SelectionHighlight />

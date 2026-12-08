@@ -4,7 +4,9 @@
 
 ### Milestone 2
 
-- **M2.10** Selection is `{ kind: "object" | "light" | "camera", id }`. Hierarchy lists lights and cameras. Editor-only light helper icons sit outside the document scene (`0025-m2-10-selection-lights-cameras.md`). Awaiting review.
+- **M2.12** Inspector materials (shared fields + assignment), lights, cameras, and scene background via editor commands (`0027-m2-12-inspector-materials-lights-cameras.md`). Awaiting review.
+- **M2.11** Inspector transform (degrees in UI) and mesh geometry (`0026-m2-11-inspector-transform-geometry.md`). Owner verified 2026-12-08.
+- **M2.10** Selection is `{ kind: "object" | "light" | "camera", id }`. Hierarchy lists lights and cameras. Editor-only light helper icons sit outside the document scene (`0025-m2-10-selection-lights-cameras.md`). Owner verified 2026-12-08.
 - **M2.9** Hierarchy rename, delete subtree, group, reparent, and visibility through editor commands (`0024-m2-9-hierarchy-commands.md`). Owner verified 2026-12-08.
 - **M2.8** Studio executor (owner verified 2026-12-08) (`0023-m2-8-studio-executor.md`).
 - **M2.7** `@motionforge/editor` (owner verified 2026-12-08): command objects with before/after payloads, undo/redo, and coalesced transactions (`0022-m2-7-editor-commands.md`). No React or Three.js. Awaiting review.
