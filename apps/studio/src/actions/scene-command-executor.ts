@@ -8,7 +8,12 @@ import {
 import { coreErr, coreOk, type CoreResult } from "@motionforge/core";
 import type { SceneDocument } from "@motionforge/schema";
 import { useHistoryStore } from "../stores/history-store";
+import { persistSceneAutosaveFromBrowser } from "../persistence/scene-autosave";
 import { applyDocumentEdit } from "./scene-document-write";
+
+function autosaveAfterCommittedDocument(document: SceneDocument): void {
+  persistSceneAutosaveFromBrowser(document);
+}
 
 export function executeSceneCommand(
   draft: CommandDraft,
@@ -18,6 +23,7 @@ export function executeSceneCommand(
     return result;
   }
   applyDocumentEdit(result.data);
+  autosaveAfterCommittedDocument(result.data);
   return coreOk(result.data);
 }
 
@@ -27,6 +33,7 @@ export function undoSceneEdit(): CoreResult<SceneDocument> {
     return result;
   }
   applyDocumentEdit(result.data);
+  autosaveAfterCommittedDocument(result.data);
   return coreOk(result.data);
 }
 
@@ -36,6 +43,7 @@ export function redoSceneEdit(): CoreResult<SceneDocument> {
     return result;
   }
   applyDocumentEdit(result.data);
+  autosaveAfterCommittedDocument(result.data);
   return coreOk(result.data);
 }
 
@@ -71,6 +79,7 @@ export function commitSceneTransaction(): CoreResult<SceneDocument> {
   }
   useHistoryStore.setState({ history: committed.data });
   applyDocumentEdit(committed.data.document);
+  autosaveAfterCommittedDocument(committed.data.document);
   return coreOk(committed.data.document);
 }
 

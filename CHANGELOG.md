@@ -4,7 +4,8 @@
 
 ### Milestone 2
 
-- **M2.12** Inspector materials (shared fields + assignment), lights, cameras, and scene background via editor commands (`0027-m2-12-inspector-materials-lights-cameras.md`). Awaiting review.
+- **M2.13** `localStorage` autosave after committed commands and document replace; startup restore via `deserializeScene`; corrupt quarantine + dismissible banner; quota errors preserve prior save (`0028-m2-13-localstorage-autosave.md`). Awaiting owner browser verify.
+- **M2.12** Inspector materials (shared fields + assignment), lights, cameras, and scene background via editor commands (`0027-m2-12-inspector-materials-lights-cameras.md`). Owner verified 2026-12-08.
 - **M2.11** Inspector transform (degrees in UI) and mesh geometry (`0026-m2-11-inspector-transform-geometry.md`). Owner verified 2026-12-08.
 - **M2.10** Selection is `{ kind: "object" | "light" | "camera", id }`. Hierarchy lists lights and cameras. Editor-only light helper icons sit outside the document scene (`0025-m2-10-selection-lights-cameras.md`). Owner verified 2026-12-08.
 - **M2.9** Hierarchy rename, delete subtree, group, reparent, and visibility through editor commands (`0024-m2-9-hierarchy-commands.md`). Owner verified 2026-12-08.

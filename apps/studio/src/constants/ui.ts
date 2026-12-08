@@ -79,6 +79,13 @@ export const UI = {
       tubularSegments: "Tubular segments",
     },
   },
+  autosave: {
+    corruptRestoredDefault:
+      "Saved scene data was invalid and was moved aside. Showing the default scene.",
+    quotaExceeded:
+      "Could not save the scene (browser storage is full). Your last good save is still on disk.",
+    dismiss: "Dismiss",
+  },
   viewport: {
     ariaLabel: "3D viewport",
     webgl2Unavailable:

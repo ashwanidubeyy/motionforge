@@ -11,6 +11,7 @@ import { TopBar } from "./TopBar";
 import { CenterColumn } from "./CenterColumn";
 import { HierarchyPanel } from "./HierarchyPanel";
 import { InspectorPanel } from "./InspectorPanel";
+import { AutosaveBanner } from "./AutosaveBanner";
 
 export function EditorShell() {
   useSelectionEscape();
@@ -26,6 +27,7 @@ export function EditorShell() {
     <div className="grid h-dvh w-full grid-rows-[auto_1fr_auto] overflow-hidden bg-editor-bg text-editor-text">
       <div className="col-span-full">
         <TopBar />
+        <AutosaveBanner />
       </div>
       <div className="grid min-h-0 grid-cols-[minmax(var(--panel-side-min),var(--panel-left-width))_1fr_minmax(var(--panel-side-min),var(--panel-right-width))]">
         <SidePanel label={UI.panels.hierarchy} side="left">

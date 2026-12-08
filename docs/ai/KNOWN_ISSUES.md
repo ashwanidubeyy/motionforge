@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-08 (M2.12 inspector)
+Last updated: 2026-12-08 (M2.13 autosave)
 
 ## Open
 
@@ -16,9 +16,10 @@ Last updated: 2026-12-08 (M2.12 inspector)
 
 - **Fixed in code (M1.16A):** drag-scale clamp + defensive `BoxHelper.update` + outline rebuild on revert. Re-verify in browser after scale-through-zero on all axes.
 
-### KI-009 — Partial undo/redo; no autosave
+### KI-009 — Autosave vs dirty baseline
 
-- **Undo/redo** (M2.8–M2.12): toolbar add, gizmo transform, hierarchy edits, and Inspector (transform, geometry, materials, lights, cameras, background). Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Ctrl+Y. Open JSON and New scene clear history. Slider/color drags in Inspector coalesce to one undo entry. The translate gizmo stays on document objects. **No autosave** until M2.13. Unsaved dot + `beforeunload` when dirty.
+- **Undo/redo** (M2.8–M2.12): toolbar add, gizmo transform, hierarchy edits, and Inspector (transform, geometry, materials, lights, cameras, background). Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Ctrl+Y. Open JSON and New scene clear history. Slider/color drags in Inspector coalesce to one undo entry. The translate gizmo stays on document objects.
+- **Autosave (M2.13):** `localStorage` after committed commands, undo/redo, and document replace. Reload restores via `deserializeScene`. Corrupt saves quarantined with banner; quota errors keep the previous save. **Unsaved dot** still tracks last explicit Download/Open/New baseline, not autosave; `beforeunload` when dirty relative to that baseline. Multi-tab: last write wins.
 
 ### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
 

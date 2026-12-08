@@ -1,6 +1,6 @@
 import { addPrimitiveToScene, createDefaultScene } from "@motionforge/core";
 import { DEFAULT_MATERIAL_ID } from "@motionforge/schema";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
 import { UI } from "../../constants/ui";
 import { useHistoryStore } from "../../stores/history-store";
