@@ -6,8 +6,8 @@ import { useSelectionEscape } from "./use-selection-escape";
 describe("useSelectionEscape", () => {
   beforeEach(() => {
     useSelectionStore.setState({
-      selectedObjectId: "mesh-a",
-      selectedObjectIds: ["mesh-a"],
+      selection: { kind: "object", id: "mesh-a" },
+      selections: [{ kind: "object", id: "mesh-a" }],
       select: useSelectionStore.getState().select,
       clear: useSelectionStore.getState().clear,
     });
@@ -20,7 +20,7 @@ describe("useSelectionEscape", () => {
     window.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
-    expect(useSelectionStore.getState().selectedObjectId).toBeNull();
+    expect(useSelectionStore.getState().selection).toBeNull();
   });
 
   it("does not clear selection on Escape when an input is focused", () => {
@@ -33,7 +33,10 @@ describe("useSelectionEscape", () => {
     input.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
-    expect(useSelectionStore.getState().selectedObjectId).toBe("mesh-a");
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: "mesh-a",
+    });
     input.remove();
   });
 });

@@ -42,6 +42,14 @@ export const UI = {
   hierarchy: {
     empty: "No objects yet. Use the toolbar to add a shape.",
     treeLabel: "Scene hierarchy",
+    sections: {
+      objects: "Objects",
+      lights: "Lights",
+      cameras: "Cameras",
+    },
+    lightKind: "light",
+    cameraKind: "camera",
+    activeCameraKind: "active camera",
     rowLabel: (name: string, kind: string) => `${name}, ${kind}`,
     toolbarLabel: "Hierarchy actions",
     groupSelection: "Group selection",

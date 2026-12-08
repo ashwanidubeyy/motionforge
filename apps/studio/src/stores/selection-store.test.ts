@@ -10,28 +10,80 @@ import { useSelectionStore } from "./selection-store";
 describe("useSelectionStore", () => {
   beforeEach(() => {
     useSelectionStore.setState({
-      selectedObjectId: null,
-      selectedObjectIds: [],
+      selection: null,
+      selections: [],
       select: useSelectionStore.getState().select,
       clear: useSelectionStore.getState().clear,
     });
   });
 
-  it("select sets selectedObjectId", () => {
-    useSelectionStore.getState().select("mesh-a");
-    expect(useSelectionStore.getState().selectedObjectId).toBe("mesh-a");
+  it("select sets an object selection", () => {
+    useSelectionStore.getState().select({ kind: "object", id: "mesh-a" });
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: "mesh-a",
+    });
+    expect(useSelectionStore.getState().selections).toEqual([
+      { kind: "object", id: "mesh-a" },
+    ]);
   });
 
-  it("clear resets selectedObjectId to null", () => {
-    useSelectionStore.getState().select("mesh-a");
+  it("selects a light and a camera", () => {
+    useSelectionStore.getState().select({ kind: "light", id: "sun" });
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "light",
+      id: "sun",
+    });
+    useSelectionStore.getState().select({ kind: "camera", id: "cam" });
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "camera",
+      id: "cam",
+    });
+    expect(useSelectionStore.getState().selections).toEqual([
+      { kind: "camera", id: "cam" },
+    ]);
+  });
+
+  it("clear resets selection to null", () => {
+    useSelectionStore.getState().select({ kind: "object", id: "mesh-a" });
     useSelectionStore.getState().clear();
-    expect(useSelectionStore.getState().selectedObjectId).toBeNull();
+    expect(useSelectionStore.getState().selection).toBeNull();
+    expect(useSelectionStore.getState().selections).toEqual([]);
   });
 
   it("selecting another id replaces the previous selection", () => {
-    useSelectionStore.getState().select("mesh-a");
-    useSelectionStore.getState().select("mesh-b");
-    expect(useSelectionStore.getState().selectedObjectId).toBe("mesh-b");
+    useSelectionStore.getState().select({ kind: "object", id: "mesh-a" });
+    useSelectionStore.getState().select({ kind: "object", id: "mesh-b" });
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: "mesh-b",
+    });
+    expect(useSelectionStore.getState().selections).toEqual([
+      { kind: "object", id: "mesh-b" },
+    ]);
+  });
+
+  it("toggles object multi-select and a light replaces that set", () => {
+    useSelectionStore.getState().select({ kind: "object", id: "mesh-a" });
+    useSelectionStore
+      .getState()
+      .select({ kind: "object", id: "mesh-b" }, { toggle: true });
+    expect(useSelectionStore.getState().selections).toEqual([
+      { kind: "object", id: "mesh-a" },
+      { kind: "object", id: "mesh-b" },
+    ]);
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: "mesh-b",
+    });
+    useSelectionStore.getState().select({ kind: "light", id: "sun" });
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "light",
+      id: "sun",
+    });
+    expect(useSelectionStore.getState().selections).toEqual([
+      { kind: "light", id: "sun" },
+    ]);
   });
 
   it("does not change serialized scene output when a selection is active", () => {
@@ -47,7 +99,13 @@ describe("useSelectionStore", () => {
     if (objectId === undefined) {
       return;
     }
-    useSelectionStore.getState().select(objectId);
+    const lightId = Object.keys(added.data.lights)[0];
+    expect(lightId).toBeDefined();
+    if (lightId === undefined) {
+      return;
+    }
+    useSelectionStore.getState().select({ kind: "object", id: objectId });
+    useSelectionStore.getState().select({ kind: "light", id: lightId });
     const withSelection = serializeScene(useSceneStore.getState().document);
     expect(withSelection).toEqual(withoutSelection);
   });

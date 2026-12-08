@@ -3,7 +3,11 @@ import { useEffect, useRef } from "react";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import { useSceneStore } from "../stores/scene-store";
-import { useSelectionStore } from "../stores/selection-store";
+import {
+  objectIdOfSelection,
+  selectionIdentityChanged,
+  useSelectionStore,
+} from "../stores/selection-store";
 import {
   useViewportStore,
   type TransformGizmoMode,
@@ -114,7 +118,9 @@ export function EditorTransformControls() {
     transformControls.addEventListener("mouseUp", onMouseUp);
 
     const syncAttachment = (): void => {
-      const selectedId = useSelectionStore.getState().selectedObjectId;
+      const selectedId = objectIdOfSelection(
+        useSelectionStore.getState().selection,
+      );
       const mode = useViewportStore.getState().transformMode;
       transformControls.setMode(modeToControlsMode(mode));
       if (selectedId === null) {
@@ -141,7 +147,7 @@ export function EditorTransformControls() {
     };
 
     const unsubscribeSelection = useSelectionStore.subscribe((state, prev) => {
-      if (state.selectedObjectId !== prev.selectedObjectId) {
+      if (selectionIdentityChanged(state.selection, prev.selection)) {
         syncAttachment();
       }
     });

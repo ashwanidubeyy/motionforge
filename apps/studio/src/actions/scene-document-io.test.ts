@@ -33,8 +33,8 @@ beforeEach(() => {
   });
   useHistoryStore.getState().resetHistory(defaultDoc);
   useSelectionStore.setState({
-    selectedObjectId: null,
-    selectedObjectIds: [],
+    selection: null,
+    selections: [],
     select: useSelectionStore.getState().select,
     clear: useSelectionStore.getState().clear,
   });
@@ -53,9 +53,9 @@ describe("applyDocumentReplace", () => {
     if (id === undefined) {
       return;
     }
-    useSelectionStore.getState().select(id);
+    useSelectionStore.getState().select({ kind: "object", id });
     applyDocumentReplace(createDefaultScene());
-    expect(useSelectionStore.getState().selectedObjectId).toBeNull();
+    expect(useSelectionStore.getState().selection).toBeNull();
   });
 
   it("does not change the document when parse fails", () => {

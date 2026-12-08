@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 Milestone / task: M2.9
-Status: partial (code and tests done; owner manual checklist not done)
+Status: complete (owner manual verification 2026-12-08)
 
 ## Objective
 
@@ -45,9 +45,7 @@ UI handlers build editor command drafts and call `executeSceneCommand`. The hist
 
 ## Incomplete / TODO
 
-Owner manual checklist (not claimed here): Studio `http://localhost:5173` — rename, visibility, reparent, group (one undo), delete subtree, undo/redo each, viewport matches.
-
-Do not start M2.10 (lights/cameras in hierarchy).
+Owner manual checklist passed 2026-12-08. Follow-up is M2.10 (`0025-m2-10-selection-lights-cameras.md`).
 
 ## Related docs
 

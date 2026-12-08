@@ -37,8 +37,8 @@ function renderHierarchy(document = useSceneStore.getState().document) {
 
 beforeEach(() => {
   useSelectionStore.setState({
-    selectedObjectId: null,
-    selectedObjectIds: [],
+    selection: null,
+    selections: [],
     select: useSelectionStore.getState().select,
     clear: useSelectionStore.getState().clear,
   });
@@ -113,7 +113,10 @@ describe("HierarchyPanel", () => {
       name: UI.hierarchy.rowLabel("PickMe", "sphere"),
     });
     await user.click(row);
-    expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: objectId,
+    });
     expect(row).toHaveAttribute("aria-selected", "true");
   });
 
@@ -137,7 +140,10 @@ describe("HierarchyPanel", () => {
     });
     row.focus();
     await user.keyboard("{Enter}");
-    expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: objectId,
+    });
   });
 
   it("selects a row with keyboard Space", async () => {
@@ -160,7 +166,10 @@ describe("HierarchyPanel", () => {
     });
     row.focus();
     await user.keyboard(" ");
-    expect(useSelectionStore.getState().selectedObjectId).toBe(objectId);
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "object",
+      id: objectId,
+    });
   });
 
   it("renames via the row action and prompt", async () => {
@@ -214,7 +223,9 @@ describe("HierarchyPanel", () => {
       name: UI.hierarchy.rowLabel("A", "sphere"),
     });
     await user.click(rowA);
-    useSelectionStore.getState().select(idB, { toggle: true });
+    useSelectionStore
+      .getState()
+      .select({ kind: "object", id: idB }, { toggle: true });
     const groupButton = screen.getByRole("button", {
       name: UI.hierarchy.groupSelection,
     });
@@ -248,12 +259,55 @@ describe("HierarchyPanel", () => {
       return;
     }
     const { queries } = renderHierarchy(withChild.data);
-    useSelectionStore.getState().select(parentId);
+    useSelectionStore.getState().select({ kind: "object", id: parentId });
     const del = queries.getByRole("button", {
       name: UI.hierarchy.delete("Parent"),
     });
     await user.click(del);
     expect(useSceneStore.getState().document.objects[parentId]).toBeUndefined();
-    expect(useSelectionStore.getState().selectedObjectId).toBeNull();
+    expect(useSelectionStore.getState().selection).toBeNull();
+  });
+
+  it("selects a light from its hierarchy row", async () => {
+    const user = userEvent.setup();
+    const document = createDefaultScene();
+    const light = Object.values(document.lights).find(
+      (entry) => entry.type === "directional",
+    );
+    expect(light).toBeDefined();
+    if (light === undefined) {
+      return;
+    }
+    renderHierarchy(document);
+    const row = screen.getByRole("treeitem", {
+      name: UI.hierarchy.rowLabel(light.type, UI.hierarchy.lightKind),
+    });
+    await user.click(row);
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "light",
+      id: light.id,
+    });
+    expect(row).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("selects the active camera from its hierarchy row", async () => {
+    const user = userEvent.setup();
+    const document = createDefaultScene();
+    const camera = document.cameras[document.activeCameraId];
+    expect(camera).toBeDefined();
+    if (camera === undefined) {
+      return;
+    }
+    renderHierarchy(document);
+    const row = screen.getByRole("treeitem", {
+      name: UI.hierarchy.rowLabel(camera.type, UI.hierarchy.activeCameraKind),
+    });
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(useSelectionStore.getState().selection).toEqual({
+      kind: "camera",
+      id: camera.id,
+    });
+    expect(row).toHaveAttribute("aria-selected", "true");
   });
 });

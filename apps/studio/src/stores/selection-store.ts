@@ -1,45 +1,70 @@
 import { create } from "zustand";
 
-export type SelectObjectOptions = {
+export type SelectionKind = "object" | "light" | "camera";
+
+export type SelectionTarget = {
+  kind: SelectionKind;
+  id: string;
+};
+
+export type SelectTargetOptions = {
   toggle?: boolean;
 };
 
 export type SelectionStoreState = {
-  selectedObjectId: string | null;
-  selectedObjectIds: string[];
-  select: (id: string, options?: SelectObjectOptions) => void;
+  selection: SelectionTarget | null;
+  selections: SelectionTarget[];
+  select: (target: SelectionTarget, options?: SelectTargetOptions) => void;
   clear: () => void;
 };
 
+export function selectionIdentityChanged(
+  next: SelectionTarget | null,
+  previous: SelectionTarget | null,
+): boolean {
+  return next?.kind !== previous?.kind || next?.id !== previous?.id;
+}
+
+export function objectIdOfSelection(
+  selection: SelectionTarget | null,
+): string | null {
+  if (selection?.kind === "object") {
+    return selection.id;
+  }
+  return null;
+}
+
+function objectTargets(ids: Iterable<string>): SelectionTarget[] {
+  return [...ids].map((id) => ({ kind: "object", id }));
+}
+
 export const useSelectionStore = create<SelectionStoreState>((set) => ({
-  selectedObjectId: null,
-  selectedObjectIds: [],
-  select: (id, options) => {
-    if (options?.toggle === true) {
+  selection: null,
+  selections: [],
+  select: (target, options) => {
+    const nextTarget: SelectionTarget = { kind: target.kind, id: target.id };
+    if (options?.toggle === true && nextTarget.kind === "object") {
       set((state) => {
-        const base =
-          state.selectedObjectIds.length > 0
-            ? state.selectedObjectIds
-            : state.selectedObjectId !== null
-              ? [state.selectedObjectId]
-              : [];
-        const next = new Set(base);
-        if (next.has(id)) {
-          next.delete(id);
+        const objectIds = state.selections
+          .filter((item) => item.kind === "object")
+          .map((item) => item.id);
+        const next = new Set(objectIds);
+        if (next.has(nextTarget.id)) {
+          next.delete(nextTarget.id);
         } else {
-          next.add(id);
+          next.add(nextTarget.id);
         }
-        const selectedObjectIds = [...next];
-        const selectedObjectId = next.has(id)
-          ? id
-          : (selectedObjectIds[0] ?? null);
-        return { selectedObjectId, selectedObjectIds };
+        const selections = objectTargets(next);
+        const selection = next.has(nextTarget.id)
+          ? nextTarget
+          : (selections[0] ?? null);
+        return { selection, selections };
       });
       return;
     }
-    set({ selectedObjectId: id, selectedObjectIds: [id] });
+    set({ selection: nextTarget, selections: [nextTarget] });
   },
   clear: () => {
-    set({ selectedObjectId: null, selectedObjectIds: [] });
+    set({ selection: null, selections: [] });
   },
 }));

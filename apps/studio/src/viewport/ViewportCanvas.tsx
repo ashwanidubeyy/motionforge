@@ -7,6 +7,7 @@ import type { EditorCameraConfig } from "./editor-camera-config";
 import { EditorAxes } from "./EditorAxes";
 import { EditorCamera } from "./EditorCamera";
 import { EditorGrid } from "./EditorGrid";
+import { EditorLightHelpers } from "./EditorLightHelpers";
 import { readEditorViewportTheme } from "./editor-theme";
 import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
 import { SceneBridge } from "./SceneBridge";
@@ -31,7 +32,7 @@ export function ViewportCanvas({
     if (isGizmoPointerActive()) {
       return;
     }
-    if (useSelectionStore.getState().selectedObjectId !== null) {
+    if (useSelectionStore.getState().selection !== null) {
       useSelectionStore.getState().clear();
     }
   }, []);
@@ -54,6 +55,7 @@ export function ViewportCanvas({
       <color attach="background" args={[backgroundColor]} />
       <EditorCamera config={cameraConfig} />
       <SceneBridge />
+      <EditorLightHelpers />
       <SelectionHighlight />
       <EditorTransformControls />
       <EditorGrid theme={gridTheme} />

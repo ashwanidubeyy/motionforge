@@ -18,7 +18,10 @@ import {
   applyDocumentEdit,
   applyDocumentReplace,
 } from "../actions/scene-document-write";
-import { useSelectionStore } from "../stores/selection-store";
+import {
+  objectIdOfSelection,
+  useSelectionStore,
+} from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import type { SceneDocument } from "@motionforge/schema";
 import { getActiveSceneHandle } from "../viewport/scene-bridge-registry";
@@ -104,7 +107,7 @@ export function registerMotionforgeDevHook(): void {
       return checkDocumentHandleSync(
         useSceneStore.getState().document,
         getActiveSceneHandle(),
-        useSelectionStore.getState().selectedObjectId,
+        objectIdOfSelection(useSelectionStore.getState().selection),
       );
     },
     select: (id) => {
@@ -112,7 +115,7 @@ export function registerMotionforgeDevHook(): void {
         console.error(`motionforge dev: unknown object "${id}"`);
         return;
       }
-      useSelectionStore.getState().select(id);
+      useSelectionStore.getState().select({ kind: "object", id });
     },
   };
   window.__motionforgeDev = api;

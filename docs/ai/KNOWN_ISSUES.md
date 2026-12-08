@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-08 (M2.6 cleanup)
+Last updated: 2026-12-08 (M2.10 selection)
 
 ## Open
 
@@ -18,7 +18,7 @@ Last updated: 2026-12-08 (M2.6 cleanup)
 
 ### KI-009 — Partial undo/redo; no autosave
 
-- **Undo/redo** (M2.8–M2.9): toolbar add, gizmo transform, and hierarchy rename/delete/group/reparent/visibility. Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Ctrl+Y. Open JSON and New scene clear history. Inspector edits not undoable until M2.11+. **No autosave** until M2. Unsaved dot + `beforeunload` when dirty.
+- **Undo/redo** (M2.8–M2.9): toolbar add, gizmo transform, and hierarchy rename/delete/group/reparent/visibility. Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Ctrl+Y. Open JSON and New scene clear history. Hierarchy selection includes lights and cameras (M2.10). Light position edits and the inspector are not undoable until M2.11–M2.12. The translate gizmo stays on document objects. **No autosave** until M2. Unsaved dot + `beforeunload` when dirty.
 
 ### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
 

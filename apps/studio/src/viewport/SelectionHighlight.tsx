@@ -2,7 +2,11 @@ import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { Group } from "three";
 import { useSceneStore } from "../stores/scene-store";
-import { useSelectionStore } from "../stores/selection-store";
+import {
+  objectIdOfSelection,
+  selectionIdentityChanged,
+  useSelectionStore,
+} from "../stores/selection-store";
 import { readSelectionOutlineColor } from "./editor-theme";
 import { getActiveSceneHandle } from "./scene-bridge-registry";
 import {
@@ -29,7 +33,9 @@ export function SelectionHighlight() {
     const syncOutline = (): void => {
       clearOutline();
       const group = groupRef.current;
-      const selectedId = useSelectionStore.getState().selectedObjectId;
+      const selectedId = objectIdOfSelection(
+        useSelectionStore.getState().selection,
+      );
       if (group === null || selectedId === null) {
         invalidate();
         return;
@@ -48,7 +54,7 @@ export function SelectionHighlight() {
     };
 
     const unsubscribeSelection = useSelectionStore.subscribe((state, prev) => {
-      if (state.selectedObjectId !== prev.selectedObjectId) {
+      if (selectionIdentityChanged(state.selection, prev.selection)) {
         syncOutline();
       }
     });
@@ -69,7 +75,9 @@ export function SelectionHighlight() {
       if (state.document === prev.document) {
         return;
       }
-      if (useSelectionStore.getState().selectedObjectId !== null) {
+      if (
+        objectIdOfSelection(useSelectionStore.getState().selection) !== null
+      ) {
         refreshOutlineTransform();
       }
     });

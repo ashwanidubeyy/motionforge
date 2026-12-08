@@ -212,7 +212,7 @@ export function SceneBridge() {
     if (documentId === null) {
       return;
     }
-    useSelectionStore.getState().select(documentId);
+    useSelectionStore.getState().select({ kind: "object", id: documentId });
     invalidateRef.current();
   }, []);
 

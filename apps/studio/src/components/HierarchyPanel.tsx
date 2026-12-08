@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { MeshGeometry, SceneDocument } from "@motionforge/schema";
 import {
   deleteHierarchyObject,
@@ -9,7 +10,11 @@ import {
 import { UI } from "../constants/ui";
 import { useHierarchyUiStore } from "../stores/hierarchy-ui-store";
 import { useSceneStore } from "../stores/scene-store";
-import { useSelectionStore } from "../stores/selection-store";
+import {
+  useSelectionStore,
+  type SelectionKind,
+  type SelectionTarget,
+} from "../stores/selection-store";
 
 function geometryKindLabel(geometry: MeshGeometry): string {
   return geometry.type;
@@ -30,9 +35,10 @@ function handleRowActivate(
     useHierarchyUiStore.getState().cancelReparent();
     return;
   }
-  useSelectionStore
-    .getState()
-    .select(objectId, { toggle: event.metaKey || event.ctrlKey });
+  useSelectionStore.getState().select(
+    { kind: "object", id: objectId },
+    { toggle: event.metaKey || event.ctrlKey },
+  );
 }
 
 function HierarchyRowActions({
@@ -134,12 +140,14 @@ function HierarchyRow({
   depth: number;
 }) {
   const object = document.objects[objectId];
-  const selectedObjectIds = useSelectionStore(
-    (state) => state.selectedObjectIds,
+  const selection = useSelectionStore((state) => state.selection);
+  const selections = useSelectionStore((state) => state.selections);
+  const isSelected = targetIsSelected(
+    selection,
+    selections,
+    "object",
+    objectId,
   );
-  const selectedObjectId = useSelectionStore((state) => state.selectedObjectId);
-  const isSelected =
-    selectedObjectIds.includes(objectId) || selectedObjectId === objectId;
   const pendingReparentSourceId = useHierarchyUiStore(
     (state) => state.pendingReparentSourceId,
   );
@@ -214,19 +222,116 @@ function HierarchyRow({
   );
 }
 
-function HierarchyToolbar() {
-  const selectedObjectIds = useSelectionStore(
-    (state) => state.selectedObjectIds,
+function targetIsSelected(
+  selection: SelectionTarget | null,
+  selections: SelectionTarget[],
+  kind: SelectionKind,
+  id: string,
+): boolean {
+  if (selection?.kind === kind && selection.id === id) {
+    return true;
+  }
+  return selections.some((item) => item.kind === kind && item.id === id);
+}
+
+function entityRowLabels(
+  entries: { id: string; type: string }[],
+): Map<string, string> {
+  const totals = new Map<string, number>();
+  for (const entry of entries) {
+    totals.set(entry.type, (totals.get(entry.type) ?? 0) + 1);
+  }
+  const seen = new Map<string, number>();
+  const labels = new Map<string, string>();
+  for (const entry of entries) {
+    const total = totals.get(entry.type) ?? 1;
+    if (total < 2) {
+      labels.set(entry.id, entry.type);
+      continue;
+    }
+    const nextIndex = (seen.get(entry.type) ?? 0) + 1;
+    seen.set(entry.type, nextIndex);
+    labels.set(entry.id, `${entry.type} ${String(nextIndex)}`);
+  }
+  return labels;
+}
+
+function HierarchyEntityRow({
+  id,
+  kind,
+  label,
+  detail,
+}: {
+  id: string;
+  kind: "light" | "camera";
+  label: string;
+  detail: string;
+}) {
+  const selection = useSelectionStore((state) => state.selection);
+  const selections = useSelectionStore((state) => state.selections);
+  const isSelected = targetIsSelected(selection, selections, kind, id);
+
+  const activate = (): void => {
+    useSelectionStore.getState().select({ kind, id });
+  };
+
+  return (
+    <li role="none">
+      <button
+        type="button"
+        role="treeitem"
+        aria-selected={isSelected}
+        aria-label={UI.hierarchy.rowLabel(label, detail)}
+        className={`flex w-full items-center rounded px-1 py-0.5 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus ${
+          isSelected
+            ? "bg-editor-chrome text-editor-text ring-1 ring-editor-selection"
+            : "text-editor-text hover:bg-editor-chrome/60"
+        }`}
+        onClick={activate}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate();
+          }
+        }}
+      >
+        {label} <span className="text-editor-muted">({detail})</span>
+      </button>
+    </li>
   );
+}
+
+function HierarchySection({
+  label,
+  children,
+}: {
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <section aria-label={label}>
+      <h2 className="px-3 pt-2 text-xs font-medium uppercase tracking-wide text-editor-muted">
+        {label}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function HierarchyToolbar() {
+  const selections = useSelectionStore((state) => state.selections);
   const document = useSceneStore((state) => state.document);
   const pendingSourceId = useHierarchyUiStore(
     (state) => state.pendingReparentSourceId,
   );
   const cancelReparent = useHierarchyUiStore((state) => state.cancelReparent);
 
-  const validSelection = selectedObjectIds.filter(
-    (id) => document.objects[id] !== undefined,
-  );
+  const validSelection = selections
+    .filter(
+      (item) =>
+        item.kind === "object" && document.objects[item.id] !== undefined,
+    )
+    .map((item) => item.id);
   const canGroup = validSelection.length >= 2;
 
   const pendingName =
@@ -290,30 +395,76 @@ function HierarchyToolbar() {
 
 export function HierarchyPanel() {
   const document = useSceneStore((state) => state.document);
-
-  if (document.rootIds.length === 0) {
-    return (
-      <p className="p-4 text-sm text-editor-muted">{UI.hierarchy.empty}</p>
-    );
-  }
+  const lights = Object.values(document.lights);
+  const cameras = Object.values(document.cameras);
+  const lightLabels = entityRowLabels(lights);
+  const cameraLabels = entityRowLabels(cameras);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <HierarchyToolbar />
-      <ul
-        className="min-h-0 flex-1 overflow-auto p-2"
-        role="tree"
-        aria-label={UI.hierarchy.treeLabel}
-      >
-        {document.rootIds.map((rootId) => (
-          <HierarchyRow
-            key={rootId}
-            document={document}
-            objectId={rootId}
-            depth={0}
-          />
-        ))}
-      </ul>
+      <div className="min-h-0 flex-1 overflow-auto">
+        <HierarchySection label={UI.hierarchy.sections.objects}>
+          {document.rootIds.length === 0 ? (
+            <p className="px-3 py-2 text-sm text-editor-muted">
+              {UI.hierarchy.empty}
+            </p>
+          ) : (
+            <ul
+              className="p-2"
+              role="tree"
+              aria-label={UI.hierarchy.treeLabel}
+            >
+              {document.rootIds.map((rootId) => (
+                <HierarchyRow
+                  key={rootId}
+                  document={document}
+                  objectId={rootId}
+                  depth={0}
+                />
+              ))}
+            </ul>
+          )}
+        </HierarchySection>
+        <HierarchySection label={UI.hierarchy.sections.lights}>
+          <ul
+            className="p-2"
+            role="tree"
+            aria-label={UI.hierarchy.sections.lights}
+          >
+            {lights.map((light) => (
+              <HierarchyEntityRow
+                key={light.id}
+                id={light.id}
+                kind="light"
+                label={lightLabels.get(light.id) ?? light.type}
+                detail={UI.hierarchy.lightKind}
+              />
+            ))}
+          </ul>
+        </HierarchySection>
+        <HierarchySection label={UI.hierarchy.sections.cameras}>
+          <ul
+            className="p-2"
+            role="tree"
+            aria-label={UI.hierarchy.sections.cameras}
+          >
+            {cameras.map((camera) => (
+              <HierarchyEntityRow
+                key={camera.id}
+                id={camera.id}
+                kind="camera"
+                label={cameraLabels.get(camera.id) ?? camera.type}
+                detail={
+                  camera.id === document.activeCameraId
+                    ? UI.hierarchy.activeCameraKind
+                    : UI.hierarchy.cameraKind
+                }
+              />
+            ))}
+          </ul>
+        </HierarchySection>
+      </div>
     </div>
   );
 }
