@@ -2,7 +2,7 @@ import { deserializeScene } from "@motionforge/core";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { Mesh, MeshStandardMaterial } from "three";
+import { Mesh, MeshStandardMaterial, TorusGeometry } from "three";
 import { describe, expect, it } from "vitest";
 import { buildScene } from "../scene-manager.js";
 
@@ -36,12 +36,19 @@ describe("product showcase acceptance (runtime)", () => {
     ) {
       throw new Error("expected showcase meshes");
     }
-    expect(platform.material.color.getHexString()).toBe("1b2030");
-    expect(platform.material.metalness).toBe(0.6);
-    expect(body.material.color.getHexString()).toBe("2a3150");
-    expect(body.material.metalness).toBe(0.8);
+    expect(platform.material.color.getHexString()).toBe("2a3350");
+    expect(platform.material.metalness).toBe(0.15);
+    expect(platform.material.roughness).toBe(0.5);
+    expect(body.material.color.getHexString()).toBe("3a4a7a");
+    expect(body.material.metalness).toBe(0.2);
+    expect(body.material.roughness).toBe(0.4);
     expect(ring.material.emissive.getHexString()).toBe("176bff");
     expect(ring.material.emissiveIntensity).toBe(2.5);
+    if (!(ring.geometry instanceof TorusGeometry)) {
+      throw new Error("expected torus geometry on neon ring");
+    }
+    expect(ring.geometry.parameters.radialSegments).toBe(12);
+    expect(ring.geometry.parameters.tubularSegments).toBe(64);
     const wheels = [
       built.data.getObject("wheel-front-left"),
       built.data.getObject("wheel-rear-right"),
@@ -50,8 +57,9 @@ describe("product showcase acceptance (runtime)", () => {
       if (!(wheel instanceof Mesh) || !(wheel.material instanceof MeshStandardMaterial)) {
         throw new Error("expected wheel mesh");
       }
-      expect(wheel.material.color.getHexString()).toBe("0a0a0f");
+      expect(wheel.material.color.getHexString()).toBe("15151c");
       expect(wheel.material.metalness).toBe(0.1);
+      expect(wheel.material.roughness).toBe(0.7);
     }
     const w0 = wheels[0];
     const w1 = wheels[1];

@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { UI } from "../constants/ui";
-import { getEditorCameraConfigFromDocument } from "./editor-camera-config";
+import { resolveEditorCameraConfig } from "./editor-camera-config";
 import { useSceneStore } from "../stores/scene-store";
 import { isWebGL2Available } from "./webgl";
 import { ViewportFeedbackBanner } from "../components/ViewportFeedbackBanner";
@@ -9,11 +9,18 @@ import { ViewportMessage } from "./ViewportMessage";
 
 export function Viewport() {
   const webgl2Available = useMemo(() => isWebGL2Available(), []);
-  const document = useSceneStore((state) => state.document);
+  const backgroundColor = useSceneStore(
+    (state) => state.document.settings.backgroundColor,
+  );
   const editorCameraEpoch = useSceneStore((state) => state.editorCameraEpoch);
   const cameraConfig = useMemo(
-    () => getEditorCameraConfigFromDocument(document),
-    [document],
+    () =>
+      resolveEditorCameraConfig(
+        editorCameraEpoch,
+        useSceneStore.getState().document,
+        null,
+      ).config,
+    [editorCameraEpoch],
   );
   const [contextLost, setContextLost] = useState(false);
   const [canvasSession, setCanvasSession] = useState(0);
@@ -37,6 +44,7 @@ export function Viewport() {
       <ViewportCanvas
         key={`${String(canvasSession)}-${String(editorCameraEpoch)}`}
         cameraConfig={cameraConfig}
+        backgroundColor={backgroundColor}
         onContextLost={() => {
           setContextLost(true);
         }}

@@ -14,22 +14,22 @@ const HALF_PI = Math.PI / 2;
 
 const EXPECTED_MATERIALS = {
   "material-platform": {
-    color: "#1b2030",
-    roughness: 0.35,
-    metalness: 0.6,
+    color: "#2a3350",
+    roughness: 0.5,
+    metalness: 0.15,
     emissive: "#000000",
     emissiveIntensity: 0,
   },
   "material-car-body": {
-    color: "#2a3150",
-    roughness: 0.25,
-    metalness: 0.8,
+    color: "#3a4a7a",
+    roughness: 0.4,
+    metalness: 0.2,
     emissive: "#000000",
     emissiveIntensity: 0,
   },
   "material-wheel": {
-    color: "#0a0a0f",
-    roughness: 0.8,
+    color: "#15151c",
+    roughness: 0.7,
     metalness: 0.1,
     emissive: "#000000",
     emissiveIntensity: 0,
@@ -129,8 +129,8 @@ describe("product showcase fixtures", () => {
       expect(ring.materialId).toBe("material-neon");
       expect(ring.geometry.type).toBe("torus");
       if (ring.geometry.type === "torus") {
-        expect(ring.geometry.radialSegments).toBe(64);
-        expect(ring.geometry.tubularSegments).toBe(12);
+        expect(ring.geometry.radialSegments).toBe(12);
+        expect(ring.geometry.tubularSegments).toBe(64);
       }
       expect(ring.transform.rotation.x).toBeCloseTo(HALF_PI);
     }

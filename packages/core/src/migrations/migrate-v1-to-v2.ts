@@ -119,10 +119,7 @@ function migrateLightLoose(
   if (type === "directional") {
     return {
       ...light,
-      position: readVec3(
-        light.position,
-        migratedDirectionalLightPosition,
-      ),
+      position: readVec3(light.position, migratedDirectionalLightPosition),
       target: readVec3(light.target, migratedDirectionalLightTarget),
     };
   }
@@ -187,14 +184,14 @@ function migrateLooseV1Export(document: unknown): SceneDocument | null {
   for (const objectId of Object.keys(document.objects)) {
     const entry = document.objects[objectId];
     if (!isRecord(entry)) {
-      continue;
+      return null;
     }
     if (entry.type === "group") {
       objects[objectId] = entry;
       continue;
     }
     if (entry.type !== "mesh" || !isRecord(entry.geometry)) {
-      continue;
+      return null;
     }
     objects[objectId] = {
       ...entry,
@@ -211,12 +208,13 @@ function migrateLooseV1Export(document: unknown): SceneDocument | null {
   for (const lightId of Object.keys(document.lights)) {
     const entry = document.lights[lightId];
     if (!isRecord(entry)) {
-      continue;
+      return null;
     }
     const migrated = migrateLightLoose(entry);
-    if (migrated !== null) {
-      lights[lightId] = migrated;
+    if (migrated === null) {
+      return null;
     }
+    lights[lightId] = migrated;
   }
   next.lights = lights;
 

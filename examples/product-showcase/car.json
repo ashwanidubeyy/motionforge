@@ -61,30 +61,30 @@
       "id": "material-platform",
       "name": "Platform",
       "type": "standard",
-      "color": "#1b2030",
+      "color": "#2a3350",
       "emissive": "#000000",
       "emissiveIntensity": 0,
-      "roughness": 0.35,
-      "metalness": 0.6
+      "roughness": 0.5,
+      "metalness": 0.15
     },
     "material-car-body": {
       "id": "material-car-body",
       "name": "Car Body",
       "type": "standard",
-      "color": "#2a3150",
+      "color": "#3a4a7a",
       "emissive": "#000000",
       "emissiveIntensity": 0,
-      "roughness": 0.25,
-      "metalness": 0.8
+      "roughness": 0.4,
+      "metalness": 0.2
     },
     "material-wheel": {
       "id": "material-wheel",
       "name": "Wheel",
       "type": "standard",
-      "color": "#0a0a0f",
+      "color": "#15151c",
       "emissive": "#000000",
       "emissiveIntensity": 0,
-      "roughness": 0.8,
+      "roughness": 0.7,
       "metalness": 0.1
     },
     "material-neon": {
@@ -243,8 +243,8 @@
         "type": "torus",
         "radius": 3.8,
         "tube": 0.035,
-        "radialSegments": 64,
-        "tubularSegments": 12
+        "radialSegments": 12,
+        "tubularSegments": 64
       },
       "transform": {
         "position": { "x": 0, "y": 0.3, "z": 0 },

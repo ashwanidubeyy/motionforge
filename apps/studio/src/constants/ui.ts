@@ -22,6 +22,8 @@ export const UI = {
       "WebGL2 is not available. Enable hardware acceleration or try another browser.",
     contextLost:
       "WebGL context was lost. Restore it in DevTools or reload the page.",
+    patchFailed:
+      "The viewport could not apply that edit and rebuilt the scene. See the console for the reason.",
   },
   toolbar: {
     ariaLabel: "Add objects",

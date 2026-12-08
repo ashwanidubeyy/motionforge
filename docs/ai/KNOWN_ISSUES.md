@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-07 (Milestone 2 accepted)
+Last updated: 2026-12-08 (M2.6)
 
 ## Open
 
@@ -10,7 +10,7 @@ Last updated: 2026-12-07 (Milestone 2 accepted)
 
 ### KI-008 — DEV console hook (`window.__motionforgeDev`)
 
-- Optional debug aid. `loadFixture` uses validate → serialize → `deserializeScene` → `applyDocumentReplace` (same path as **Open JSON**). APIs: `loadFixture`, `addPrimitive`, `removeObject`, `setBackground`, `select`, `checkSync`. DEV only; not in production bundles.
+- Optional debug aid. `loadFixture` uses validate → serialize → `deserializeScene` → `applyDocumentReplace` (same path as **Open JSON**). APIs: `loadFixture`, `addPrimitive`, `removeObject`, `setObjectVisible`, `renameObject`, `setMaterialColor`, `setLightIntensity`, `moveLight`, `setCameraFov`, `setActiveCamera`, `setBackground`, `select`, `checkSync`. Each edit calls the core document mutator then `applyDocumentEdit` (no editor-camera epoch). DEV only; `grep -r __motionforgeDev apps/studio/dist` has no matches after `pnpm --filter @motionforge/studio build` (2026-12-08). Removed in M2.16.
 
 ### KI-010 — Scale-through-zero outline NaN (mitigated 2026-12-07)
 
@@ -28,11 +28,15 @@ Last updated: 2026-12-07 (Milestone 2 accepted)
 
 - **`eslint-plugin-react@7.37.5`** peer requires `eslint` `^9.7` max. Studio uses **`eslint-plugin-react-hooks@7.1.1`** only until a React plugin supports ESLint 10.
 
-### KI-012 — Settings/camera/light edits still full-rebuild the viewport
+### KI-014 — Metallic materials look dark without an environment map
 
-- Per decision 0007, `sceneNeedsRebuild` still full-rebuilds for settings/cameras/lights/activeCamera. Mesh add/remove/replace/reparent patch incrementally (M2.0, `0014-m2-0-typecheck-and-bridge.md`). Finer light/camera patches: **M2.6**.
+- `MeshStandardMaterial` with moderate/high **metalness** needs an environment map (or strong fill) to read clearly; the runtime harness and Studio build scenes with lights only. Showcase palette was lowered for M2.2 owner check (`0019-m2-2-product-showcase.md`). **Scene environment / IBL settings** are a later milestone; not a runtime build bug.
 
 ## Resolved
+
+### KI-012 — Settings/camera/light edits still full-rebuild the viewport (resolved 2026-12-08, M2.6)
+
+- Non-replace edits patch the existing `SceneHandle` by id (`0012-patch-versus-rebuild.md`, `0020-m2-6-id-patching.md`). Proven by `apps/studio/src/viewport/scene-sync/id-patch.test.ts`: "patches each non-replace edit without calling buildScene again" and "matches a fresh build after a seeded sequence of valid edits". A thrown patch still rebuilds from the current document. Owner visual checklist for M2.6 is still open; that does not leave this rebuild gap open.
 
 ### KI-001 — Node vs vitest / nanoid `engines` (resolved 2026-12-07)
 

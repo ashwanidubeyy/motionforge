@@ -3,6 +3,7 @@ import {
   type MeshObject,
   type SceneDocument,
   type Transform,
+  type Vec3,
 } from "@motionforge/schema";
 import { coreErr, coreOk, type CoreResult } from "./results.js";
 import {
@@ -115,6 +116,161 @@ export function setObjectTransform(
     ...existing,
     transform: { ...transform },
   };
+  return validate(next);
+}
+
+export function setObjectVisible(
+  document: SceneDocument,
+  objectId: string,
+  visible: boolean,
+): CoreResult<SceneDocument> {
+  if (document.objects[objectId] === undefined) {
+    return coreErr([
+      { path: `objects.${objectId}`, message: "Unknown object id" },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  const existing = next.objects[objectId];
+  if (existing === undefined) {
+    return coreErr([
+      { path: `objects.${objectId}`, message: "Unknown object id" },
+    ]);
+  }
+  next.objects[objectId] = { ...existing, visible };
+  return validate(next);
+}
+
+export function renameObject(
+  document: SceneDocument,
+  objectId: string,
+  name: string,
+): CoreResult<SceneDocument> {
+  if (document.objects[objectId] === undefined) {
+    return coreErr([
+      { path: `objects.${objectId}`, message: "Unknown object id" },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  const existing = next.objects[objectId];
+  if (existing === undefined) {
+    return coreErr([
+      { path: `objects.${objectId}`, message: "Unknown object id" },
+    ]);
+  }
+  next.objects[objectId] = { ...existing, name };
+  return validate(next);
+}
+
+export function setMaterialColor(
+  document: SceneDocument,
+  materialId: string,
+  color: string,
+): CoreResult<SceneDocument> {
+  const existing = document.materials[materialId];
+  if (existing === undefined) {
+    return coreErr([
+      { path: `materials.${materialId}`, message: "Unknown material id" },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  const material = next.materials[materialId];
+  if (material === undefined) {
+    return coreErr([
+      { path: `materials.${materialId}`, message: "Unknown material id" },
+    ]);
+  }
+  next.materials[materialId] = { ...material, color };
+  return validate(next);
+}
+
+export function setLightIntensity(
+  document: SceneDocument,
+  lightId: string,
+  intensity: number,
+): CoreResult<SceneDocument> {
+  const existing = document.lights[lightId];
+  if (existing === undefined) {
+    return coreErr([
+      { path: `lights.${lightId}`, message: "Unknown light id" },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  const light = next.lights[lightId];
+  if (light === undefined) {
+    return coreErr([
+      { path: `lights.${lightId}`, message: "Unknown light id" },
+    ]);
+  }
+  next.lights[lightId] = { ...light, intensity };
+  return validate(next);
+}
+
+export function moveLight(
+  document: SceneDocument,
+  lightId: string,
+  position: Vec3,
+): CoreResult<SceneDocument> {
+  const existing = document.lights[lightId];
+  if (existing === undefined) {
+    return coreErr([
+      { path: `lights.${lightId}`, message: "Unknown light id" },
+    ]);
+  }
+  if (existing.type === "ambient") {
+    return coreErr([
+      {
+        path: `lights.${lightId}.position`,
+        message: "Ambient lights have no position",
+      },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  const light = next.lights[lightId];
+  if (light === undefined || light.type === "ambient") {
+    return coreErr([
+      { path: `lights.${lightId}`, message: "Unknown light id" },
+    ]);
+  }
+  next.lights[lightId] = {
+    ...light,
+    position: { x: position.x, y: position.y, z: position.z },
+  };
+  return validate(next);
+}
+
+export function setCameraFov(
+  document: SceneDocument,
+  cameraId: string,
+  fov: number,
+): CoreResult<SceneDocument> {
+  const existing = document.cameras[cameraId];
+  if (existing === undefined) {
+    return coreErr([
+      { path: `cameras.${cameraId}`, message: "Unknown camera id" },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  const camera = next.cameras[cameraId];
+  if (camera === undefined) {
+    return coreErr([
+      { path: `cameras.${cameraId}`, message: "Unknown camera id" },
+    ]);
+  }
+  next.cameras[cameraId] = { ...camera, fov };
+  return validate(next);
+}
+
+export function setActiveCamera(
+  document: SceneDocument,
+  cameraId: string,
+): CoreResult<SceneDocument> {
+  if (document.cameras[cameraId] === undefined) {
+    return coreErr([
+      { path: `cameras.${cameraId}`, message: "Unknown camera id" },
+    ]);
+  }
+  const next = touchMetadata(cloneDocument(document));
+  next.activeCameraId = cameraId;
   return validate(next);
 }
 

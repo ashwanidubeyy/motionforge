@@ -124,18 +124,25 @@ describe("applyOperations", () => {
     handle.dispose();
   });
 
-  it("rebuilds and disposes the prior handle when settings change", () => {
+  it("patches background color without disposing the handle", () => {
     const previous = createDefaultScene();
     const handle = build(previous);
     const disposeSpy = vi.spyOn(handle, "dispose");
+    const rebuild = vi.fn(build);
     const next = setSceneBackgroundColor(previous, "#223344");
     expect(next.ok).toBe(true);
     if (!next.ok) {
+      handle.dispose();
       return;
     }
-    const rebuilt = sync(handle, previous, next.data);
-    expect(disposeSpy).toHaveBeenCalledTimes(1);
-    assertMatchesDocument(rebuilt, next.data);
-    rebuilt.dispose();
+    const patched = applyOperations(handle, diffScenes(previous, next.data), {
+      document: next.data,
+      rebuild,
+    });
+    expect(rebuild).not.toHaveBeenCalled();
+    expect(disposeSpy).not.toHaveBeenCalled();
+    expect(patched).toBe(handle);
+    assertMatchesDocument(patched, next.data);
+    patched.dispose();
   });
 });

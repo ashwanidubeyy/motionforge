@@ -1,6 +1,10 @@
 import type {
   GroupObject,
+  MeshGeometry,
   MeshObject,
+  PerspectiveCamera as PerspectiveCameraData,
+  SceneLight,
+  SceneObject,
   StandardMaterial,
   Transform,
 } from "@motionforge/schema";
@@ -8,6 +12,7 @@ import {
   Color,
   Mesh,
   type BufferGeometry,
+  type Light,
   type Material,
   type Object3D,
   type PerspectiveCamera,
@@ -26,20 +31,39 @@ import { applyTransformToObject3D } from "./transform.js";
 
 type RuntimeMesh = Mesh<BufferGeometry, Material>;
 
+export type DocumentCameraState = {
+  id: string;
+  fov: number;
+  near: number;
+  far: number;
+  position: { x: number; y: number; z: number };
+  target: { x: number; y: number; z: number };
+};
+
 export type SceneHandle = {
   scene: Scene;
   camera: PerspectiveCamera;
   getObject: (id: string) => Object3D | undefined;
   readonly objectMap: ReadonlyMap<string, Object3D>;
   applyTransform: (id: string, transform: Transform) => void;
-  addObject: (documentObject: MeshObject) => void;
+  addObject: (documentObject: SceneObject) => void;
   removeObject: (id: string) => void;
   replaceObject: (documentObject: MeshObject) => void;
   reparentObject: (id: string, parentId: string | null) => void;
+  setObjectVisible: (id: string, visible: boolean) => void;
+  renameObject: (id: string, name: string) => void;
+  replaceGeometry: (id: string, geometry: MeshGeometry) => void;
   setBackgroundColor: (hexColor: string) => void;
   setAspect: (aspect: number) => void;
   setObjectMaterial: (objectId: string, materialId: string) => void;
   updateMaterial: (materialId: string, material: StandardMaterial) => void;
+  addLight: (light: SceneLight) => void;
+  removeLight: (id: string) => void;
+  updateLight: (light: SceneLight) => void;
+  getLight: (id: string) => Light | undefined;
+  updateCamera: (camera: PerspectiveCameraData) => void;
+  setActiveCamera: (camera: PerspectiveCameraData) => void;
+  getDocumentCamera: () => DocumentCameraState;
   dispose: () => void;
 };
 
@@ -105,12 +129,18 @@ export class RuntimeSceneHandle implements SceneHandle {
     applyTransformToObject3D(object, transform);
   }
 
-  addObject(documentObject: MeshObject): void {
+  addObject(documentObject: SceneObject): void {
     if (this.disposed) {
       return;
     }
     if (this.objects.has(documentObject.id)) {
       throw new Error(`Object id "${documentObject.id}" already exists`);
+    }
+    if (documentObject.type === "group") {
+      const group = this.objectFactory.createGroup(documentObject);
+      this.objects.set(documentObject.id, group);
+      this.attachToParent(documentObject.id, documentObject.parentId, group);
+      return;
     }
     const mesh = this.objectFactory.createMesh(
       documentObject,
@@ -119,6 +149,60 @@ export class RuntimeSceneHandle implements SceneHandle {
     mesh.userData.motionforgeMaterialId = documentObject.materialId;
     this.objects.set(documentObject.id, mesh);
     this.attachToParent(documentObject.id, documentObject.parentId, mesh);
+  }
+
+  setObjectVisible(id: string, visible: boolean): void {
+    if (this.disposed) {
+      return;
+    }
+    const object = this.requireObject(id);
+    object.visible = visible;
+  }
+
+  renameObject(id: string, name: string): void {
+    if (this.disposed) {
+      return;
+    }
+    const object = this.requireObject(id);
+    object.name = name;
+  }
+
+  replaceGeometry(id: string, geometry: MeshGeometry): void {
+    if (this.disposed) {
+      return;
+    }
+    const existing = this.requireObject(id);
+    if (!(existing instanceof Mesh)) {
+      throw new Error(`Object "${id}" is not a mesh`);
+    }
+    const runtimeMesh = existing as RuntimeMesh;
+    const children = [...runtimeMesh.children];
+    for (const child of children) {
+      runtimeMesh.remove(child);
+    }
+    const parent = runtimeMesh.parent;
+    if (parent === null) {
+      throw new Error(`Object "${id}" has no parent`);
+    }
+    const materialId = readMeshMaterialId(runtimeMesh);
+    const nextGeometry = this.objectFactory.createGeometry(geometry);
+    const nextMesh = new Mesh(nextGeometry, runtimeMesh.material);
+    nextMesh.name = runtimeMesh.name;
+    nextMesh.visible = runtimeMesh.visible;
+    nextMesh.position.copy(runtimeMesh.position);
+    nextMesh.quaternion.copy(runtimeMesh.quaternion);
+    nextMesh.scale.copy(runtimeMesh.scale);
+    nextMesh.userData.motionforgeId = id;
+    if (materialId !== undefined) {
+      nextMesh.userData.motionforgeMaterialId = materialId;
+    }
+    this.resources.releaseMeshGeometry(runtimeMesh);
+    runtimeMesh.removeFromParent();
+    this.objects.set(id, nextMesh);
+    parent.add(nextMesh);
+    for (const child of children) {
+      nextMesh.add(child);
+    }
   }
 
   removeObject(id: string): void {
@@ -211,7 +295,11 @@ export class RuntimeSceneHandle implements SceneHandle {
     if (!(object instanceof Mesh)) {
       return;
     }
-    assignMeshMaterial(object as RuntimeMesh, this.materialRegistry, materialId);
+    assignMeshMaterial(
+      object as RuntimeMesh,
+      this.materialRegistry,
+      materialId,
+    );
   }
 
   updateMaterial(materialId: string, material: StandardMaterial): void {
@@ -219,6 +307,74 @@ export class RuntimeSceneHandle implements SceneHandle {
       return;
     }
     this.materialRegistry.updateMaterial(materialId, material);
+  }
+
+  addLight(light: SceneLight): void {
+    if (this.disposed) {
+      return;
+    }
+    const manager = this.requireLighting();
+    if (manager.getLight(light.id) !== undefined) {
+      throw new Error(`Light id "${light.id}" already exists`);
+    }
+    if (!manager.insertLight(light)) {
+      throw new Error(`Could not add light "${light.id}"`);
+    }
+  }
+
+  removeLight(id: string): void {
+    if (this.disposed) {
+      return;
+    }
+    this.requireLighting().removeLight(id);
+  }
+
+  updateLight(light: SceneLight): void {
+    if (this.disposed) {
+      return;
+    }
+    const manager = this.requireLighting();
+    if (manager.getLight(light.id) === undefined) {
+      throw new Error(`Unknown light "${light.id}"`);
+    }
+    manager.updateLight(light);
+  }
+
+  getLight(id: string): Light | undefined {
+    if (this.disposed) {
+      return undefined;
+    }
+    return this.lightingManager?.getLight(id);
+  }
+
+  updateCamera(camera: PerspectiveCameraData): void {
+    if (this.disposed) {
+      return;
+    }
+    this.cameraManager.updateCamera(camera);
+  }
+
+  setActiveCamera(camera: PerspectiveCameraData): void {
+    if (this.disposed) {
+      return;
+    }
+    this.cameraManager.setActiveCamera(camera);
+  }
+
+  getDocumentCamera(): DocumentCameraState {
+    const target = this.cameraManager.getTarget();
+    return {
+      id: this.camera.name,
+      fov: this.camera.fov,
+      near: this.camera.near,
+      far: this.camera.far,
+      position: {
+        x: this.camera.position.x,
+        y: this.camera.position.y,
+        z: this.camera.position.z,
+      },
+      target,
+    };
   }
 
   dispose(): void {
@@ -249,6 +405,21 @@ export class RuntimeSceneHandle implements SceneHandle {
     object.userData.motionforgeId = documentObject.id;
     this.objects.set(documentObject.id, object);
     this.attachToParent(documentObject.id, documentObject.parentId, object);
+  }
+
+  private requireObject(id: string): Object3D {
+    const object = this.objects.get(id);
+    if (object === undefined) {
+      throw new Error(`Unknown object "${id}"`);
+    }
+    return object;
+  }
+
+  private requireLighting(): LightingManager {
+    if (this.lightingManager === null) {
+      throw new Error("Lighting manager is not available");
+    }
+    return this.lightingManager;
   }
 
   private removeMeshEntry(id: string): void {
@@ -285,7 +456,9 @@ export class RuntimeSceneHandle implements SceneHandle {
     }
     const parent = this.objects.get(parentId);
     if (parent === undefined) {
-      throw new Error(`Parent object "${parentId}" not found for "${objectId}"`);
+      throw new Error(
+        `Parent object "${parentId}" not found for "${objectId}"`,
+      );
     }
     parent.add(object);
   }

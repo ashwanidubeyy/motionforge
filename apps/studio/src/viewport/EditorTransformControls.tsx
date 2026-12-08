@@ -4,27 +4,35 @@ import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import { useSceneStore } from "../stores/scene-store";
 import { useSelectionStore } from "../stores/selection-store";
-import { useViewportStore, type TransformGizmoMode } from "../stores/viewport-store";
+import {
+  useViewportStore,
+  type TransformGizmoMode,
+} from "../stores/viewport-store";
 import { useViewportFeedbackStore } from "../stores/viewport-feedback-store";
 import { handleTransformDragEnd } from "../transform/transform-commit-guard";
 import { getActiveSceneHandle } from "./scene-bridge-registry";
 import { setGizmoPointerActive } from "./gizmo-pointer-guard";
 import { readLocalTransformFromObject3D } from "./object-transform-io";
 import {
+  registerSceneAttachmentSync,
+  unregisterSceneAttachmentSync,
+} from "./scene-attachment-sync";
+import {
   rebuildSelectionOutline,
   refreshSelectionOutline,
 } from "./selection-outline-registry";
 import { sanitizeObject3DTransformForDrag } from "./transform-drag-sanitize";
 
-function modeToControlsMode(mode: TransformGizmoMode): "translate" | "rotate" | "scale" {
+function modeToControlsMode(
+  mode: TransformGizmoMode,
+): "translate" | "rotate" | "scale" {
   return mode;
 }
 
 export function EditorTransformControls() {
   const { camera, gl, scene, invalidate } = useThree();
-  const orbit = useThree(
-    (state) => state.controls,
-  ) as OrbitControls | null | undefined;
+  const orbit = useThree((state) => state.controls) as
+    OrbitControls | null | undefined;
   const controlsRef = useRef<TransformControls | null>(null);
   const attachedIdRef = useRef<string | null>(null);
   const isDraggingRef = useRef(false);
@@ -151,13 +159,18 @@ export function EditorTransformControls() {
       }
     });
 
+    registerSceneAttachmentSync(syncAttachment);
     syncAttachment();
 
     return () => {
+      unregisterSceneAttachmentSync();
       unsubscribeSelection();
       unsubscribeMode();
       unsubscribeDocument();
-      transformControls.removeEventListener("dragging-changed", onDraggingChanged);
+      transformControls.removeEventListener(
+        "dragging-changed",
+        onDraggingChanged,
+      );
       transformControls.removeEventListener("objectChange", onObjectChange);
       transformControls.removeEventListener("mouseDown", onMouseDown);
       transformControls.removeEventListener("mouseUp", onMouseUp);

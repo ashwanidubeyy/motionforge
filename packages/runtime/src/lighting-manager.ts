@@ -34,6 +34,32 @@ function isSpotLight(
   return light.type === "spot";
 }
 
+function setWorldPosition(
+  object: Object3D,
+  x: number,
+  y: number,
+  z: number,
+): void {
+  object.position.set(x, y, z);
+  object.updateMatrixWorld(true);
+}
+
+function lightInstanceMatches(existing: Light, lightData: SceneLight): boolean {
+  if (isAmbientLight(lightData)) {
+    return existing instanceof AmbientLight;
+  }
+  if (isDirectionalLight(lightData)) {
+    return existing instanceof DirectionalLight;
+  }
+  if (isPointLight(lightData)) {
+    return existing instanceof PointLight;
+  }
+  if (isSpotLight(lightData)) {
+    return existing instanceof SpotLight;
+  }
+  return false;
+}
+
 export class LightingManager {
   private readonly lightsById = new Map<string, Light>();
 
@@ -56,9 +82,24 @@ export class LightingManager {
     return this.lightsById.get(id);
   }
 
+  insertLight(lightData: SceneLight): boolean {
+    if (this.scene === null || this.lightsById.has(lightData.id)) {
+      return false;
+    }
+    this.addLight(this.scene, lightData);
+    return this.lightsById.has(lightData.id);
+  }
+
   updateLight(lightData: SceneLight): void {
     const existing = this.lightsById.get(lightData.id);
     if (existing === undefined) {
+      if (this.scene !== null) {
+        this.addLight(this.scene, lightData);
+      }
+      return;
+    }
+    if (!lightInstanceMatches(existing, lightData)) {
+      this.removeLight(lightData.id);
       if (this.scene !== null) {
         this.addLight(this.scene, lightData);
       }
@@ -72,12 +113,14 @@ export class LightingManager {
     }
     if (isDirectionalLight(lightData) && existing instanceof DirectionalLight) {
       existing.intensity = lightData.intensity;
-      existing.position.set(
+      setWorldPosition(
+        existing,
         lightData.position.x,
         lightData.position.y,
         lightData.position.z,
       );
-      existing.target.position.set(
+      setWorldPosition(
+        existing.target,
         lightData.target.x,
         lightData.target.y,
         lightData.target.z,
@@ -88,7 +131,8 @@ export class LightingManager {
       existing.intensity = lightData.intensity;
       existing.distance = lightData.distance;
       existing.decay = lightData.decay;
-      existing.position.set(
+      setWorldPosition(
+        existing,
         lightData.position.x,
         lightData.position.y,
         lightData.position.z,
@@ -101,12 +145,14 @@ export class LightingManager {
       existing.decay = lightData.decay;
       existing.angle = lightData.angle;
       existing.penumbra = lightData.penumbra;
-      existing.position.set(
+      setWorldPosition(
+        existing,
         lightData.position.x,
         lightData.position.y,
         lightData.position.z,
       );
-      existing.target.position.set(
+      setWorldPosition(
+        existing.target,
         lightData.target.x,
         lightData.target.y,
         lightData.target.z,
@@ -170,6 +216,8 @@ export class LightingManager {
       );
       scene.add(directional);
       scene.add(directional.target);
+      directional.updateMatrixWorld(true);
+      directional.target.updateMatrixWorld(true);
       this.lightsById.set(lightData.id, directional);
       this.targetByLightId.set(lightData.id, directional.target);
       return;
@@ -189,6 +237,7 @@ export class LightingManager {
         lightData.position.z,
       );
       scene.add(point);
+      point.updateMatrixWorld(true);
       this.lightsById.set(lightData.id, point);
       return;
     }
@@ -215,6 +264,8 @@ export class LightingManager {
       );
       scene.add(spot);
       scene.add(spot.target);
+      spot.updateMatrixWorld(true);
+      spot.target.updateMatrixWorld(true);
       this.lightsById.set(lightData.id, spot);
       this.targetByLightId.set(lightData.id, spot.target);
     }

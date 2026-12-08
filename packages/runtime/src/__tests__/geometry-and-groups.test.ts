@@ -16,6 +16,28 @@ import type { SceneDocument } from "@motionforge/schema";
 
 const halfPi = Math.PI / 2;
 
+function countVerticesAtTorusTubeCrest(geometry: BufferGeometry, tube: number): number {
+  const position = geometry.attributes.position;
+  if (position === undefined) {
+    return 0;
+  }
+  let maxZ = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < position.count; i++) {
+    const z = position.getZ(i);
+    if (z > maxZ) {
+      maxZ = z;
+    }
+  }
+  const epsilon = Math.max(tube * 0.02, 1e-6);
+  let crestVertices = 0;
+  for (let i = 0; i < position.count; i++) {
+    if (position.getZ(i) >= maxZ - epsilon) {
+      crestVertices++;
+    }
+  }
+  return crestVertices;
+}
+
 function meshTransform() {
   return {
     position: { x: 0, y: 0, z: 0 },
@@ -117,6 +139,56 @@ describe("cylinder, torus, and groups", () => {
     expect(cyl.geometry).toBeInstanceOf(CylinderGeometry);
     expect(torus.geometry).toBeInstanceOf(TorusGeometry);
     expect(torus.rotation.x).toBeCloseTo(halfPi);
+  });
+
+  it("maps torus radialSegments and tubularSegments to TorusGeometry without swapping", () => {
+    const radialSegments = 5;
+    const tubularSegments = 32;
+    const tube = 0.08;
+    const base = createEmptyScene({ name: "torus-segments" });
+    const document: SceneDocument = {
+      ...base,
+      objects: {
+        "mesh-torus-probe": {
+          id: "mesh-torus-probe",
+          name: "Probe ring",
+          type: "mesh",
+          parentId: null,
+          visible: true,
+          materialId: DEFAULT_MATERIAL_ID,
+          geometry: {
+            type: "torus",
+            radius: 2,
+            tube,
+            radialSegments,
+            tubularSegments,
+          },
+          transform: meshTransform(),
+        },
+      },
+      rootIds: ["mesh-torus-probe"],
+    };
+
+    const built = buildScene(document);
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    const mesh = built.data.getObject("mesh-torus-probe");
+    if (!(mesh instanceof Mesh) || !(mesh.geometry instanceof TorusGeometry)) {
+      throw new Error("expected torus mesh");
+    }
+    expect(mesh.geometry.parameters.radialSegments).toBe(radialSegments);
+    expect(mesh.geometry.parameters.tubularSegments).toBe(tubularSegments);
+    const position = mesh.geometry.attributes.position;
+    if (position === undefined) {
+      throw new Error("expected position attribute on torus geometry");
+    }
+    expect(position.count).toBe((radialSegments + 1) * (tubularSegments + 1));
+    const crestVertices = countVerticesAtTorusTubeCrest(mesh.geometry, tube);
+    expect(crestVertices).toBe(tubularSegments + 1);
+    expect(crestVertices).not.toBe(radialSegments + 1);
+    built.data.dispose();
   });
 
   it("parents a mesh under a document group", () => {

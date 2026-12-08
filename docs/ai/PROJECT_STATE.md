@@ -1,17 +1,18 @@
 # Project State
 
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 ## Current milestone
 
-**Milestone 2.** **M2.2 complete.** Next: **M2.6** editor UX (incremental light/camera/settings sync per KI-012).
+**Milestone 2.** **M2.2 verified by the owner** (2026-12-08: car.json harness — smooth flat neon ring, navy platform, blue-grey body, near-black wheels, 8 objects). **M2.6 implemented, awaiting manual verification.** Do not start M2.7.
 
-Plan: `decisions/0011-milestone-2-plan.md`.
+Plan: `decisions/0011-milestone-2-plan.md`. Patch vs rebuild: `decisions/0012-patch-versus-rebuild.md` (supersedes the rebuild rows of `0007-document-viewport-sync.md`).
 
 ## Milestone 2 checklist
 
 - [x] **M2.0** – **M2.1** – **M2.3** – **M2.5** – **M2.4** – **M2.2** (`0019-m2-2-product-showcase.md`)
-- [ ] **M2.6–M2.17** Editor UX
+- [ ] **M2.6** id patching (`0020-m2-6-id-patching.md`) — implemented, awaiting manual verification
+- [ ] **M2.7–M2.17** Editor UX
 
 ## Owner goal
 
@@ -19,12 +20,12 @@ Open **`examples/product-showcase/car.json`**, see full scene with correct color
 
 ## Car today
 
-`car.json` is v2 with palette materials. Deserialize + build succeed; viewport shows platform/body/wheels/neon colors (M2.4 registry). Full property editing and undo for all fields: **M2.7–M2.12**.
+`car.json` is strict v2. Neon torus `radialSegments` 12 / `tubularSegments` 64. Palette: platform `#2a3350`, body and cabin `#3a4a7a`, wheels `#15151c`, neon `#176bff`. Viewport patches non-transform edits by id (M2.6). Property panels and undo: **M2.7–M2.12**.
 
 ## Next step
 
-**M2.6** — incremental viewport sync for lights/cameras/settings (see decision 0007, KI-012).
+Owner manual checklist in `0020-m2-6-id-patching.md` (Studio console: color, light, camera, background, rename, visibility; orbit must not jump; gizmo stays attached; `checkSync` ok). Then mark M2.6 verified. Do not start M2.7.
 
 ## Latest session
 
-`sessions/2026-12-07-s23.md`
+`sessions/2026-12-08-s02.md`

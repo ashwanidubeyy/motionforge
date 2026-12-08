@@ -1,7 +1,7 @@
 # 0007 – Document ↔ viewport sync (M1.13)
 
 Date: 2026-12-07
-Status: accepted
+Status: superseded in part by `0012-patch-versus-rebuild.md` (2026-12-08). Transform, add, remove, and reparent rows still apply. Settings, cameras, lights, materials, and background no longer force a full rebuild.
 
 ## Context
 

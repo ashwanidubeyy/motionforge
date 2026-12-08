@@ -52,7 +52,11 @@ export function planDocumentSync(input: {
     return { kind: "skip" };
   }
 
-  if (handle !== null && handleMatchesDocument(handle, nextDocument)) {
+  if (
+    handle !== null &&
+    handleMatchesDocument(handle, nextDocument) &&
+    !handleMatchesDocument(handle, syncedDocument)
+  ) {
     return { kind: "advance-synced", syncedDocument: nextDocument };
   }
 

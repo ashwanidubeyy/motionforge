@@ -14,12 +14,14 @@ import { SelectionHighlight } from "./SelectionHighlight";
 
 type ViewportCanvasProps = {
   cameraConfig: EditorCameraConfig;
+  backgroundColor: string;
   onContextLost: () => void;
   onContextRestored: () => void;
 };
 
 export function ViewportCanvas({
   cameraConfig,
+  backgroundColor,
   onContextLost,
   onContextRestored,
 }: ViewportCanvasProps) {
@@ -42,14 +44,14 @@ export function ViewportCanvas({
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onPointerMissed={handlePointerMissed}
       onCreated={({ gl }) => {
-        gl.setClearColor(cameraConfig.backgroundColor);
+        gl.setClearColor(backgroundColor);
       }}
     >
       <CanvasGlLifecycle
         onContextLost={onContextLost}
         onContextRestored={onContextRestored}
       />
-      <color attach="background" args={[cameraConfig.backgroundColor]} />
+      <color attach="background" args={[backgroundColor]} />
       <EditorCamera config={cameraConfig} />
       <SceneBridge />
       <SelectionHighlight />

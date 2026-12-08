@@ -31,3 +31,22 @@ export function getEditorCameraConfigFromDocument(
 export function getEditorCameraConfigFromDefaultScene(): EditorCameraConfig {
   return getEditorCameraConfigFromDocument(createDefaultScene());
 }
+
+export type EditorCameraConfigSnapshot = {
+  epoch: number;
+  config: EditorCameraConfig;
+};
+
+export function resolveEditorCameraConfig(
+  epoch: number,
+  document: SceneDocument,
+  previous: EditorCameraConfigSnapshot | null,
+): EditorCameraConfigSnapshot {
+  if (previous !== null && previous.epoch === epoch) {
+    return previous;
+  }
+  return {
+    epoch,
+    config: getEditorCameraConfigFromDocument(document),
+  };
+}

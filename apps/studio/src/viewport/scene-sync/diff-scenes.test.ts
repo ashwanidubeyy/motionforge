@@ -60,16 +60,20 @@ describe("diffScenes", () => {
     if (!withCube.ok) {
       return;
     }
-    expect(diffScenes(withSphere.data, withCube.data)).toEqual([{ type: "rebuild" }]);
+    expect(diffScenes(withSphere.data, withCube.data)).toEqual([
+      { type: "rebuild" },
+    ]);
   });
 
-  it("emits rebuild when background settings change", () => {
+  it("emits setBackground when the background color changes", () => {
     const previous = createDefaultScene();
     const nextResult = setSceneBackgroundColor(previous, "#112233");
     expect(nextResult.ok).toBe(true);
     if (!nextResult.ok) {
       return;
     }
-    expect(diffScenes(previous, nextResult.data)).toEqual([{ type: "rebuild" }]);
+    expect(diffScenes(previous, nextResult.data)).toEqual([
+      { type: "setBackground", color: "#112233" },
+    ]);
   });
 });

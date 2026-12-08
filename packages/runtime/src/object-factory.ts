@@ -1,4 +1,8 @@
-import type { GroupObject, MeshObject } from "@motionforge/schema";
+import type {
+  GroupObject,
+  MeshGeometry,
+  MeshObject,
+} from "@motionforge/schema";
 import { Group, Mesh } from "three";
 import type { BufferGeometry, Material } from "three";
 import type { GeometryFactory } from "./geometry-factory.js";
@@ -6,6 +10,10 @@ import { applyTransformToObject3D } from "./transform.js";
 
 export class ObjectFactory {
   constructor(private readonly geometryFactory: GeometryFactory) {}
+
+  createGeometry(geometry: MeshGeometry): BufferGeometry {
+    return this.geometryFactory.create(geometry);
+  }
 
   createMesh(
     documentObject: MeshObject,

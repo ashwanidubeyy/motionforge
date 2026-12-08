@@ -1,4 +1,13 @@
-import type { MeshObject, SceneDocument, Transform } from "@motionforge/schema";
+import type {
+  MeshGeometry,
+  MeshObject,
+  PerspectiveCamera,
+  SceneDocument,
+  SceneLight,
+  SceneObject,
+  StandardMaterial,
+  Transform,
+} from "@motionforge/schema";
 
 export type UpdateTransformOperation = {
   type: "updateTransform";
@@ -8,7 +17,7 @@ export type UpdateTransformOperation = {
 
 export type AddObjectOperation = {
   type: "add";
-  object: MeshObject;
+  object: SceneObject;
 };
 
 export type RemoveObjectOperation = {
@@ -27,6 +36,65 @@ export type ReparentObjectOperation = {
   parentId: string | null;
 };
 
+export type RenameObjectOperation = {
+  type: "rename";
+  id: string;
+  name: string;
+};
+
+export type SetVisibleOperation = {
+  type: "setVisible";
+  id: string;
+  visible: boolean;
+};
+
+export type ReplaceGeometryOperation = {
+  type: "replaceGeometry";
+  id: string;
+  geometry: MeshGeometry;
+};
+
+export type SetObjectMaterialOperation = {
+  type: "setObjectMaterial";
+  id: string;
+  materialId: string;
+};
+
+export type UpdateMaterialOperation = {
+  type: "updateMaterial";
+  material: StandardMaterial;
+};
+
+export type AddLightOperation = {
+  type: "addLight";
+  light: SceneLight;
+};
+
+export type RemoveLightOperation = {
+  type: "removeLight";
+  id: string;
+};
+
+export type UpdateLightOperation = {
+  type: "updateLight";
+  light: SceneLight;
+};
+
+export type UpdateCameraOperation = {
+  type: "updateCamera";
+  camera: PerspectiveCamera;
+};
+
+export type SetActiveCameraOperation = {
+  type: "setActiveCamera";
+  camera: PerspectiveCamera;
+};
+
+export type SetBackgroundOperation = {
+  type: "setBackground";
+  color: string;
+};
+
 export type RebuildSceneOperation = {
   type: "rebuild";
 };
@@ -37,6 +105,17 @@ export type SceneOperation =
   | RemoveObjectOperation
   | ReplaceObjectOperation
   | ReparentObjectOperation
+  | RenameObjectOperation
+  | SetVisibleOperation
+  | ReplaceGeometryOperation
+  | SetObjectMaterialOperation
+  | UpdateMaterialOperation
+  | AddLightOperation
+  | RemoveLightOperation
+  | UpdateLightOperation
+  | UpdateCameraOperation
+  | SetActiveCameraOperation
+  | SetBackgroundOperation
   | RebuildSceneOperation;
 
 function stableJson(value: unknown): string {
@@ -51,68 +130,39 @@ function meshGeometryEqual(left: MeshObject, right: MeshObject): boolean {
   return stableJson(left.geometry) === stableJson(right.geometry);
 }
 
-export function sceneNeedsRebuild(
-  previous: SceneDocument,
-  next: SceneDocument,
-): boolean {
-  if (previous.activeCameraId !== next.activeCameraId) {
-    return true;
+function depthOf(
+  document: SceneDocument,
+  id: string,
+  cache: Map<string, number>,
+): number {
+  const cached = cache.get(id);
+  if (cached !== undefined) {
+    return cached;
   }
-  if (stableJson(previous.settings) !== stableJson(next.settings)) {
-    return true;
+  const object = document.objects[id];
+  if (object === undefined || object.parentId === null) {
+    cache.set(id, 0);
+    return 0;
   }
-  if (stableJson(previous.cameras) !== stableJson(next.cameras)) {
-    return true;
-  }
-  if (stableJson(previous.lights) !== stableJson(next.lights)) {
-    return true;
-  }
-  if (stableJson(previous.materials) !== stableJson(next.materials)) {
-    return true;
-  }
-  return false;
-}
-
-function documentHasOnlyMeshes(document: SceneDocument): boolean {
-  return Object.values(document.objects).every((object) => object.type === "mesh");
+  const value = depthOf(document, object.parentId, cache) + 1;
+  cache.set(id, value);
+  return value;
 }
 
 function removalOrder(document: SceneDocument, removedIds: string[]): string[] {
   const depthCache = new Map<string, number>();
-  const depth = (id: string): number => {
-    const cached = depthCache.get(id);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const object = document.objects[id];
-    if (object === undefined || object.parentId === null) {
-      depthCache.set(id, 0);
-      return 0;
-    }
-    const value = depth(object.parentId) + 1;
-    depthCache.set(id, value);
-    return value;
-  };
-  return [...removedIds].sort((a, b) => depth(b) - depth(a));
+  return [...removedIds].sort(
+    (a, b) =>
+      depthOf(document, b, depthCache) - depthOf(document, a, depthCache),
+  );
 }
 
 function additionOrder(document: SceneDocument, addedIds: string[]): string[] {
   const depthCache = new Map<string, number>();
-  const depth = (id: string): number => {
-    const cached = depthCache.get(id);
-    if (cached !== undefined) {
-      return cached;
-    }
-    const object = document.objects[id];
-    if (object === undefined || object.parentId === null) {
-      depthCache.set(id, 0);
-      return 0;
-    }
-    const value = depth(object.parentId) + 1;
-    depthCache.set(id, value);
-    return value;
-  };
-  return [...addedIds].sort((a, b) => depth(a) - depth(b));
+  return [...addedIds].sort(
+    (a, b) =>
+      depthOf(document, a, depthCache) - depthOf(document, b, depthCache),
+  );
 }
 
 function isWholesaleObjectReplace(
@@ -133,27 +183,77 @@ export function diffScenes(
   const previousIds = new Set(Object.keys(previous.objects));
   const nextIds = new Set(Object.keys(next.objects));
 
-  if (
-    sceneNeedsRebuild(previous, next) ||
-    isWholesaleObjectReplace(previousIds, nextIds) ||
-    !documentHasOnlyMeshes(previous) ||
-    !documentHasOnlyMeshes(next)
-  ) {
+  if (isWholesaleObjectReplace(previousIds, nextIds)) {
     return [{ type: "rebuild" }];
   }
 
   const operations: SceneOperation[] = [];
+  const removed: string[] = [];
+  const added: string[] = [];
 
-  const removed = [...previousIds].filter((id) => !nextIds.has(id));
+  for (const id of previousIds) {
+    if (!nextIds.has(id)) {
+      removed.push(id);
+      continue;
+    }
+    const prevObject = previous.objects[id];
+    const nextObject = next.objects[id];
+    if (
+      prevObject !== undefined &&
+      nextObject !== undefined &&
+      prevObject.type !== nextObject.type
+    ) {
+      removed.push(id);
+      added.push(id);
+    }
+  }
+  for (const id of nextIds) {
+    if (!previousIds.has(id)) {
+      added.push(id);
+    }
+  }
+
   for (const id of removalOrder(previous, removed)) {
     operations.push({ type: "remove", id });
   }
 
-  const added = [...nextIds].filter((id) => !previousIds.has(id));
+  for (const id of Object.keys(previous.lights)) {
+    const prevLight = previous.lights[id];
+    const nextLight = next.lights[id];
+    if (
+      prevLight !== undefined &&
+      (nextLight === undefined || nextLight.type !== prevLight.type)
+    ) {
+      operations.push({ type: "removeLight", id });
+    }
+  }
+
+  for (const id of Object.keys(next.materials)) {
+    const nextMaterial = next.materials[id];
+    const prevMaterial = previous.materials[id];
+    if (
+      nextMaterial !== undefined &&
+      stableJson(prevMaterial) !== stableJson(nextMaterial)
+    ) {
+      operations.push({ type: "updateMaterial", material: nextMaterial });
+    }
+  }
+
   for (const id of additionOrder(next, added)) {
     const object = next.objects[id];
-    if (object !== undefined && object.type === "mesh") {
+    if (object !== undefined) {
       operations.push({ type: "add", object });
+    }
+  }
+
+  for (const id of Object.keys(next.lights)) {
+    const nextLight = next.lights[id];
+    const prevLight = previous.lights[id];
+    if (nextLight === undefined) {
+      continue;
+    }
+    if (prevLight === undefined || prevLight.type !== nextLight.type) {
+      operations.push({ type: "addLight", light: nextLight });
     }
   }
 
@@ -166,30 +266,43 @@ export function diffScenes(
     if (
       prevObject === undefined ||
       nextObject === undefined ||
-      prevObject.type !== "mesh" ||
-      nextObject.type !== "mesh"
+      prevObject.type !== nextObject.type
     ) {
       continue;
     }
-    const parentChanged = prevObject.parentId !== nextObject.parentId;
-    const replaceFieldsChanged =
-      prevObject.name !== nextObject.name ||
-      prevObject.visible !== nextObject.visible ||
-      !meshGeometryEqual(prevObject, nextObject);
-
-    if (replaceFieldsChanged || parentChanged) {
-      if (parentChanged && !replaceFieldsChanged) {
-        operations.push({
-          type: "reparent",
-          id,
-          parentId: nextObject.parentId,
-        });
-      } else {
-        operations.push({ type: "replace", object: nextObject });
-      }
-      continue;
+    if (prevObject.parentId !== nextObject.parentId) {
+      operations.push({
+        type: "reparent",
+        id,
+        parentId: nextObject.parentId,
+      });
     }
-
+    if (prevObject.name !== nextObject.name) {
+      operations.push({ type: "rename", id, name: nextObject.name });
+    }
+    if (prevObject.visible !== nextObject.visible) {
+      operations.push({
+        type: "setVisible",
+        id,
+        visible: nextObject.visible,
+      });
+    }
+    if (prevObject.type === "mesh" && nextObject.type === "mesh") {
+      if (!meshGeometryEqual(prevObject, nextObject)) {
+        operations.push({
+          type: "replaceGeometry",
+          id,
+          geometry: nextObject.geometry,
+        });
+      }
+      if (prevObject.materialId !== nextObject.materialId) {
+        operations.push({
+          type: "setObjectMaterial",
+          id,
+          materialId: nextObject.materialId,
+        });
+      }
+    }
     if (!transformsEqual(prevObject.transform, nextObject.transform)) {
       operations.push({
         type: "updateTransform",
@@ -197,6 +310,41 @@ export function diffScenes(
         transform: nextObject.transform,
       });
     }
+  }
+
+  for (const id of Object.keys(next.lights)) {
+    const nextLight = next.lights[id];
+    const prevLight = previous.lights[id];
+    if (
+      nextLight === undefined ||
+      prevLight === undefined ||
+      nextLight.type !== prevLight.type
+    ) {
+      continue;
+    }
+    if (stableJson(prevLight) !== stableJson(nextLight)) {
+      operations.push({ type: "updateLight", light: nextLight });
+    }
+  }
+
+  if (previous.activeCameraId === next.activeCameraId) {
+    const camera = next.cameras[next.activeCameraId];
+    const prevCamera = previous.cameras[previous.activeCameraId];
+    if (camera !== undefined && stableJson(prevCamera) !== stableJson(camera)) {
+      operations.push({ type: "updateCamera", camera });
+    }
+  } else {
+    const camera = next.cameras[next.activeCameraId];
+    if (camera !== undefined) {
+      operations.push({ type: "setActiveCamera", camera });
+    }
+  }
+
+  if (previous.settings.backgroundColor !== next.settings.backgroundColor) {
+    operations.push({
+      type: "setBackground",
+      color: next.settings.backgroundColor,
+    });
   }
 
   return operations;

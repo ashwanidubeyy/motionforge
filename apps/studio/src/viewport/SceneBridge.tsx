@@ -10,15 +10,18 @@ import {
 } from "react";
 import { Color, type Scene } from "three";
 import type { SceneDocument } from "@motionforge/schema";
+import { UI } from "../constants/ui";
 import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
+import { useViewportFeedbackStore } from "../stores/viewport-feedback-store";
 import { findDocumentObjectId } from "./find-document-object-id";
 import { isGizmoPointerActive } from "./gizmo-pointer-guard";
 import { planDocumentSync } from "./scene-bridge-document-sync";
 import { SceneHandleLifecycleOwner } from "./scene-handle-lifecycle";
-import { handleMatchesDocument } from "./scene-bridge-sync";
 import { applyOperations } from "./scene-sync/apply-operations";
+import { syncSceneAttachments } from "./scene-attachment-sync";
 import { setActiveSceneHandle } from "./scene-bridge-registry";
+import { rebuildSelectionOutline } from "./selection-outline-registry";
 
 type BridgeState = {
   scene: Scene | null;
@@ -27,6 +30,12 @@ type BridgeState = {
 
 function syncRootSceneBackground(rootScene: Scene, hexColor: string): void {
   rootScene.background = new Color(hexColor);
+}
+
+function publishHandle(handle: SceneHandle): void {
+  setActiveSceneHandle(handle);
+  syncSceneAttachments();
+  rebuildSelectionOutline();
 }
 
 function rebuildHandle(document: SceneDocument): SceneHandle {
@@ -78,6 +87,9 @@ export function SceneBridge() {
         document.settings.backgroundColor,
       );
       setBridge(rebuilt);
+      if (rebuilt.handle !== null) {
+        publishHandle(rebuilt.handle);
+      }
       invalidateRef.current();
     },
     [lifecycle],
@@ -88,29 +100,19 @@ export function SceneBridge() {
       document: SceneDocument,
       operations: Parameters<typeof applyOperations>[1],
     ): void => {
-      let handle = handleRef.current;
-      if (handle !== null && handleMatchesDocument(handle, document)) {
-        syncedDocumentRef.current = document;
-        invalidateRef.current();
-        return;
-      }
+      const handle = handleRef.current;
       if (handle === null) {
-        const built = buildBridgeState(document);
-        handle = built.handle;
-        handleRef.current = handle;
-        syncedDocumentRef.current = document;
-        lifecycle.installForCleanup(handle);
-        syncRootSceneBackground(
-          rootSceneRef.current,
-          document.settings.backgroundColor,
-        );
-        setBridge(built);
-        invalidateRef.current();
+        commitRebuild(document);
         return;
       }
       const nextHandle = applyOperations(handle, operations, {
         document,
         rebuild: rebuildHandle,
+        onPatchFailure: () => {
+          useViewportFeedbackStore
+            .getState()
+            .showMessage(UI.viewport.patchFailed);
+        },
       });
       handleRef.current = nextHandle;
       syncedDocumentRef.current = document;
@@ -119,10 +121,13 @@ export function SceneBridge() {
         rootSceneRef.current,
         document.settings.backgroundColor,
       );
-      setBridge({ handle: nextHandle, scene: nextHandle.scene });
+      if (nextHandle !== handle) {
+        setBridge({ handle: nextHandle, scene: nextHandle.scene });
+      }
+      publishHandle(nextHandle);
       invalidateRef.current();
     },
-    [lifecycle],
+    [commitRebuild, lifecycle],
   );
 
   useEffect(() => {
@@ -198,18 +203,15 @@ export function SceneBridge() {
     };
   }, [commitPatch, commitRebuild, lifecycle]);
 
-  const handleSceneClick = useCallback(
-    (event: ThreeEvent<MouseEvent>) => {
-      event.stopPropagation();
-      const documentId = findDocumentObjectId(event.object);
-      if (documentId === null) {
-        return;
-      }
-      useSelectionStore.getState().select(documentId);
-      invalidateRef.current();
-    },
-    [],
-  );
+  const handleSceneClick = useCallback((event: ThreeEvent<MouseEvent>) => {
+    event.stopPropagation();
+    const documentId = findDocumentObjectId(event.object);
+    if (documentId === null) {
+      return;
+    }
+    useSelectionStore.getState().select(documentId);
+    invalidateRef.current();
+  }, []);
 
   if (bridge.scene === null) {
     return null;

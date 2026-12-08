@@ -1,4 +1,5 @@
 import { OrbitControls, PerspectiveCamera } from "@react-three/drei";
+import { memo } from "react";
 import type { EditorCameraConfig } from "./editor-camera-config";
 
 type EditorCameraProps = {
@@ -6,7 +7,9 @@ type EditorCameraProps = {
 };
 
 // Editor camera: viewport navigation only. It is NOT the scene document camera (M1.13+ sync).
-export function EditorCamera({ config }: EditorCameraProps) {
+export const EditorCamera = memo(function EditorCamera({
+  config,
+}: EditorCameraProps) {
   return (
     <>
       <PerspectiveCamera
@@ -16,11 +19,7 @@ export function EditorCamera({ config }: EditorCameraProps) {
         far={config.far}
         position={config.position}
       />
-      <OrbitControls
-        makeDefault
-        target={config.target}
-        enableDamping={false}
-      />
+      <OrbitControls makeDefault target={config.target} enableDamping={false} />
     </>
   );
-}
+});

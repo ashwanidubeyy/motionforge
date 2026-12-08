@@ -99,7 +99,7 @@ describe("SceneHandleLifecycleOwner", () => {
 });
 
 describe("stale synced document duplicate add (root cause)", () => {
-  it("throws already exists when patching add onto a handle that already has objects", () => {
+  it("rebuilds when a patch adds an id the handle already has", () => {
     const empty = createDefaultScene();
     const withCube = addPrimitiveToScene(empty, "cube");
     expect(withCube.ok).toBe(true);
@@ -110,15 +110,23 @@ describe("stale synced document duplicate add (root cause)", () => {
     const staleSynced = empty;
     const operations = diffScenes(staleSynced, withCube.data);
     expect(operations.some((operation) => operation.type === "add")).toBe(true);
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const rebuild = vi.fn(buildHandle);
 
-    expect(() =>
-      applyOperations(handle, operations, {
-        document: withCube.data,
-        rebuild: buildHandle,
-      }),
-    ).toThrow(/already exists/);
+    const result = applyOperations(handle, operations, {
+      document: withCube.data,
+      rebuild,
+    });
 
-    handle.dispose();
+    expect(rebuild).toHaveBeenCalledOnce();
+    expect(result).not.toBe(handle);
+    expect(handleMatchesDocument(result, withCube.data)).toBe(true);
+    expect(errorSpy).toHaveBeenCalledWith(
+      "Scene patch failed; rebuilding viewport.",
+      expect.stringMatching(/already exists/),
+    );
+    errorSpy.mockRestore();
+    result.dispose();
   });
 
   it("planDocumentSync chooses rebuild instead of unsafe patch", () => {
