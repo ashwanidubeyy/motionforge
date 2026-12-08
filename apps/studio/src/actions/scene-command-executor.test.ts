@@ -13,6 +13,7 @@ import {
   execute,
 } from "@motionforge/editor";
 import { describe, expect, it, beforeEach } from "vitest";
+import { addLightFromToolbar } from "./create-light";
 import { addPrimitiveFromToolbar } from "./create-primitive";
 import {
   executeSceneCommand,
@@ -61,6 +62,42 @@ describe("scene command executor", () => {
     );
     expect(useHistoryStore.getState().canUndo()).toBe(false);
     expect(useHistoryStore.getState().canRedo()).toBe(true);
+  });
+
+  it("undoes toolbar adds for cylinder, torus, point, and spot", () => {
+    const kinds = [
+      () => addPrimitiveFromToolbar("cylinder"),
+      () => addPrimitiveFromToolbar("torus"),
+      () => addLightFromToolbar("point"),
+      () => addLightFromToolbar("spot"),
+    ] as const;
+    for (const add of kinds) {
+      resetStores();
+      const objectsBefore = Object.keys(
+        useSceneStore.getState().document.objects,
+      ).length;
+      const lightsBefore = Object.keys(
+        useSceneStore.getState().document.lights,
+      ).length;
+      const added = add();
+      expect(added.ok).toBe(true);
+      const objectsAfter = Object.keys(
+        useSceneStore.getState().document.objects,
+      ).length;
+      const lightsAfter = Object.keys(
+        useSceneStore.getState().document.lights,
+      ).length;
+      expect(objectsAfter + lightsAfter).toBe(
+        objectsBefore + lightsBefore + 1,
+      );
+      expect(undoSceneEdit().ok).toBe(true);
+      expect(Object.keys(useSceneStore.getState().document.objects).length).toBe(
+        objectsBefore,
+      );
+      expect(Object.keys(useSceneStore.getState().document.lights).length).toBe(
+        lightsBefore,
+      );
+    }
   });
 
   it("redoes after undo and clears redo on a new primitive", () => {

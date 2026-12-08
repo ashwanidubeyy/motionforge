@@ -1,4 +1,5 @@
 import { UI } from "../constants/ui";
+import { useSelectionStore } from "../stores/selection-store";
 import {
   useViewportStore,
   type TransformGizmoMode,
@@ -9,11 +10,13 @@ function ModeButton({
   label,
   pressed,
   onPress,
+  disabled,
 }: {
   mode: TransformGizmoMode;
   label: string;
   pressed: boolean;
   onPress: (mode: TransformGizmoMode) => void;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -25,6 +28,7 @@ function ModeButton({
       }`}
       aria-pressed={pressed}
       aria-label={label}
+      disabled={disabled === true}
       onClick={() => {
         onPress(mode);
       }}
@@ -37,6 +41,10 @@ function ModeButton({
 export function TransformModeToolbar() {
   const transformMode = useViewportStore((state) => state.transformMode);
   const setTransformMode = useViewportStore((state) => state.setTransformMode);
+  const selectionKind = useSelectionStore((state) => state.selection?.kind);
+  const rotateDisabled =
+    selectionKind === "light" || selectionKind === "camera";
+  const scaleDisabled = selectionKind === "camera";
 
   return (
     <div
@@ -54,12 +62,14 @@ export function TransformModeToolbar() {
         mode="rotate"
         label={UI.toolbar.rotate}
         pressed={transformMode === "rotate"}
+        disabled={rotateDisabled}
         onPress={setTransformMode}
       />
       <ModeButton
         mode="scale"
         label={UI.toolbar.scale}
         pressed={transformMode === "scale"}
+        disabled={scaleDisabled}
         onPress={setTransformMode}
       />
     </div>

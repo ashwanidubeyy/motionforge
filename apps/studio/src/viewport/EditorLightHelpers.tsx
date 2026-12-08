@@ -1,18 +1,24 @@
 import { type ThreeEvent, useThree } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { Group } from "three";
-import { useSceneStore } from "../stores/scene-store";
 import {
   selectionIdentityChanged,
   useSelectionStore,
 } from "../stores/selection-store";
+import { useSceneStore } from "../stores/scene-store";
 import {
   EDITOR_LIGHT_HELPER_ROOT_NAME,
   EDITOR_ONLY_USER_DATA_KEY,
   disposeEditorLightHelperGroup,
+  editorLightHelperDisplayScale,
   fillEditorLightHelperGroup,
   lightSelectionFromObject,
 } from "./editor-light-helpers";
+import { isGizmoPointerActive } from "./gizmo-pointer-guard";
+import {
+  detachTransformControls,
+  syncSceneAttachments,
+} from "./scene-attachment-sync";
 
 export function EditorLightHelpers() {
   const invalidate = useThree((state) => state.invalidate);
@@ -24,25 +30,44 @@ export function EditorLightHelpers() {
     if (group === null) {
       return;
     }
+    if (isGizmoPointerActive()) {
+      return;
+    }
+    detachTransformControls();
     fillEditorLightHelperGroup(group, lights);
+    syncSceneAttachments();
     invalidate();
     return () => {
+      detachTransformControls();
       disposeEditorLightHelperGroup(group);
     };
   }, [invalidate, lights]);
 
   useEffect(() => {
     const applySelectionScale = (): void => {
+      if (isGizmoPointerActive()) {
+        return;
+      }
       const group = groupRef.current;
       if (group === null) {
         return;
       }
       const selection = useSelectionStore.getState().selection;
+      const document = useSceneStore.getState().document;
       for (const child of group.children) {
         const target = lightSelectionFromObject(child);
+        if (target === null) {
+          continue;
+        }
+        const light = document.lights[target.id];
+        if (light === undefined) {
+          continue;
+        }
         const selected =
-          selection?.kind === "light" && target?.id === selection.id;
-        child.scale.setScalar(selected ? 1.4 : 1);
+          selection?.kind === "light" && selection.id === target.id;
+        child.scale.setScalar(
+          editorLightHelperDisplayScale(light.intensity, selected),
+        );
       }
       invalidate();
     };

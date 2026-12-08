@@ -232,6 +232,44 @@ describe("inspector-edits", () => {
     expect(useSceneStore.getState().editorCameraEpoch).toBe(epochBefore + 1);
   });
 
+  it("commits light position and undoes it", () => {
+    const document = createDefaultScene();
+    const lightId = Object.keys(document.lights).find((id) => {
+      const light = document.lights[id];
+      return light !== undefined && "position" in light;
+    });
+    expect(lightId).toBeDefined();
+    if (lightId === undefined) {
+      return;
+    }
+    const light = document.lights[lightId];
+    expect(light).toBeDefined();
+    if (light === undefined || !("position" in light)) {
+      return;
+    }
+    resetStores(document);
+    const moved = {
+      ...light,
+      position: {
+        x: light.position.x + 1,
+        y: light.position.y,
+        z: light.position.z - 2,
+      },
+    };
+    const applied = commitInspectorLight(moved);
+    expect(applied.ok).toBe(true);
+    const stored = useSceneStore.getState().document.lights[lightId];
+    if (stored !== undefined && "position" in stored) {
+      expect(stored.position).toEqual(moved.position);
+    }
+    const undone = undoSceneEdit();
+    expect(undone.ok).toBe(true);
+    const restored = useSceneStore.getState().document.lights[lightId];
+    if (restored !== undefined && "position" in restored) {
+      expect(restored.position).toEqual(light.position);
+    }
+  });
+
   it("commits light intensity and undoes it", () => {
     const document = createDefaultScene();
     const lightId = Object.keys(document.lights)[0];

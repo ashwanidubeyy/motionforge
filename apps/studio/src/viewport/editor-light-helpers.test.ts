@@ -8,6 +8,7 @@ import {
   EDITOR_ONLY_USER_DATA_KEY,
   createEditorLightHelperGroup,
   disposeEditorLightHelperGroup,
+  editorLightHelperBasicMaterial,
   editorLightHelperName,
   lightSelectionFromObject,
 } from "./editor-light-helpers";
@@ -34,6 +35,32 @@ function documentWithPointLight(): SceneDocument {
 }
 
 describe("editor light helpers", () => {
+  it("colors helper meshes from the document light color", () => {
+    const document = documentWithPointLight();
+    const pointLight = document.lights["light-point-helper"];
+    expect(pointLight).toBeDefined();
+    if (pointLight === undefined) {
+      return;
+    }
+    document.lights["light-point-helper"] = {
+      ...pointLight,
+      color: "#eb0000",
+    };
+    const group = createEditorLightHelperGroup(document.lights);
+    const point = group.getObjectByName(
+      editorLightHelperName("light-point-helper"),
+    );
+    expect(point).toBeInstanceOf(Mesh);
+    if (!(point instanceof Mesh)) {
+      disposeEditorLightHelperGroup(group);
+      return;
+    }
+    expect(editorLightHelperBasicMaterial(point).color.getHexString()).toBe(
+      "eb0000",
+    );
+    disposeEditorLightHelperGroup(group);
+  });
+
   it("reads a light selection from a helper mesh", () => {
     const document = createDefaultScene();
     const group = createEditorLightHelperGroup(document.lights);

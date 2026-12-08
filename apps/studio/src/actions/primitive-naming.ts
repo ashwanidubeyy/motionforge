@@ -5,6 +5,8 @@ const BASE_NAME: Record<PrimitiveKind, string> = {
   sphere: "Sphere",
   cube: "Cube",
   plane: "Plane",
+  cylinder: "Cylinder",
+  torus: "Torus",
 };
 
 export function allocatePrimitiveName(

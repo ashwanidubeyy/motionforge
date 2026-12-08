@@ -12,6 +12,7 @@ export {
 } from "./scene-deserializer.js";
 export {
   createDefaultScene,
+  createLightObject,
   createPrimitiveObject,
   defaultFactoryDeps,
   type Clock,
@@ -19,6 +20,7 @@ export {
   type FactoryDeps,
   type IdGenerator,
   type PrimitiveKind,
+  type ToolbarLightKind,
 } from "./scene-factory.js";
 export {
   addObjectToScene,

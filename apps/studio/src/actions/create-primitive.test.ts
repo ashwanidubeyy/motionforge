@@ -37,6 +37,41 @@ describe("createPrimitiveInDocument", () => {
     }
   });
 
+  it("adds cylinder and torus meshes that validate as schema v2", () => {
+    const cylinder = createPrimitiveInDocument(createDefaultScene(), "cylinder");
+    expect(cylinder.ok).toBe(true);
+    if (!cylinder.ok) {
+      return;
+    }
+    const cylMesh = Object.values(cylinder.data.objects).find(
+      (object) => object.type === "mesh",
+    );
+    expect(cylMesh?.type).toBe("mesh");
+    if (cylMesh?.type === "mesh") {
+      expect(cylMesh.geometry.type).toBe("cylinder");
+      if (cylMesh.geometry.type === "cylinder") {
+        expect(cylMesh.geometry.height).toBeGreaterThan(0);
+      }
+      expect(cylMesh.materialId).toBeDefined();
+    }
+    expect(validateSceneDocument(cylinder.data).ok).toBe(true);
+
+    const torus = createPrimitiveInDocument(cylinder.data, "torus");
+    expect(torus.ok).toBe(true);
+    if (!torus.ok) {
+      return;
+    }
+    const torusMesh = Object.values(torus.data.objects).find(
+      (object) =>
+        object.type === "mesh" && object.geometry.type === "torus",
+    );
+    expect(torusMesh?.type).toBe("mesh");
+    if (torusMesh?.type === "mesh") {
+      expect(torusMesh.transform.rotation.x).toBeCloseTo(Math.PI / 2);
+    }
+    expect(validateSceneDocument(torus.data).ok).toBe(true);
+  });
+
   it("assigns unique readable names and ids across repeated adds", () => {
     let document = createDefaultScene();
     for (let index = 0; index < 3; index += 1) {

@@ -4,7 +4,9 @@
 
 ### Milestone 2
 
-- **M2.13** `localStorage` autosave after committed commands and document replace; startup restore via `deserializeScene`; corrupt quarantine + dismissible banner; quota errors preserve prior save (`0028-m2-13-localstorage-autosave.md`). Awaiting owner browser verify.
+- **M2.15** Studio acceptance tests for `examples/product-showcase/car.json` (Open JSON, build, id-patch edits, hierarchy/inspector, undo) (`0030-m2-15-car-showcase-acceptance.md`). Owner browser verify pending. M2.14 owner-verified 2026-12-08.
+- **M2.14** Toolbar create actions for cylinder, torus, point light, and spot light via editor commands and Studio executor (`0029-m2-14-toolbar-primitives-lights.md`). Owner verified 2026-12-08.
+- **M2.13** `localStorage` autosave after committed commands and document replace; startup restore via `deserializeScene`; corrupt quarantine + dismissible banner; quota errors preserve prior save (`0028-m2-13-localstorage-autosave.md`). Owner verified 2026-12-08.
 - **M2.12** Inspector materials (shared fields + assignment), lights, cameras, and scene background via editor commands (`0027-m2-12-inspector-materials-lights-cameras.md`). Owner verified 2026-12-08.
 - **M2.11** Inspector transform (degrees in UI) and mesh geometry (`0026-m2-11-inspector-transform-geometry.md`). Owner verified 2026-12-08.
 - **M2.10** Selection is `{ kind: "object" | "light" | "camera", id }`. Hierarchy lists lights and cameras. Editor-only light helper icons sit outside the document scene (`0025-m2-10-selection-lights-cameras.md`). Owner verified 2026-12-08.

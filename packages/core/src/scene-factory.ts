@@ -5,6 +5,7 @@ import {
   type MeshGeometry,
   type MeshObject,
   type SceneDocument,
+  type SceneLight,
   type Transform,
 } from "@motionforge/schema";
 
@@ -17,7 +18,14 @@ export type FactoryDeps = {
   clock: Clock;
 };
 
-export type PrimitiveKind = "sphere" | "cube" | "plane";
+export type PrimitiveKind =
+  | "sphere"
+  | "cube"
+  | "plane"
+  | "cylinder"
+  | "torus";
+
+export type ToolbarLightKind = "point" | "spot";
 
 export type CreatePrimitiveObjectOptions = {
   name: string;
@@ -43,6 +51,25 @@ function geometryForKind(kind: PrimitiveKind): MeshGeometry {
   }
   if (kind === "cube") {
     return { type: "box", width: 1, height: 1, depth: 1 };
+  }
+  if (kind === "cylinder") {
+    return {
+      type: "cylinder",
+      radiusTop: 0.5,
+      radiusBottom: 0.5,
+      height: 1,
+      radialSegments: 16,
+      heightSegments: 1,
+    };
+  }
+  if (kind === "torus") {
+    return {
+      type: "torus",
+      radius: 1,
+      tube: 0.2,
+      radialSegments: 8,
+      tubularSegments: 24,
+    };
   }
   return { type: "plane", width: 10, height: 10 };
 }
@@ -94,4 +121,34 @@ export function createPrimitiveObject(
   };
 
   return mesh;
+}
+
+export function createLightObject(
+  kind: ToolbarLightKind,
+  deps: FactoryDeps = defaultFactoryDeps,
+): SceneLight {
+  const id = deps.idGenerator();
+  if (kind === "point") {
+    return {
+      id,
+      type: "point",
+      color: "#ffffff",
+      intensity: 1,
+      position: { x: 0, y: 2, z: 0 },
+      distance: 0,
+      decay: 2,
+    };
+  }
+  return {
+    id,
+    type: "spot",
+    color: "#ffffff",
+    intensity: 1,
+    position: { x: 0, y: 3, z: 2 },
+    target: { x: 0, y: 0, z: 0 },
+    distance: 0,
+    decay: 2,
+    angle: 0.5,
+    penumbra: 0.2,
+  };
 }

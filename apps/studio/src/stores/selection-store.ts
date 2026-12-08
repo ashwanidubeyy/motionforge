@@ -34,6 +34,15 @@ export function objectIdOfSelection(
   return null;
 }
 
+export function positionedLightIdOfSelection(
+  selection: SelectionTarget | null,
+): string | null {
+  if (selection?.kind === "light") {
+    return selection.id;
+  }
+  return null;
+}
+
 function objectTargets(ids: Iterable<string>): SelectionTarget[] {
   return [...ids].map((id) => ({ kind: "object", id }));
 }

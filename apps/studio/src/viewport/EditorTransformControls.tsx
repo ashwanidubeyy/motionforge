@@ -1,13 +1,24 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
+import type { Euler, Vector3 } from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
+import {
+  applyHelperScale,
+  applyPositionToObject3D,
+  handleLightIntensityScaleDragEnd,
+  handleLightPositionDragEnd,
+} from "../transform/light-position-commit";
 import { useSceneStore } from "../stores/scene-store";
 import {
   objectIdOfSelection,
+  positionedLightIdOfSelection,
   selectionIdentityChanged,
   useSelectionStore,
 } from "../stores/selection-store";
+import {
+  findEditorLightHelperMesh,
+} from "./editor-light-helpers";
 import {
   useViewportStore,
   type TransformGizmoMode,
@@ -19,6 +30,7 @@ import { setGizmoPointerActive } from "./gizmo-pointer-guard";
 import { readLocalTransformFromObject3D } from "./object-transform-io";
 import {
   registerSceneAttachmentSync,
+  registerTransformControlsDetach,
   unregisterSceneAttachmentSync,
 } from "./scene-attachment-sync";
 import {
@@ -38,8 +50,24 @@ export function EditorTransformControls() {
   const orbit = useThree((state) => state.controls) as
     OrbitControls | null | undefined;
   const controlsRef = useRef<TransformControls | null>(null);
-  const attachedIdRef = useRef<string | null>(null);
+  const attachedObjectIdRef = useRef<string | null>(null);
+  const attachedLightIdRef = useRef<string | null>(null);
+  const lightHelperRotationRef = useRef<Euler | null>(null);
+  const lightHelperScaleRef = useRef<Vector3 | null>(null);
+  const lightHelperPositionRef = useRef<Vector3 | null>(null);
+  const lightBaselineIntensityRef = useRef<number>(1);
+  const lightGizmoModeRef = useRef<"translate" | "scale" | null>(null);
   const isDraggingRef = useRef(false);
+
+  const clearAttachmentRefs = (): void => {
+    attachedObjectIdRef.current = null;
+    attachedLightIdRef.current = null;
+    lightHelperRotationRef.current = null;
+    lightHelperScaleRef.current = null;
+    lightHelperPositionRef.current = null;
+    lightBaselineIntensityRef.current = 1;
+    lightGizmoModeRef.current = null;
+  };
 
   useFrame(() => {
     const transformControls = controlsRef.current;
@@ -61,10 +89,76 @@ export function EditorTransformControls() {
       }
     };
 
+    const lockLightHelperDuringDrag = (
+      attached: import("three").Object3D,
+    ): void => {
+      const rotation = lightHelperRotationRef.current;
+      const position = lightHelperPositionRef.current;
+      const scale = lightHelperScaleRef.current;
+      const mode = lightGizmoModeRef.current;
+      if (rotation !== null) {
+        attached.rotation.copy(rotation);
+      }
+      if (mode === "translate") {
+        if (scale !== null) {
+          attached.scale.copy(scale);
+        }
+      } else if (mode === "scale") {
+        if (position !== null) {
+          attached.position.copy(position);
+        }
+        sanitizeObject3DTransformForDrag(attached);
+      }
+      attached.updateMatrix();
+      attached.updateMatrixWorld(true);
+    };
+
     const commitDragIfNeeded = (): void => {
-      const objectId = attachedIdRef.current;
       const attached = transformControls.object;
-      if (objectId === null || attached === undefined) {
+      if (attached === undefined) {
+        return;
+      }
+      const lightId = attachedLightIdRef.current;
+      if (lightId !== null) {
+        const document = useSceneStore.getState().document;
+        const mode = lightGizmoModeRef.current;
+        if (mode === "scale") {
+          const baselineScale = lightHelperScaleRef.current;
+          if (baselineScale === null) {
+            invalidate();
+            return;
+          }
+          const guardResult = handleLightIntensityScaleDragEnd({
+            document,
+            lightId,
+            object3D: attached,
+            baselineScale,
+            baselineIntensity: lightBaselineIntensityRef.current,
+          });
+          if (guardResult.kind === "reverted") {
+            useViewportFeedbackStore.getState().showMessage(guardResult.message);
+            applyHelperScale(attached, baselineScale);
+            lockLightHelperDuringDrag(attached);
+          } else if (guardResult.kind === "no-change") {
+            applyHelperScale(attached, baselineScale);
+          }
+        } else {
+          const guardResult = handleLightPositionDragEnd({
+            document,
+            lightId,
+            object3D: attached,
+          });
+          if (guardResult.kind === "reverted") {
+            useViewportFeedbackStore.getState().showMessage(guardResult.message);
+            applyPositionToObject3D(attached, guardResult.revertPosition);
+            lockLightHelperDuringDrag(attached);
+          }
+        }
+        invalidate();
+        return;
+      }
+      const objectId = attachedObjectIdRef.current;
+      if (objectId === null) {
         return;
       }
       const proposed = readLocalTransformFromObject3D(attached);
@@ -82,9 +176,31 @@ export function EditorTransformControls() {
       invalidate();
     };
 
+    const captureLightScaleBaseline = (): void => {
+      const lightId = attachedLightIdRef.current;
+      const attached = transformControls.object;
+      if (
+        lightId === null ||
+        attached === undefined ||
+        lightGizmoModeRef.current !== "scale"
+      ) {
+        return;
+      }
+      const light = useSceneStore.getState().document.lights[lightId];
+      if (light === undefined) {
+        return;
+      }
+      lightHelperScaleRef.current = attached.scale.clone();
+      lightBaselineIntensityRef.current = light.intensity;
+      lightHelperPositionRef.current = attached.position.clone();
+    };
+
     const onDraggingChanged = (event: { value: unknown }): void => {
       const dragging = event.value === true;
       const wasDragging = isDraggingRef.current;
+      if (!wasDragging && dragging) {
+        captureLightScaleBaseline();
+      }
       isDraggingRef.current = dragging;
       setGizmoPointerActive(dragging);
       setOrbitEnabled(!dragging);
@@ -96,19 +212,29 @@ export function EditorTransformControls() {
     const onObjectChange = (): void => {
       const attached = transformControls.object;
       if (attached !== null && isDraggingRef.current) {
-        sanitizeObject3DTransformForDrag(attached);
+        if (attachedLightIdRef.current !== null) {
+          lockLightHelperDuringDrag(attached);
+        } else {
+          sanitizeObject3DTransformForDrag(attached);
+        }
       }
-      refreshSelectionOutline();
+      if (attachedObjectIdRef.current !== null) {
+        refreshSelectionOutline();
+      }
       invalidate();
     };
 
     const onMouseDown = (): void => {
-      setGizmoPointerActive(true);
+      if (!isDraggingRef.current) {
+        setGizmoPointerActive(true);
+      }
       setOrbitEnabled(false);
     };
 
     const onMouseUp = (): void => {
-      setGizmoPointerActive(false);
+      if (!isDraggingRef.current) {
+        setGizmoPointerActive(false);
+      }
       setOrbitEnabled(true);
     };
 
@@ -118,30 +244,78 @@ export function EditorTransformControls() {
     transformControls.addEventListener("mouseUp", onMouseUp);
 
     const syncAttachment = (): void => {
-      const selectedId = objectIdOfSelection(
-        useSelectionStore.getState().selection,
-      );
+      const selection = useSelectionStore.getState().selection;
+      const selectedObjectId = objectIdOfSelection(selection);
+      const selectedLightId = positionedLightIdOfSelection(selection);
       const mode = useViewportStore.getState().transformMode;
-      transformControls.setMode(modeToControlsMode(mode));
-      if (selectedId === null) {
-        transformControls.detach();
-        attachedIdRef.current = null;
+
+      if (selectedLightId !== null) {
+        const document = useSceneStore.getState().document;
+        const light = document.lights[selectedLightId];
+        if (light === undefined || !("position" in light)) {
+          transformControls.detach();
+          clearAttachmentRefs();
+          invalidate();
+          return;
+        }
+        const helper = findEditorLightHelperMesh(scene, selectedLightId);
+        if (helper === undefined || helper.parent === null) {
+          transformControls.detach();
+          clearAttachmentRefs();
+          invalidate();
+          return;
+        }
+        const lightGizmoMode: "translate" | "scale" =
+          mode === "scale" ? "scale" : "translate";
+        const gizmoModeChanged = lightGizmoModeRef.current !== lightGizmoMode;
+        const needsAttach =
+          attachedLightIdRef.current !== selectedLightId ||
+          transformControls.object !== helper;
+        if (needsAttach) {
+          transformControls.attach(helper);
+          attachedLightIdRef.current = selectedLightId;
+          attachedObjectIdRef.current = null;
+        } else if (
+          gizmoModeChanged &&
+          transformControls.object === helper &&
+          helper.parent !== null
+        ) {
+          transformControls.detach();
+          transformControls.attach(helper);
+        }
+        transformControls.setMode(lightGizmoMode);
+        lightGizmoModeRef.current = lightGizmoMode;
+        lightHelperRotationRef.current = helper.rotation.clone();
+        lightHelperScaleRef.current = helper.scale.clone();
+        lightHelperPositionRef.current = helper.position.clone();
+        lightBaselineIntensityRef.current = light.intensity;
         invalidate();
         return;
       }
-      const object = getActiveSceneHandle()?.objectMap.get(selectedId);
+
+      transformControls.setMode(modeToControlsMode(mode));
+      if (selectedObjectId === null) {
+        transformControls.detach();
+        clearAttachmentRefs();
+        invalidate();
+        return;
+      }
+      const object = getActiveSceneHandle()?.objectMap.get(selectedObjectId);
       if (object === undefined) {
         transformControls.detach();
-        attachedIdRef.current = null;
+        clearAttachmentRefs();
         invalidate();
         return;
       }
       const needsAttach =
-        attachedIdRef.current !== selectedId ||
+        attachedObjectIdRef.current !== selectedObjectId ||
         transformControls.object !== object;
       if (needsAttach) {
         transformControls.attach(object);
-        attachedIdRef.current = selectedId;
+        attachedObjectIdRef.current = selectedObjectId;
+        attachedLightIdRef.current = null;
+        lightHelperRotationRef.current = null;
+        lightHelperScaleRef.current = null;
       }
       invalidate();
     };
@@ -154,18 +328,26 @@ export function EditorTransformControls() {
 
     const unsubscribeMode = useViewportStore.subscribe((state, prev) => {
       if (state.transformMode !== prev.transformMode) {
-        transformControls.setMode(modeToControlsMode(state.transformMode));
-        invalidate();
-      }
-    });
-
-    const unsubscribeDocument = useSceneStore.subscribe((state, prev) => {
-      if (state.document !== prev.document) {
         syncAttachment();
       }
     });
 
+    const unsubscribeDocument = useSceneStore.subscribe((state, prev) => {
+      if (state.document === prev.document) {
+        return;
+      }
+      if (positionedLightIdOfSelection(useSelectionStore.getState().selection)) {
+        return;
+      }
+      syncAttachment();
+    });
+
     registerSceneAttachmentSync(syncAttachment);
+    registerTransformControlsDetach(() => {
+      transformControls.detach();
+      clearAttachmentRefs();
+      invalidate();
+    });
     syncAttachment();
 
     return () => {
@@ -184,7 +366,7 @@ export function EditorTransformControls() {
       scene.remove(gizmoRoot);
       transformControls.dispose();
       controlsRef.current = null;
-      attachedIdRef.current = null;
+      clearAttachmentRefs();
       setGizmoPointerActive(false);
       setOrbitEnabled(true);
     };

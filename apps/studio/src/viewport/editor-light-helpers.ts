@@ -16,17 +16,28 @@ export const EDITOR_LIGHT_HELPER_ROOT_NAME = "editor-light-helpers";
 export const EDITOR_ONLY_USER_DATA_KEY = "motionforgeEditorOnly";
 const EDITOR_LIGHT_SELECTION_KEY = "motionforgeLightSelection";
 
-const HELPER_COLOR = {
-  directional: "#ffd27a",
-  point: "#7ad0ff",
-  spot: "#ff9a7a",
-} as const;
-
 export type PositionedEditorLight = {
   id: string;
   type: "directional" | "point" | "spot";
   position: { x: number; y: number; z: number };
+  color: string;
+  intensity: number;
 };
+
+export function editorLightHelperIntensityScale(intensity: number): number {
+  if (!Number.isFinite(intensity) || intensity <= 0) {
+    return 0.75;
+  }
+  return Math.max(0.75, Math.sqrt(intensity));
+}
+
+export function editorLightHelperDisplayScale(
+  intensity: number,
+  selected: boolean,
+): number {
+  const base = editorLightHelperIntensityScale(intensity);
+  return selected ? base * 1.4 : base;
+}
 
 export function listPositionedLights(
   lights: Record<string, SceneLight>,
@@ -40,6 +51,8 @@ export function listPositionedLights(
       id: light.id,
       type: light.type,
       position: light.position,
+      color: light.color,
+      intensity: light.intensity,
     });
   }
   return positioned;
@@ -59,18 +72,49 @@ export function editorLightHelperName(id: string): string {
   return `editor-light-helper:${id}`;
 }
 
+export function findEditorLightHelperMesh(
+  sceneRoot: Object3D,
+  lightId: string,
+): Mesh | undefined {
+  const helperRoot = sceneRoot.getObjectByName(EDITOR_LIGHT_HELPER_ROOT_NAME);
+  if (helperRoot === undefined) {
+    return undefined;
+  }
+  const mesh = helperRoot.getObjectByName(editorLightHelperName(lightId));
+  return mesh instanceof Mesh ? mesh : undefined;
+}
+
+export function editorLightHelperBasicMaterial(object: Object3D): MeshBasicMaterial {
+  if (!(object instanceof Mesh)) {
+    throw new Error("expected Mesh editor light helper");
+  }
+  const material: unknown = object.material;
+  if (material instanceof MeshBasicMaterial) {
+    return material;
+  }
+  if (Array.isArray(material)) {
+    const first: unknown = material[0];
+    if (first instanceof MeshBasicMaterial) {
+      return first;
+    }
+  }
+  throw new Error("expected MeshBasicMaterial on editor light helper");
+}
+
 export function createEditorLightHelperMesh(
   light: PositionedEditorLight,
 ): Mesh {
   const mesh = new Mesh(
     geometryFor(light.type),
     new MeshBasicMaterial({
-      color: HELPER_COLOR[light.type],
+      color: light.color,
       toneMapped: false,
     }),
   );
   mesh.name = editorLightHelperName(light.id);
   mesh.position.set(light.position.x, light.position.y, light.position.z);
+  const size = editorLightHelperIntensityScale(light.intensity);
+  mesh.scale.setScalar(size);
   mesh.userData[EDITOR_ONLY_USER_DATA_KEY] = true;
   const selection: SelectionTarget = { kind: "light", id: light.id };
   mesh.userData[EDITOR_LIGHT_SELECTION_KEY] = selection;
