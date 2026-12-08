@@ -1,0 +1,21 @@
+{
+  "name": "@motionforge/editor",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "pnpm -w exec tsc --noEmit -p packages/editor/tsconfig.json",
+    "lint": "pnpm -w exec eslint -c packages/editor/eslint.config.js packages/editor/src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@motionforge/core": "workspace:*",
+    "@motionforge/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
