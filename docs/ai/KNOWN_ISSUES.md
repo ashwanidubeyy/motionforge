@@ -16,9 +16,9 @@ Last updated: 2026-12-08 (M2.6 cleanup)
 
 - **Fixed in code (M1.16A):** drag-scale clamp + defensive `BoxHelper.update` + outline rebuild on revert. Re-verify in browser after scale-through-zero on all axes.
 
-### KI-009 — No undo/redo or autosave
+### KI-009 — Partial undo/redo; no autosave
 
-- **Download JSON** / **Open JSON** (M1.16B) persist scenes manually. **No undo/redo** until M2 commands. **No autosave** until M2. Unsaved dot + `beforeunload` when dirty.
+- **Undo/redo** (M2.8): toolbar primitive add and gizmo transform commit only. Cmd/Ctrl+Z, Shift+Cmd/Ctrl+Z, Ctrl+Y. Open JSON and New scene clear history. Inspector and other edits are not undoable until later M2 subtasks. **No autosave** until M2. Unsaved dot + `beforeunload` when dirty.
 
 ### KI-007 — THREE_CJS_DEPRECATED in Vitest (Node)
 

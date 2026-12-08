@@ -4,9 +4,10 @@ import {
   type CoreResult,
   type PrimitiveKind,
 } from "@motionforge/core";
+import { createAddObjectCommand } from "@motionforge/editor";
 import type { SceneDocument } from "@motionforge/schema";
 import { useSceneStore } from "../stores/scene-store";
-import { applyDocumentEdit } from "./scene-document-write";
+import { executeSceneCommand } from "./scene-command-executor";
 import { allocatePrimitiveName } from "./primitive-naming";
 import { defaultTransformForPrimitive } from "./primitive-placement";
 
@@ -22,9 +23,12 @@ export function createPrimitiveInDocument(
 
 export function addPrimitiveFromToolbar(kind: PrimitiveKind): CoreResult<SceneDocument> {
   const current = useSceneStore.getState().document;
-  const result = createPrimitiveInDocument(current, kind);
-  if (result.ok) {
-    applyDocumentEdit(result.data);
+  const name = allocatePrimitiveName(current, kind);
+  const transform = defaultTransformForPrimitive(kind);
+  const object = createPrimitiveObject(kind, { name, transform });
+  const draft = createAddObjectCommand(current, object);
+  if (!draft.ok) {
+    return draft;
   }
-  return result;
+  return executeSceneCommand(draft.data);
 }

@@ -1,6 +1,5 @@
-import { setObjectTransform, type CoreError } from "@motionforge/core";
+import type { CoreError } from "@motionforge/core";
 import type { SceneDocument, Transform } from "@motionforge/schema";
-import { applyDocumentEdit } from "./scene-document-write";
 
 function transformsEqual(left: Transform, right: Transform): boolean {
   return (
@@ -52,7 +51,7 @@ function positionRotationFinite(transform: Transform): CoreError | null {
 
 export type CommitTransformResult =
   | { kind: "no-change" }
-  | { kind: "ok"; document: SceneDocument }
+  | { kind: "ok"; objectId: string; transform: Transform }
   | { kind: "error"; errors: CoreError[] };
 
 export function commitTransform(
@@ -80,11 +79,7 @@ export function commitTransform(
   if (finiteError !== null) {
     return { kind: "error", errors: [finiteError] };
   }
-  const result = setObjectTransform(document, objectId, transform);
-  if (!result.ok) {
-    return { kind: "error", errors: result.errors };
-  }
-  return { kind: "ok", document: result.data };
+  return { kind: "ok", objectId, transform };
 }
 
 export function documentTransformForObject(
@@ -92,10 +87,4 @@ export function documentTransformForObject(
   objectId: string,
 ): Transform | null {
   return document.objects[objectId]?.transform ?? null;
-}
-
-export function applyCommitTransformResult(result: CommitTransformResult): void {
-  if (result.kind === "ok") {
-    applyDocumentEdit(result.document);
-  }
 }

@@ -14,7 +14,7 @@
 | @types/three | 0.187.0 | MIT | runtime, studio |
 | @motionforge/schema | workspace | — | core, runtime, editor |
 | @motionforge/core | workspace | — | runtime (devDep, tests), studio (camera seed, edits), editor |
-| @motionforge/editor | workspace | — | editor package (M2.7). Depends on schema and core only. No React, Three.js, or runtime. |
+| @motionforge/editor | workspace | — | editor package; studio (history, commands) |
 | @motionforge/runtime | workspace | — | studio (SceneBridge) |
 | @motionforge/schema | workspace | — | studio (store, dev hook) |
 | @react-three/fiber | 9.8.2 | MIT | studio |

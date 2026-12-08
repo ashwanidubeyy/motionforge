@@ -5,6 +5,11 @@ import {
   createPrimitiveObject,
   serializeScene,
 } from "@motionforge/core";
+import {
+  createEditorHistory,
+  createSetTransformCommand,
+  execute,
+} from "@motionforge/editor";
 import { commitTransform } from "./commit-transform";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createPrimitiveInDocument } from "./create-primitive";
@@ -14,6 +19,7 @@ import {
   applyDocumentReplace,
 } from "./scene-document-write";
 import { useSceneDirtyStore } from "../stores/scene-dirty-store";
+import { useHistoryStore } from "../stores/history-store";
 import { useSceneStore } from "../stores/scene-store";
 import { useSelectionStore } from "../stores/selection-store";
 
@@ -25,6 +31,7 @@ beforeEach(() => {
     setDocument: useSceneStore.getState().setDocument,
     replaceDocument: useSceneStore.getState().replaceDocument,
   });
+  useHistoryStore.getState().resetHistory(defaultDoc);
   useSelectionStore.setState({
     selectedObjectId: null,
     select: useSelectionStore.getState().select,
@@ -100,10 +107,24 @@ describe("studio scene round trip", () => {
     if (moved.kind !== "ok") {
       return;
     }
+    const draft = createSetTransformCommand(
+      document,
+      moved.objectId,
+      moved.transform,
+    );
+    expect(draft.ok).toBe(true);
+    if (!draft.ok) {
+      return;
+    }
+    const applied = execute(createEditorHistory(document), draft.data);
+    expect(applied.ok).toBe(true);
+    if (!applied.ok) {
+      return;
+    }
     document = {
-      ...moved.document,
+      ...applied.data.document,
       metadata: {
-        ...moved.document.metadata,
+        ...applied.data.document.metadata,
         updatedAt: "2026-01-01T00:00:00.000Z",
       },
     };

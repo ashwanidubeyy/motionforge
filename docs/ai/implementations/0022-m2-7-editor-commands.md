@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 Milestone / task: M2.7
-Status: partial (package and Node tests done; owner has not reviewed the public API)
+Status: done (owner verified public API 2026-12-08)
 
 ## Objective
 

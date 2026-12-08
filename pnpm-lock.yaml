@@ -41,6 +41,9 @@ importers:
       '@motionforge/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@motionforge/editor':
+        specifier: workspace:*
+        version: link:../../packages/editor
       '@motionforge/runtime':
         specifier: workspace:*
         version: link:../../packages/runtime

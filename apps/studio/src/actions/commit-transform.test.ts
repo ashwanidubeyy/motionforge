@@ -4,9 +4,35 @@ import {
   createDefaultScene,
   createPrimitiveObject,
 } from "@motionforge/core";
+import { createSetTransformCommand, execute, createEditorHistory } from "@motionforge/editor";
 import { validateSceneDocument } from "@motionforge/schema";
 import { describe, expect, it } from "vitest";
 import { commitTransform } from "./commit-transform";
+
+function documentAfterCommit(
+  document: Parameters<typeof commitTransform>[0],
+  objectId: string,
+  transform: Parameters<typeof commitTransform>[2],
+) {
+  const result = commitTransform(document, objectId, transform);
+  expect(result.kind).toBe("ok");
+  if (result.kind !== "ok") {
+    return null;
+  }
+  const draft = createSetTransformCommand(
+    document,
+    result.objectId,
+    result.transform,
+  );
+  if (!draft.ok) {
+    return null;
+  }
+  const history = execute(createEditorHistory(document), draft.data);
+  if (!history.ok) {
+    return null;
+  }
+  return history.data.document;
+}
 
 const baseTransform = {
   position: { x: 0, y: 0.5, z: 0 },
@@ -26,15 +52,15 @@ describe("commitTransform", () => {
     if (objectId === undefined) {
       return;
     }
-    const result = commitTransform(added.data, objectId, {
+    const nextDocument = documentAfterCommit(added.data, objectId, {
       ...baseTransform,
       position: { x: 2, y: 0.5, z: 1 },
     });
-    expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") {
+    expect(nextDocument).not.toBeNull();
+    if (nextDocument === null) {
       return;
     }
-    const validated = validateSceneDocument(result.document);
+    const validated = validateSceneDocument(nextDocument);
     expect(validated.ok).toBe(true);
   });
 
@@ -58,6 +84,9 @@ describe("commitTransform", () => {
       position: { x: 1, y: 0.5, z: 0 },
     });
     expect(result.kind).toBe("ok");
+    if (result.kind === "ok") {
+      expect(result.transform.position.x).toBe(1);
+    }
     expect(frozen.objects[objectId]?.transform.position.x).not.toBe(1);
   });
 
@@ -166,15 +195,15 @@ describe("commitTransform", () => {
       return;
     }
     const childId = child.id;
-    const result = commitTransform(withChild.data, childId, {
+    const nextDocument = documentAfterCommit(withChild.data, childId, {
       position: { x: 1, y: 1.5, z: 0.25 },
       rotation: { x: 0, y: 0.5, z: 0 },
       scale: { x: 1, y: 1, z: 1 },
     });
-    expect(result.kind).toBe("ok");
-    if (result.kind !== "ok") {
+    expect(nextDocument).not.toBeNull();
+    if (nextDocument === null) {
       return;
     }
-    expect(result.document.objects[childId]?.parentId).toBe(parentId);
+    expect(nextDocument.objects[childId]?.parentId).toBe(parentId);
   });
 });

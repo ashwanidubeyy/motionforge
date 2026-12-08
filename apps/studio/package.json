@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@motionforge/core": "workspace:*",
+    "@motionforge/editor": "workspace:*",
     "@motionforge/runtime": "workspace:*",
     "@motionforge/schema": "workspace:*",
     "@react-three/drei": "10.7.9",
