@@ -4,7 +4,8 @@
 
 ### Milestone 2
 
-- **M2.15** Studio acceptance tests for `examples/product-showcase/car.json` (Open JSON, build, id-patch edits, hierarchy/inspector, undo) (`0030-m2-15-car-showcase-acceptance.md`). Owner browser verify pending. M2.14 owner-verified 2026-12-08.
+- **M2.16** Removed `window.__motionforgeDev` and dev-only hook registration; kept `checkDocumentHandleSync` for Vitest (`0031-m2-16-remove-dev-hook.md`). KI-008 closed. Owner browser confirm pending.
+- **M2.15** Studio acceptance tests for `examples/product-showcase/car.json` (Open JSON, build, id-patch edits, hierarchy/inspector, undo) (`0030-m2-15-car-showcase-acceptance.md`). Owner verified 2026-12-08.
 - **M2.14** Toolbar create actions for cylinder, torus, point light, and spot light via editor commands and Studio executor (`0029-m2-14-toolbar-primitives-lights.md`). Owner verified 2026-12-08.
 - **M2.13** `localStorage` autosave after committed commands and document replace; startup restore via `deserializeScene`; corrupt quarantine + dismissible banner; quota errors preserve prior save (`0028-m2-13-localstorage-autosave.md`). Owner verified 2026-12-08.
 - **M2.12** Inspector materials (shared fields + assignment), lights, cameras, and scene background via editor commands (`0027-m2-12-inspector-materials-lights-cameras.md`). Owner verified 2026-12-08.

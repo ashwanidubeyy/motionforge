@@ -1,16 +1,12 @@
 # Known issues
 
-Last updated: 2026-12-08 (M2.13 autosave)
+Last updated: 2026-12-08 (M2.16 DEV hook removed)
 
 ## Open
 
 ### KI-004 — No automated browser rendering test
 
 - Runtime harness (M1.9) and Studio shell (M1.10) rely on manual browser checks. **Playwright** (or similar) smoke tests are a future item.
-
-### KI-008 — DEV console hook (`window.__motionforgeDev`)
-
-- Optional debug aid. `loadFixture` uses validate → serialize → `deserializeScene` → `applyDocumentReplace` (same path as **Open JSON**). APIs: `loadFixture`, `addPrimitive`, `removeObject`, `setObjectVisible`, `renameObject`, `setMaterialColor`, `setLightIntensity`, `moveLight`, `setCameraFov`, `setActiveCamera`, `setBackground`, `select`, `checkSync`. Each edit calls the core document mutator then `applyDocumentEdit` (no editor-camera epoch). DEV only; `grep -r __motionforgeDev apps/studio/dist` has no matches after `pnpm --filter @motionforge/studio build` (2026-12-08). Removed in M2.16.
 
 ### KI-010 — Scale-through-zero outline NaN (mitigated 2026-12-07)
 
@@ -42,6 +38,10 @@ Last updated: 2026-12-08 (M2.13 autosave)
 - `MeshStandardMaterial` with moderate/high **metalness** needs an environment map (or strong fill) to read clearly; the runtime harness and Studio build scenes with lights only. Showcase palette was lowered for M2.2 owner check (`0019-m2-2-product-showcase.md`). **Scene environment / IBL settings** are a later milestone; not a runtime build bug.
 
 ## Resolved
+
+### KI-008 — DEV console hook (`window.__motionforgeDev`) (resolved 2026-12-08, M2.16)
+
+- Removed `motionforge-dev-hook.ts` and dev bootstrap in `main.tsx`. Sync checks remain in `apps/studio/src/dev/check-sync.ts` for tests (`0031-m2-16-remove-dev-hook.md`).
 
 ### KI-012 — Settings/camera/light edits still full-rebuild the viewport (resolved 2026-12-08, M2.6)
 
