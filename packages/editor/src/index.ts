@@ -33,6 +33,20 @@ export {
   createSetTransformCommand,
   createSetVisibleCommand,
 } from "./create-command.js";
+export {
+  createAddKeyframeCommand,
+  createAddTrackCommand,
+  createCreateClipCommand,
+  createDeleteClipCommand,
+  createDeleteKeyframeCommand,
+  createDeleteTrackCommand,
+  createRenameClipCommand,
+  createSetClipDurationCommand,
+  createSetClipLoopCommand,
+  createUpdateKeyframeCommand,
+  findTrackForTargetProperty,
+  keyframeVec3FromTransform,
+} from "./create-animation-command.js";
 export type { EditorClock, EditorHistory, HistoryEntry } from "./history.js";
 export {
   beginTransaction,

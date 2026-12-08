@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 3,
+  "metadata": {
+    "id": "a1000000-0000-4000-8000-000000000001",
+    "name": "Cube bounce",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "settings": {
+    "backgroundColor": "#1a1a1a"
+  },
+  "cameras": {
+    "cam-main": {
+      "id": "cam-main",
+      "type": "perspective",
+      "fov": 50,
+      "near": 0.1,
+      "far": 1000,
+      "position": { "x": 4, "y": 3, "z": 6 },
+      "target": { "x": 0, "y": 0, "z": 0 }
+    }
+  },
+  "activeCameraId": "cam-main",
+  "lights": {
+    "light-ambient": {
+      "id": "light-ambient",
+      "type": "ambient",
+      "color": "#ffffff",
+      "intensity": 0.4
+    },
+    "light-dir": {
+      "id": "light-dir",
+      "type": "directional",
+      "color": "#ffffff",
+      "intensity": 1,
+      "position": { "x": 5, "y": 10, "z": 7 },
+      "target": { "x": 0, "y": 0, "z": 0 }
+    }
+  },
+  "materials": {
+    "mat-default": {
+      "id": "mat-default",
+      "name": "Default",
+      "type": "standard",
+      "color": "#5b9aff",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "roughness": 0.6,
+      "metalness": 0.1
+    }
+  },
+  "objects": {
+    "mesh-cube": {
+      "id": "mesh-cube",
+      "name": "Cube",
+      "type": "mesh",
+      "parentId": null,
+      "visible": true,
+      "materialId": "mat-default",
+      "geometry": { "type": "box", "width": 1, "height": 1, "depth": 1 },
+      "transform": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    }
+  },
+  "rootIds": ["mesh-cube"],
+  "assetManifest": [],
+  "animations": {
+    "clipOrder": ["clip-bounce"],
+    "clips": {
+      "clip-bounce": {
+        "id": "clip-bounce",
+        "name": "Bounce",
+        "duration": 2,
+        "loop": "repeat",
+        "tracks": {
+          "track-pos": {
+            "id": "track-pos",
+            "targetId": "mesh-cube",
+            "property": "position",
+            "keyframes": [
+              {
+                "id": "key-0",
+                "time": 0,
+                "value": { "x": 0, "y": 0, "z": 0 },
+                "easing": "easeInOutQuad"
+              },
+              {
+                "id": "key-1",
+                "time": 1,
+                "value": { "x": 0, "y": 2, "z": 0 },
+                "easing": "easeInOutQuad"
+              },
+              {
+                "id": "key-2",
+                "time": 2,
+                "value": { "x": 0, "y": 0, "z": 0 },
+                "easing": "linear"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

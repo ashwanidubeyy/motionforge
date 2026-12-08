@@ -1,0 +1,20 @@
+{
+  "name": "@motionforge/animation",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "pnpm -w exec tsc --noEmit -p packages/animation/tsconfig.json",
+    "lint": "pnpm -w exec eslint -c packages/animation/eslint.config.js packages/animation/src",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@motionforge/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}

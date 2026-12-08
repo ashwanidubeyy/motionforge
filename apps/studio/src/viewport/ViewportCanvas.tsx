@@ -1,5 +1,9 @@
-import { Canvas } from "@react-three/fiber";
-import { useCallback, useMemo } from "react";
+import { Canvas, useThree } from "@react-three/fiber";
+import { useCallback, useEffect, useMemo } from "react";
+import {
+  registerViewportInvalidate,
+  unregisterViewportInvalidate,
+} from "../playback/viewport-invalidate-registry";
 import { useSelectionStore } from "../stores/selection-store";
 import { isGizmoPointerActive } from "./gizmo-pointer-guard";
 import { EditorTransformControls } from "./EditorTransformControls";
@@ -20,6 +24,17 @@ type ViewportCanvasProps = {
   onContextLost: () => void;
   onContextRestored: () => void;
 };
+
+function InvalidateBridge() {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    registerViewportInvalidate(invalidate);
+    return () => {
+      unregisterViewportInvalidate(invalidate);
+    };
+  }, [invalidate]);
+  return null;
+}
 
 export function ViewportCanvas({
   cameraConfig,
@@ -56,6 +71,7 @@ export function ViewportCanvas({
       />
       <color attach="background" args={[backgroundColor]} />
       <EditorCamera key={cameraRigKey} config={cameraConfig} />
+      <InvalidateBridge />
       <SceneBridge />
       <EditorLightHelpers />
       <SelectionHighlight />

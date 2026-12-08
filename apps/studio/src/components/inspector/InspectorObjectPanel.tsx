@@ -17,6 +17,7 @@ import {
   radiansToDisplayDegrees,
   rotationDegreesMatchDocument,
 } from "../../inspector/angle-units";
+import { usePlaybackStore } from "../../stores/playback-store";
 import { useSceneStore } from "../../stores/scene-store";
 import { InspectorMaterialSection } from "./InspectorMaterialSection";
 import { InspectorNumberField } from "./InspectorNumberField";
@@ -52,6 +53,7 @@ function TransformFields({
   objectId: string;
   transform: Transform;
 }) {
+  const transformLocked = usePlaybackStore((state) => state.mode !== "editing");
   const commitAxis = useCallback(
     (field: Vec3Field, axis: Axis, documentValue: number, next: number) => {
       const value = field === "rotation" ? degreesToRadians(next) : next;
@@ -82,6 +84,7 @@ function TransformFields({
           {(["x", "y", "z"] as const).map((axis) => (
             <InspectorNumberField
               key={`${field}-${axis}`}
+              disabled={transformLocked}
               label={axis.toUpperCase()}
               documentValue={transform[field][axis]}
               formatDocumentValue={

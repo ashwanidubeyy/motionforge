@@ -9,6 +9,10 @@ import type {
   StandardMaterial,
   Transform,
 } from "@motionforge/schema";
+import {
+  animationIdTaken,
+  collectRemovedTracksForObjectIds,
+} from "./animation-entity.js";
 import type { CommandDraft, GroupMemberParent } from "./command-types.js";
 
 function fail(path: string, message: string): CoreResult<CommandDraft> {
@@ -24,7 +28,8 @@ function entityTaken(document: SceneDocument, id: string): boolean {
     id in document.objects ||
     id in document.lights ||
     id in document.cameras ||
-    id in document.materials
+    id in document.materials ||
+    animationIdTaken(document, id)
   );
 }
 
@@ -137,12 +142,17 @@ export function createDeleteCommand(
       return object === undefined ? [] : [clone(object)];
     });
     const removed = new Set(ids);
+    const removedAnimationTracks = collectRemovedTracksForObjectIds(
+      document,
+      removed,
+    );
     return coreOk({
       type: "deleteObject",
       entity: "object",
       objects,
       rootIdsBefore: [...document.rootIds],
       rootIdsAfter: document.rootIds.filter((rootId) => !removed.has(rootId)),
+      removedAnimationTracks,
     });
   }
   const light = document.lights[id];

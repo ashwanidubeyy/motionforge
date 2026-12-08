@@ -44,6 +44,9 @@ importers:
 
   apps/studio:
     dependencies:
+      '@motionforge/animation':
+        specifier: workspace:*
+        version: link:../../packages/animation
       '@motionforge/core':
         specifier: workspace:*
         version: link:../../packages/core
@@ -115,6 +118,16 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
 
+  packages/animation:
+    dependencies:
+      '@motionforge/schema':
+        specifier: workspace:*
+        version: link:../schema
+    devDependencies:
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+
   packages/core:
     dependencies:
       '@motionforge/schema':
@@ -143,6 +156,9 @@ importers:
 
   packages/runtime:
     dependencies:
+      '@motionforge/animation':
+        specifier: workspace:*
+        version: link:../animation
       '@motionforge/schema':
         specifier: workspace:*
         version: link:../schema

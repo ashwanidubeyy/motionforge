@@ -9,6 +9,7 @@ import {
   handleLightIntensityScaleDragEnd,
   handleLightPositionDragEnd,
 } from "../transform/light-position-commit";
+import { usePlaybackStore } from "../stores/playback-store";
 import { useSceneStore } from "../stores/scene-store";
 import {
   objectIdOfSelection,
@@ -244,6 +245,14 @@ export function EditorTransformControls() {
     transformControls.addEventListener("mouseUp", onMouseUp);
 
     const syncAttachment = (): void => {
+      if (usePlaybackStore.getState().mode !== "editing") {
+        transformControls.detach();
+        transformControls.enabled = false;
+        clearAttachmentRefs();
+        invalidate();
+        return;
+      }
+      transformControls.enabled = true;
       const selection = useSelectionStore.getState().selection;
       const selectedObjectId = objectIdOfSelection(selection);
       const selectedLightId = positionedLightIdOfSelection(selection);
@@ -332,6 +341,10 @@ export function EditorTransformControls() {
       }
     });
 
+    const unsubscribePlayback = usePlaybackStore.subscribe(() => {
+      syncAttachment();
+    });
+
     const unsubscribeDocument = useSceneStore.subscribe((state, prev) => {
       if (state.document === prev.document) {
         return;
@@ -354,6 +367,7 @@ export function EditorTransformControls() {
       unregisterSceneAttachmentSync();
       unsubscribeSelection();
       unsubscribeMode();
+      unsubscribePlayback();
       unsubscribeDocument();
       transformControls.removeEventListener(
         "dragging-changed",

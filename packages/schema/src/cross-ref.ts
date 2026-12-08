@@ -1,4 +1,10 @@
-import type { SceneDocument, SceneObject } from "./scene-schema.js";
+import { collectAnimationCrossReferenceIssues } from "./animation-cross-ref.js";
+import type { SceneAnimations } from "./animation-schema.js";
+import type { SceneDocumentV2, SceneObject } from "./scene-schema-v2.js";
+export type CrossRefSceneDocument = Omit<SceneDocumentV2, "schemaVersion"> & {
+  schemaVersion: 2 | 3;
+  animations?: SceneAnimations;
+};
 
 export type ValidationIssue = {
   path: string;
@@ -6,7 +12,7 @@ export type ValidationIssue = {
 };
 
 export function collectCrossReferenceIssues(
-  document: SceneDocument,
+  document: CrossRefSceneDocument,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   const objectIds = Object.keys(document.objects);
@@ -173,12 +179,21 @@ export function collectCrossReferenceIssues(
     }
   }
 
+  if ("animations" in document && document.animations !== undefined) {
+    issues.push(
+      ...collectAnimationCrossReferenceIssues(
+        document as CrossRefSceneDocument & { animations: SceneAnimations },
+        registerEntityId,
+      ),
+    );
+  }
+
   return issues;
 }
 
 function hasParentCycle(
   startId: string,
-  document: SceneDocument,
+  document: CrossRefSceneDocument,
 ): boolean {
   const visited = new Set<string>();
   let currentId: string | null = startId;

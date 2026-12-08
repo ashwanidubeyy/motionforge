@@ -9,6 +9,8 @@ import {
   type StandardMaterial,
   type Transform,
 } from "@motionforge/schema";
+import { applyAnimationCommand } from "./animation-apply-command.js";
+import { removeTracksFromDocument, restoreTracksOnDocument } from "./animation-entity.js";
 import type { EditorCommand } from "./command-types.js";
 
 export type ApplyDirection = "do" | "undo";
@@ -78,6 +80,11 @@ function writeCommand(
   command: EditorCommand,
   direction: ApplyDirection,
 ): CoreResult<SceneDocument> {
+  const animationWritten = applyAnimationCommand(document, command, direction);
+  if (animationWritten !== null) {
+    return animationWritten;
+  }
+
   switch (command.type) {
     case "addObject":
       return direction === "do"
@@ -155,6 +162,17 @@ function writeCommand(
         backgroundColor: direction === "do" ? command.after : command.before,
       };
       return coreOk(document);
+    case "createClip":
+    case "deleteClip":
+    case "renameClip":
+    case "setClipDuration":
+    case "setClipLoop":
+    case "addTrack":
+    case "deleteTrack":
+    case "addKeyframe":
+    case "updateKeyframe":
+    case "deleteKeyframe":
+      return issue("command", "Unhandled animation command");
     default: {
       const unreachable: never = command;
       return issue("command", `Unsupported command ${String(unreachable)}`);
@@ -210,6 +228,7 @@ function removeDeleted(
   command: Extract<EditorCommand, { type: "deleteObject" }>,
 ): CoreResult<SceneDocument> {
   if (command.entity === "object") {
+    removeTracksFromDocument(document, command.removedAnimationTracks);
     for (const object of command.objects) {
       delete document.objects[object.id];
     }
@@ -234,6 +253,7 @@ function restoreDeleted(
       document.objects[object.id] = clone(object);
     }
     document.rootIds = [...command.rootIdsBefore];
+    restoreTracksOnDocument(document, command.removedAnimationTracks);
     return coreOk(document);
   }
   if (command.entity === "light") {

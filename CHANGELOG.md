@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Milestone 5
+
+- **M5.0** Planning only. Proposed runtime app, React `MotionCanvas`, exporter, and Studio export in `decisions/0016-milestone-5-plan.md`. No application code.
+
+### Milestone 4
+
+- **M4.0** Planning only. Proposed interaction registry, scroll/click drivers, Rapier physics, particle burst, and bloom in `decisions/0015-milestone-4-plan.md`. No application code.
+
+### Milestone 3
+
+- **M3.0** Owner manual acceptance 2026-12-08 (`implementations/0034-milestone-3-acceptance.md`).
+- **M3.1–M3.8** Schema v3 animations, `@motionforge/animation`, editor commands, runtime pose apply, Studio timeline/playback, `cube-bounce.v3.json`, harness transport (`0033`). Timeline UX: playhead, scrub preview, clip labels, preview/sync fixes (`0034`).
+
 ### Milestone 2
 
 - **M2.17** Playwright Chromium smoke for Studio (`pnpm test:e2e`, `tests/e2e/`); gizmo drag manual per `decisions/0013-m2-17-gizmo-e2e-manual.md` (`0032-m2-17-playwright-smoke.md`).

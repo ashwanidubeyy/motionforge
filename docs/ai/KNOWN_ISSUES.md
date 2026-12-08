@@ -1,8 +1,12 @@
 # Known issues
 
-Last updated: 2026-12-08 (M2.17 Playwright smoke)
+Last updated: 2026-12-08 (M3 acceptance)
 
 ## Open
+
+### KI-017 — M3 timeline polish (not blocking M4)
+
+- Keyframe time drag UI not wired (delete-on-click only). Per-keyframe easing UI minimal. Shared playhead across clips (no per-clip time). Tracked in `implementations/0034-milestone-3-acceptance.md`.
 
 ### KI-004 — No full automated browser rendering / gizmo test
 

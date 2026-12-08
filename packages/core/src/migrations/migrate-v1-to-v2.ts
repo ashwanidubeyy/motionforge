@@ -4,15 +4,15 @@ import {
   migratedDirectionalLightPosition,
   migratedDirectionalLightTarget,
   validateSceneDocumentV1,
-  type SceneDocument,
   type SceneDocumentV1,
+  type SceneDocumentV2,
   type SceneLight,
 } from "@motionforge/schema";
 
 function migrateLightsStrict(
   lights: SceneDocumentV1["lights"],
-): SceneDocument["lights"] {
-  const next: SceneDocument["lights"] = {};
+): SceneDocumentV2["lights"] {
+  const next: SceneDocumentV2["lights"] = {};
   for (const lightId of Object.keys(lights)) {
     const light = lights[lightId];
     if (light === undefined) {
@@ -32,8 +32,8 @@ function migrateLightsStrict(
   return next;
 }
 
-function migrateStrictV1(source: SceneDocumentV1): SceneDocument {
-  const objects: SceneDocument["objects"] = {};
+function migrateStrictV1(source: SceneDocumentV1): SceneDocumentV2 {
+  const objects: SceneDocumentV2["objects"] = {};
   for (const objectId of Object.keys(source.objects)) {
     const mesh = source.objects[objectId];
     if (mesh === undefined) {

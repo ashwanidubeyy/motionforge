@@ -14,7 +14,42 @@ export const UI = {
     hierarchy: "Hierarchy",
     viewport: "Viewport (M1.11)",
     inspector: "Inspector",
-    timeline: "Timeline (M2)",
+    timeline: "Timeline",
+  },
+  timeline: {
+    panelTitle: "Animation",
+    noClips: "No clips",
+    createClip: "New clip",
+    deleteClip: "Delete clip",
+    addKeyframe: "Add keyframe",
+    cannotDeleteLastClip: "Create another clip before deleting the only one.",
+    duplicateClipNamesHint:
+      "Several clips share the same name; pick Clip (1), Clip (2), … or delete extras.",
+    playNeedsKeyframes:
+      "Add keyframes on a selected mesh or group in this clip first.",
+    noTracksHint:
+      "No tracks yet. Select an object in the hierarchy, then Add keyframe.",
+    scrubPreviewHint:
+      "Scrub the timeline to preview this clip on the viewport; Stop returns everything to rest pose.",
+    play: "Play",
+    pause: "Pause",
+    stop: "Stop",
+    empty: "Create a clip to author keyframes.",
+    duration: "Duration (s)",
+    loop: "Loop",
+    loopNone: "Once",
+    loopRepeat: "Repeat",
+    keyframeAt: (time: number) => `Keyframe at ${time.toFixed(2)}s`,
+    easingOptions: [
+      { value: "linear", label: "Linear" },
+      { value: "easeInQuad", label: "Ease in quad" },
+      { value: "easeOutQuad", label: "Ease out quad" },
+      { value: "easeInOutQuad", label: "Ease in-out quad" },
+      { value: "easeInCubic", label: "Ease in cubic" },
+      { value: "easeOutCubic", label: "Ease out cubic" },
+      { value: "easeInOutCubic", label: "Ease in-out cubic" },
+      { value: "hold", label: "Hold" },
+    ],
   },
   inspector: {
     panelLabel: "Object inspector",

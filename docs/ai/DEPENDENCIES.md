@@ -1,6 +1,6 @@
 # Dependencies
 
-**Status:** installed 2026-12-07 (`pnpm install --frozen-lockfile` OK for M1.16B verify).
+**Status:** installed 2026-12-08. `pnpm install` OK after adding workspace `@motionforge/animation`. No new npm packages for M3.
 
 **Approved pins:** TypeScript `5.9.3`, Zod `4.6.7` (human approval 2026-12-07).
 
@@ -12,11 +12,11 @@
 | ------- | ------- | ------- | ------- |
 | three | 0.187.0 | MIT | runtime, studio |
 | @types/three | 0.187.0 | MIT | runtime, studio |
-| @motionforge/schema | workspace | — | core, runtime, editor |
+| @motionforge/animation | workspace | — | runtime, studio (sampling); depends on schema only |
+| @motionforge/schema | workspace | — | core, runtime, editor, animation |
 | @motionforge/core | workspace | — | runtime (devDep, tests), studio (camera seed, edits), editor |
 | @motionforge/editor | workspace | — | editor package; studio (history, commands) |
 | @motionforge/runtime | workspace | — | studio (SceneBridge) |
-| @motionforge/schema | workspace | — | studio (store) |
 | @react-three/fiber | 9.8.2 | MIT | studio |
 | @react-three/drei | 10.7.9 | MIT | studio |
 | react | 19.3.1 | MIT | studio |
@@ -90,16 +90,28 @@ Checked 2026-12-07 with `npm view <pkg>@<pin> engines`.
 - **eslint-plugin-react-hooks@7.1.1:** `eslint` includes `^10.0.0`. **`eslint-plugin-react@7.37.5` not adopted** (peer stops at ESLint 9.7).
 - **@testing-library/jest-dom@8.0.0:** `vitest` `>=5 <6`; **jsdom@31.0.1** `engines` OK on Node v26.14.0.
 
-## Proposed, not installed (Milestone 2 plan, 2026-12-07)
+## Playwright
 
-Nothing in this section is in `pnpm-lock.yaml`. Do not install until the owner approves `decisions/0011-milestone-2-plan.md` and the Playwright subtask (M2.15) starts.
+Installed in M2.17. `@playwright/test@1.65.2` and `playwright@1.65.2` are root devDependencies in the pinned table and in `pnpm-lock.yaml`. The 2026-12-07 note that they were not installed is obsolete.
 
-`npm view` on 2026-12-07, Node `v26.14.0`, npm `11.21.3`. `dist-tags.latest` only. No alpha, beta, rc, or canary.
+## Milestone 3 (2026-12-08)
 
-| Package | Version | License | engines.node | Peers vs current pins | Role |
-| ------- | ------- | ------- | ------------ | --------------------- | ---- |
-| @playwright/test | 1.65.2 | Apache-2.0 | `>=20` (v26.14.0 OK) | none | **proposed** root devDependency for M2.15 |
-| playwright | 1.65.2 | Apache-2.0 | `>=20` (v26.14.0 OK) | none; exact dependency of `@playwright/test@1.65.2` | **proposed** pin beside the test package |
+`@motionforge/animation` workspace package added (`implementations/0033-milestone-3-animation.md`). No npm packages beyond the monorepo. GSAP not used.
+
+## Milestone 4 (proposed 2026-12-08)
+
+`decisions/0015-milestone-4-plan.md` proposes installing only when M4.5/M4.7 start, after owner approval:
+
+| Package | Version | License | Role |
+| --- | --- | --- | --- |
+| `@dimforge/rapier3d-compat` | 0.21.0 | Apache-2.0 | Runtime physics (WASM) |
+| `postprocessing` | 6.39.6 | Zlib | Runtime bloom; peer `three` `>= 0.168.0 < 0.188.0` OK with `0.187.0` |
+
+Prefer **not** adopting `@react-three/rapier` or `@react-three/postprocessing` for the core runtime path.
+
+## Milestone 5 (proposed 2026-12-08)
+
+`decisions/0016-milestone-5-plan.md` proposes workspace packages `@motionforge/react` and `@motionforge/exporter` (no new npm names required for M5.1–M5.4). Optional zip library TBD at M5.5 export UX decision.
 
 ### Researched, not proposed for install
 

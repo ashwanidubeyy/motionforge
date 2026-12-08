@@ -31,6 +31,21 @@ export function commandTargetKey(command: EditorCommand): string | null {
       return `setLight:${command.lightId}`;
     case "setBackground":
       return "setBackground";
+    case "createClip":
+    case "deleteClip":
+    case "addTrack":
+    case "deleteTrack":
+    case "addKeyframe":
+    case "deleteKeyframe":
+      return null;
+    case "renameClip":
+      return `renameClip:${command.clipId}`;
+    case "setClipDuration":
+      return `setClipDuration:${command.clipId}`;
+    case "setClipLoop":
+      return `setClipLoop:${command.clipId}`;
+    case "updateKeyframe":
+      return `updateKeyframe:${command.clipId}:${command.trackId}:${command.keyframeId}`;
     default: {
       const unreachable: never = command;
       return unreachable;
@@ -70,6 +85,21 @@ export function isNoOp(command: EditorCommand): boolean {
       return samePayload(command.before, command.after);
     case "setBackground":
       return command.before === command.after;
+    case "createClip":
+    case "deleteClip":
+    case "addTrack":
+    case "deleteTrack":
+    case "addKeyframe":
+    case "deleteKeyframe":
+      return false;
+    case "renameClip":
+      return command.before === command.after;
+    case "setClipDuration":
+      return command.before === command.after;
+    case "setClipLoop":
+      return command.before === command.after;
+    case "updateKeyframe":
+      return samePayload(command.before, command.after);
     default: {
       const unreachable: never = command;
       return unreachable;
@@ -200,6 +230,54 @@ export function coalesceCommands(
       };
     case "setBackground":
       if (next.type !== "setBackground") {
+        return null;
+      }
+      return {
+        ...previous,
+        after: next.after,
+        updatedAt: {
+          before: previous.updatedAt.before,
+          after: next.updatedAt.after,
+        },
+      };
+    case "renameClip":
+      if (next.type !== "renameClip") {
+        return null;
+      }
+      return {
+        ...previous,
+        after: next.after,
+        updatedAt: {
+          before: previous.updatedAt.before,
+          after: next.updatedAt.after,
+        },
+      };
+    case "setClipDuration":
+      if (next.type !== "setClipDuration") {
+        return null;
+      }
+      return {
+        ...previous,
+        after: next.after,
+        updatedAt: {
+          before: previous.updatedAt.before,
+          after: next.updatedAt.after,
+        },
+      };
+    case "setClipLoop":
+      if (next.type !== "setClipLoop") {
+        return null;
+      }
+      return {
+        ...previous,
+        after: next.after,
+        updatedAt: {
+          before: previous.updatedAt.before,
+          after: next.updatedAt.after,
+        },
+      };
+    case "updateKeyframe":
+      if (next.type !== "updateKeyframe") {
         return null;
       }
       return {

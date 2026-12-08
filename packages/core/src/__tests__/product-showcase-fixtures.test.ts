@@ -1,4 +1,5 @@
 import {
+  SCHEMA_VERSION,
   validateSceneDocument,
   validateSceneDocumentV1,
 } from "@motionforge/schema";
@@ -78,7 +79,8 @@ describe("product showcase fixtures", () => {
       return;
     }
     const document = result.data;
-    expect(document.schemaVersion).toBe(2);
+    expect(document.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(document.animations).toBeDefined();
     expect(document.metadata).toEqual(source.data.metadata);
     expect(document.settings.backgroundColor).toBe(
       source.data.settings.backgroundColor,
@@ -129,7 +131,7 @@ describe("product showcase fixtures", () => {
       return;
     }
     const document = loaded.data;
-    expect(document.schemaVersion).toBe(2);
+    expect(document.schemaVersion).toBe(SCHEMA_VERSION);
 
     for (const [materialId, expected] of Object.entries(EXPECTED_MATERIALS)) {
       const material = document.materials[materialId];

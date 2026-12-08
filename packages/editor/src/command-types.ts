@@ -1,4 +1,8 @@
 import type {
+  AnimationClip,
+  AnimationKeyframe,
+  AnimationTrack,
+  ClipLoopMode,
   GroupObject,
   MeshGeometry,
   PerspectiveCamera,
@@ -7,6 +11,7 @@ import type {
   StandardMaterial,
   Transform,
 } from "@motionforge/schema";
+import type { RemovedAnimationTrack } from "./animation-entity.js";
 
 export type UpdatedAtSpan = {
   before: string;
@@ -46,6 +51,7 @@ export type DeleteObjectCommand = Stamped &
         objects: SceneObject[];
         rootIdsBefore: string[];
         rootIdsAfter: string[];
+        removedAnimationTracks: RemovedAnimationTrack[];
       }
     | {
         type: "deleteObject";
@@ -151,6 +157,76 @@ export type SetBackgroundCommand = Stamped & {
   after: string;
 };
 
+export type CreateClipCommand = Stamped & {
+  type: "createClip";
+  clip: AnimationClip;
+  clipOrderBefore: string[];
+  clipOrderAfter: string[];
+};
+
+export type DeleteClipCommand = Stamped & {
+  type: "deleteClip";
+  clip: AnimationClip;
+  clipOrderBefore: string[];
+  clipOrderAfter: string[];
+};
+
+export type RenameClipCommand = Stamped & {
+  type: "renameClip";
+  clipId: string;
+  before: string;
+  after: string;
+};
+
+export type SetClipDurationCommand = Stamped & {
+  type: "setClipDuration";
+  clipId: string;
+  before: number;
+  after: number;
+};
+
+export type SetClipLoopCommand = Stamped & {
+  type: "setClipLoop";
+  clipId: string;
+  before: ClipLoopMode;
+  after: ClipLoopMode;
+};
+
+export type AddTrackCommand = Stamped & {
+  type: "addTrack";
+  clipId: string;
+  track: AnimationTrack;
+};
+
+export type DeleteTrackCommand = Stamped & {
+  type: "deleteTrack";
+  clipId: string;
+  track: AnimationTrack;
+};
+
+export type AddKeyframeCommand = Stamped & {
+  type: "addKeyframe";
+  clipId: string;
+  trackId: string;
+  keyframe: AnimationKeyframe;
+};
+
+export type UpdateKeyframeCommand = Stamped & {
+  type: "updateKeyframe";
+  clipId: string;
+  trackId: string;
+  keyframeId: string;
+  before: AnimationKeyframe;
+  after: AnimationKeyframe;
+};
+
+export type DeleteKeyframeCommand = Stamped & {
+  type: "deleteKeyframe";
+  clipId: string;
+  trackId: string;
+  keyframe: AnimationKeyframe;
+};
+
 export type EditorCommand =
   | AddObjectCommand
   | DeleteObjectCommand
@@ -163,7 +239,17 @@ export type EditorCommand =
   | SetVisibleCommand
   | SetGeometryCommand
   | SetLightCommand
-  | SetBackgroundCommand;
+  | SetBackgroundCommand
+  | CreateClipCommand
+  | DeleteClipCommand
+  | RenameClipCommand
+  | SetClipDurationCommand
+  | SetClipLoopCommand
+  | AddTrackCommand
+  | DeleteTrackCommand
+  | AddKeyframeCommand
+  | UpdateKeyframeCommand
+  | DeleteKeyframeCommand;
 
 export type CommandDraft = EditorCommand extends infer Command
   ? Command extends EditorCommand

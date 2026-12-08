@@ -14,6 +14,7 @@ type InspectorNumberFieldProps = {
   parseInput: (text: string) => number | null;
   valuesMatchDocument: (parsed: number, documentValue: number) => boolean;
   onCommit: (parsed: number) => void;
+  disabled?: boolean;
 };
 
 export function InspectorNumberField({
@@ -23,6 +24,7 @@ export function InspectorNumberField({
   parseInput,
   valuesMatchDocument,
   onCommit,
+  disabled = false,
 }: InspectorNumberFieldProps) {
   const inputId = useId();
   const focusedRef = useRef(false);
@@ -85,6 +87,7 @@ export function InspectorNumberField({
           tryCommit();
         }}
         onKeyDown={handleKeyDown}
+        disabled={disabled}
       />
     </label>
   );

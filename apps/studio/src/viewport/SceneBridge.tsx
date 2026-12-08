@@ -16,6 +16,8 @@ import { useSceneStore } from "../stores/scene-store";
 import { useViewportFeedbackStore } from "../stores/viewport-feedback-store";
 import { findDocumentObjectId } from "./find-document-object-id";
 import { isGizmoPointerActive } from "./gizmo-pointer-guard";
+import { deferTransformPatchDuringClipPreview } from "../playback/defer-transform-patch-during-preview";
+import { schedulePreviewClipAtPlayhead } from "../playback/schedule-preview";
 import { planDocumentSync } from "./scene-bridge-document-sync";
 import { SceneHandleLifecycleOwner } from "./scene-handle-lifecycle";
 import { applyOperations } from "./scene-sync/apply-operations";
@@ -184,6 +186,9 @@ export function SceneBridge() {
 
       if (plan.kind === "advance-synced") {
         syncedDocumentRef.current = plan.syncedDocument;
+        if (deferTransformPatchDuringClipPreview()) {
+          schedulePreviewClipAtPlayhead();
+        }
         return;
       }
 
@@ -198,7 +203,11 @@ export function SceneBridge() {
         return;
       }
 
+      const shouldResampleAfterPatch = deferTransformPatchDuringClipPreview();
       commitPatch(plan.document, plan.operations);
+      if (shouldResampleAfterPatch) {
+        schedulePreviewClipAtPlayhead();
+      }
     });
 
     return () => {

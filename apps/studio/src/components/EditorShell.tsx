@@ -3,6 +3,7 @@ import { useGizmoModeShortcuts } from "../hooks/use-gizmo-mode-shortcuts";
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts";
 import { useUnsavedBeforeUnload } from "../hooks/use-unsaved-beforeunload";
 import { useSelectionEscape } from "../hooks/use-selection-escape";
+import { bindPlaybackDocumentSync } from "../playback/bind-playback-document-sync";
 import { bindSelectionDocumentSync } from "../selection/selection-document-sync";
 import { UI } from "../constants/ui";
 import { SidePanel } from "./SidePanel";
@@ -20,7 +21,12 @@ export function EditorShell() {
   useUnsavedBeforeUnload();
 
   useEffect(() => {
-    return bindSelectionDocumentSync();
+    const unbindSelection = bindSelectionDocumentSync();
+    const unbindPlayback = bindPlaybackDocumentSync();
+    return () => {
+      unbindSelection();
+      unbindPlayback();
+    };
   }, []);
 
   return (

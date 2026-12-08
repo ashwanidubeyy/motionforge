@@ -4,6 +4,7 @@ import {
   migratedDirectionalLightPosition,
   migratedDirectionalLightTarget,
 } from "./material-defaults.js";
+import { createEmptyAnimations } from "./animation-schema.js";
 import { SCHEMA_VERSION, type SceneDocument } from "./scene-schema.js";
 import { validateSceneDocument } from "./validate.js";
 
@@ -67,6 +68,7 @@ export function createEmptyScene(input: CreateEmptySceneInput): SceneDocument {
     objects: {},
     rootIds: [],
     assetManifest: [],
+    animations: createEmptyAnimations(),
   };
 
   const checked = validateSceneDocument(document);

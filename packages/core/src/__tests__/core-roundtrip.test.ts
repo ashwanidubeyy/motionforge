@@ -197,7 +197,8 @@ describe("SceneMigrationManager via deserializeScene", () => {
     if (!result.ok) {
       return;
     }
-    expect(result.data.schemaVersion).toBe(2);
+    expect(result.data.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(result.data.animations.clipOrder).toEqual([]);
     for (const object of Object.values(result.data.objects)) {
       expect(object.type).toBe("mesh");
       if (object.type === "mesh") {
