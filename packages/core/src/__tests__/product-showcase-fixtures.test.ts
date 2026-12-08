@@ -1,4 +1,7 @@
-import { validateSceneDocument } from "@motionforge/schema";
+import {
+  validateSceneDocument,
+  validateSceneDocumentV1,
+} from "@motionforge/schema";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -48,30 +51,72 @@ function readShowcaseFile(name: string): string {
 }
 
 describe("product showcase fixtures", () => {
-  it("migrates scene.v1-export.json without dropping scene content", () => {
+  it("migrates scene.v1-export.json to v2 without dropping scene content", () => {
     const v1Json = readShowcaseFile("scene.v1-export.json");
-    const parsed = JSON.parse(v1Json) as { schemaVersion: number };
-    expect(parsed.schemaVersion).toBe(1);
+    const raw = JSON.parse(v1Json) as {
+      schemaVersion: number;
+      materials?: unknown;
+    };
+    expect(raw.schemaVersion).toBe(1);
+    expect(raw.materials).toBeUndefined();
+
+    const source = validateSceneDocumentV1(JSON.parse(v1Json));
+    expect(source.ok).toBe(true);
+    if (!source.ok) {
+      return;
+    }
+    for (const object of Object.values(source.data.objects)) {
+      expect(["box", "sphere", "plane"]).toContain(object.geometry.type);
+    }
+    for (const light of Object.values(source.data.lights)) {
+      expect(["ambient", "directional"]).toContain(light.type);
+    }
 
     const result = deserializeScene(v1Json);
     expect(result.ok).toBe(true);
     if (!result.ok) {
       return;
     }
-    expect(result.data.schemaVersion).toBe(2);
-    expect(Object.keys(result.data.objects)).toHaveLength(8);
-    expect(result.data.objects.platform?.type).toBe("mesh");
-    expect(result.data.objects["neon-ring"]?.type).toBe("mesh");
-    if (result.data.objects["neon-ring"]?.type === "mesh") {
-      expect(result.data.objects["neon-ring"].geometry.type).toBe("torus");
+    const document = result.data;
+    expect(document.schemaVersion).toBe(2);
+    expect(document.metadata).toEqual(source.data.metadata);
+    expect(document.settings.backgroundColor).toBe(
+      source.data.settings.backgroundColor,
+    );
+    expect(document.cameras).toEqual(source.data.cameras);
+    expect(document.activeCameraId).toBe(source.data.activeCameraId);
+    expect(document.rootIds).toEqual(source.data.rootIds);
+    expect(document.assetManifest).toEqual(source.data.assetManifest);
+    expect(Object.keys(document.objects).sort()).toEqual(
+      Object.keys(source.data.objects).sort(),
+    );
+    for (const objectId of Object.keys(source.data.objects)) {
+      const before = source.data.objects[objectId];
+      const after = document.objects[objectId];
+      expect(before).toBeDefined();
+      expect(after?.type).toBe("mesh");
+      if (before === undefined || after?.type !== "mesh") {
+        continue;
+      }
+      expect(after.id).toBe(before.id);
+      expect(after.name).toBe(before.name);
+      expect(after.visible).toBe(before.visible);
+      expect(after.parentId).toBe(before.parentId);
+      expect(after.transform).toEqual(before.transform);
+      expect(after.geometry).toEqual(before.geometry);
+      expect(after.materialId).toBe("material-default");
     }
-    expect(result.data.lights["light-blue"]?.type).toBe("point");
-    if (result.data.objects["car-cabin"]?.type === "mesh") {
-      expect(result.data.objects["car-cabin"].parentId).toBe("car-body");
-    }
-    for (const object of Object.values(result.data.objects)) {
-      if (object.type === "mesh") {
-        expect(object.materialId).toBe("material-default");
+    expect(document.materials["material-default"]).toBeDefined();
+    for (const lightId of Object.keys(source.data.lights)) {
+      const before = source.data.lights[lightId];
+      const after = document.lights[lightId];
+      expect(before).toBeDefined();
+      expect(after?.type).toBe(before?.type);
+      expect(after?.color).toBe(before?.color);
+      expect(after?.intensity).toBe(before?.intensity);
+      if (after?.type === "directional") {
+        expect(after.position).toEqual({ x: 5, y: 10, z: 7 });
+        expect(after.target).toEqual({ x: 0, y: 0, z: 0 });
       }
     }
   });

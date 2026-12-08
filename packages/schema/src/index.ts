@@ -1,8 +1,5 @@
 export { SCHEMA_VERSION, sceneDocumentSchema } from "./scene-schema.js";
-export {
-  SCHEMA_VERSION_V1,
-  sceneDocumentSchemaV1,
-} from "./scene-schema-v1.js";
+export { SCHEMA_VERSION_V1, sceneDocumentSchemaV1 } from "./scene-schema-v1.js";
 export type {
   GroupObject,
   MeshGeometry,
@@ -14,20 +11,12 @@ export type {
   StandardMaterial,
 } from "./scene-schema.js";
 export type { MeshObjectV1, SceneDocumentV1 } from "./scene-schema-v1.js";
-export type {
-  Rotation3,
-  Scale3,
-  Transform,
-  Vec3,
-} from "./primitives.js";
+export type { Rotation3, Scale3, Transform, Vec3 } from "./primitives.js";
 export {
   DEFAULT_MATERIAL_ID,
   defaultStandardMaterialRecord,
-  migratedCylinderHeightSegments,
   migratedDirectionalLightPosition,
   migratedDirectionalLightTarget,
-  migratedPointLightDecay,
-  migratedPointLightDistance,
 } from "./material-defaults.js";
 export {
   createEmptyScene,

@@ -4,14 +4,14 @@ Last updated: 2026-12-08
 
 ## Current milestone
 
-**Milestone 2.** **M2.2 verified by the owner** (2026-12-08: car.json harness — smooth flat neon ring, navy platform, blue-grey body, near-black wheels, 8 objects). **M2.6 implemented, awaiting manual verification.** Do not start M2.7.
+**Milestone 2.** **M2.2 verified by the owner** (2026-12-08: car.json harness — smooth flat neon ring, navy platform, blue-grey body, near-black wheels, 8 objects). **M2.6 verified by the owner** (2026-12-08: manual Studio checklist passed and committed). Do not start M2.7.
 
 Plan: `decisions/0011-milestone-2-plan.md`. Patch vs rebuild: `decisions/0012-patch-versus-rebuild.md` (supersedes the rebuild rows of `0007-document-viewport-sync.md`).
 
 ## Milestone 2 checklist
 
 - [x] **M2.0** – **M2.1** – **M2.3** – **M2.5** – **M2.4** – **M2.2** (`0019-m2-2-product-showcase.md`)
-- [ ] **M2.6** id patching (`0020-m2-6-id-patching.md`) — implemented, awaiting manual verification
+- [x] **M2.6** id patching (`0020-m2-6-id-patching.md`) — verified by the owner 2026-12-08
 - [ ] **M2.7–M2.17** Editor UX
 
 ## Owner goal
@@ -24,8 +24,8 @@ Open **`examples/product-showcase/car.json`**, see full scene with correct color
 
 ## Next step
 
-Owner manual checklist in `0020-m2-6-id-patching.md` (Studio console: color, light, camera, background, rename, visibility; orbit must not jump; gizmo stays attached; `checkSync` ok). Then mark M2.6 verified. Do not start M2.7.
+M2.6 cleanup is in the worktree (`0021-m2-6-strict-v1-migration.md`): strict v1 migration, negative car-draft fixture, SceneBridge lint clean. Waiting for review. Do not start M2.7.
 
 ## Latest session
 
-`sessions/2026-12-08-s02.md`
+`sessions/2026-12-08-s04.md`

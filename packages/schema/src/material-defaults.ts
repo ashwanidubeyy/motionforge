@@ -16,9 +16,3 @@ export const defaultStandardMaterialRecord: StandardMaterial = {
 export const migratedDirectionalLightPosition = { x: 5, y: 10, z: 7 } as const;
 
 export const migratedDirectionalLightTarget = { x: 0, y: 0, z: 0 } as const;
-
-export const migratedPointLightDistance = 0;
-
-export const migratedPointLightDecay = 2;
-
-export const migratedCylinderHeightSegments = 1;

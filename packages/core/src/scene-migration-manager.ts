@@ -1,9 +1,5 @@
 import { SCHEMA_VERSION } from "@motionforge/schema";
-import {
-  coreErr,
-  coreOk,
-  type CoreResult,
-} from "./results.js";
+import { coreErr, coreOk, type CoreResult } from "./results.js";
 
 export type SceneMigrationStep = {
   fromVersion: number;
@@ -11,8 +7,34 @@ export type SceneMigrationStep = {
   migrate: (document: unknown) => unknown;
 };
 
+function isMigrationFailure(
+  value: unknown,
+): value is { ok: false; errors: { path: string; message: string }[] } {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+  const record = value as Record<string, unknown>;
+  if (record.ok !== false || !Array.isArray(record.errors)) {
+    return false;
+  }
+  if ("schemaVersion" in record) {
+    return false;
+  }
+  return record.errors.every((error: unknown) => {
+    if (error === null || typeof error !== "object") {
+      return false;
+    }
+    const issue = error as Record<string, unknown>;
+    return typeof issue.path === "string" && typeof issue.message === "string";
+  });
+}
+
 function readSchemaVersion(document: unknown): number | null {
-  if (document === null || typeof document !== "object" || Array.isArray(document)) {
+  if (
+    document === null ||
+    typeof document !== "object" ||
+    Array.isArray(document)
+  ) {
     return null;
   }
   const versionValue = (document as Record<string, unknown>).schemaVersion;
@@ -83,7 +105,11 @@ export class SceneMigrationManager {
           },
         ]);
       }
-      current = step.migrate(current);
+      const migrated = step.migrate(current);
+      if (isMigrationFailure(migrated)) {
+        return coreErr(migrated.errors);
+      }
+      current = migrated;
       currentVersion = step.toVersion;
     }
 

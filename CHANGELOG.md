@@ -4,7 +4,8 @@
 
 ### Milestone 2
 
-- **M2.6** Id-level viewport patches for name, visibility, geometry, materials, lights, document camera, and background (`0020-m2-6-id-patching.md`, `0012-patch-versus-rebuild.md`). Full rebuild only for document replace, WebGL context restore, or a document that shares no object ids. KI-012 closed. Awaiting owner manual verification.
+- **M2.6 cleanup** Strict v1→v2 migration only. `scene.v1-export.json` is a real Milestone 1 Studio export (box and sphere, no materials). The old car draft is `invalid-v1-car-draft.json` and deserialize rejects it at `lights.light-blue.type`. SceneBridge exhaustive-deps warning cleared. KI-015, KI-016 (`0021-m2-6-strict-v1-migration.md`).
+- **M2.6** Id-level viewport patches for name, visibility, geometry, materials, lights, document camera, and background (`0020-m2-6-id-patching.md`, `0012-patch-versus-rebuild.md`). Full rebuild only for document replace, WebGL context restore, or a document that shares no object ids. KI-012 closed. Owner manual verification passed 2026-12-08.
 - **M2.2** Product showcase v1/v2 fixtures, palette materials in `car.json`, core/runtime acceptance tests (`0019-m2-2-product-showcase.md`). Harness follow-up: neon torus `tubularSegments: 64` (ring) / `radialSegments: 12` (tube); lowered-metalness palette; KI-014; torus segment regression test. Owner verified the harness render 2026-12-08.
 - **M2.4** Runtime `materialId` registry, sharing, ref-count, patch APIs (`0018-m2-4-runtime-materials.md`).
 - **M2.5** Runtime point/spot lights (`0017-m2-5-runtime-lights.md`); full migrated car builds in viewport.

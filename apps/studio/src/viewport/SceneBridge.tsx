@@ -161,7 +161,10 @@ export function SceneBridge() {
   }, [bridge.handle]);
 
   useEffect(() => {
-    handleRef.current = bridge.handle;
+    // bridge.handle is copied into handleRef by the effect above. This
+    // subscription must not depend on bridge.handle: re-running it resets the
+    // synced document from the store. Cleanup only unsubscribes. It does not
+    // dispose the handle (disposing here left an empty viewport under StrictMode).
     syncedDocumentRef.current = useSceneStore.getState().document;
     editorCameraEpochRef.current = useSceneStore.getState().editorCameraEpoch;
 

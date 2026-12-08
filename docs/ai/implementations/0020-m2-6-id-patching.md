@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 Milestone / task: M2.6
-Status: partial (code and automated tests done; owner manual checklist not run)
+Status: complete — owner manual verification passed and committed 2026-12-08
 
 ## Objective
 
@@ -93,18 +93,11 @@ After the lifecycle test was updated to expect a rebuild (the first full run fai
 - `pnpm --filter @motionforge/studio build` → `tsc --noEmit` then vite, `✓ built in 1.15s`
 - `grep -r __motionforgeDev apps/studio/dist` → no matches (exit 1)
 
-Manual check: not run. The agent cannot see the screen. Owner checklist is under Incomplete.
+Manual check: owner reported 2026-12-08 that the Studio checklist passed and the M2.6 commit is in git. The agent did not see the screen.
 
 ## Incomplete / TODO
 
-Owner, in Studio, open `examples/product-showcase/car.json`. In the console:
-
-1. `setMaterialColor` on the neon material, `moveLight` on a point light, `setLightIntensity`, `setCameraFov`, `setBackground`, `renameObject`, and `setObjectVisible` on a wheel. Each change must appear immediately without moving the mouse.
-2. Orbit first, then edit. The editor camera must not jump.
-3. Select the car body, toggle its visibility and rename it. The gizmo must stay attached.
-4. `checkSync` must be ok after each call. Idle CPU stays low. The console stays clean.
-
-Do not start M2.7 until that checklist is confirmed.
+Owner checklist confirmed 2026-12-08. The loose v1 path described above was removed in `0021-m2-6-strict-v1-migration.md`.
 
 ## Related docs (decisions, earlier implementations)
 

@@ -2,7 +2,7 @@
 
 Date: 2026-12-07 (updated 2026-12-08 — harness owner check)
 Milestone / task: M2.2
-Status: complete
+Status: complete. The v1 fixture note below is superseded for the file at `scene.v1-export.json` by `0021-m2-6-strict-v1-migration.md` (2026-12-08): that path is now a real Milestone 1 Studio export, and the car draft lives at `invalid-v1-car-draft.json`.
 
 ## Objective
 

@@ -1,6 +1,6 @@
 # Known issues
 
-Last updated: 2026-12-08 (M2.6)
+Last updated: 2026-12-08 (M2.6 cleanup)
 
 ## Open
 
@@ -28,6 +28,14 @@ Last updated: 2026-12-08 (M2.6)
 
 - **`eslint-plugin-react@7.37.5`** peer requires `eslint` `^9.7` max. Studio uses **`eslint-plugin-react-hooks@7.1.1`** only until a React plugin supports ESLint 10.
 
+### KI-015 — `THREE.Clock` deprecation warning
+
+- `three@0.187.0` marks `Clock` `@deprecated since r183` (`node_modules/three/src/core/Clock.js`). `@react-three/fiber@9.8.2` still constructs it (`new THREE.Clock()` in its events bundle). MotionForge code does not construct `Clock`. The console warning comes from that dependency. A future 3D-stack upgrade (`three` / `@react-three/fiber`) that uses `THREE.Timer` removes it. Do not patch `node_modules`.
+
+### KI-016 — 404 for `/favicon.ico` on page load
+
+- Studio `apps/studio/index.html` has no favicon link, and there is no `public/favicon.ico`. The browser requests the default icon. `curl` against the running Studio dev server returned **404** for `http://localhost:5173/favicon.ico` (Vite `server.port` 5173). The runtime harness on port 5174 returns the same 404 for `http://localhost:5174/favicon.ico`. Owner should confirm this is the URL shown in DevTools.
+
 ### KI-014 — Metallic materials look dark without an environment map
 
 - `MeshStandardMaterial` with moderate/high **metalness** needs an environment map (or strong fill) to read clearly; the runtime harness and Studio build scenes with lights only. Showcase palette was lowered for M2.2 owner check (`0019-m2-2-product-showcase.md`). **Scene environment / IBL settings** are a later milestone; not a runtime build bug.
@@ -36,7 +44,7 @@ Last updated: 2026-12-08 (M2.6)
 
 ### KI-012 — Settings/camera/light edits still full-rebuild the viewport (resolved 2026-12-08, M2.6)
 
-- Non-replace edits patch the existing `SceneHandle` by id (`0012-patch-versus-rebuild.md`, `0020-m2-6-id-patching.md`). Proven by `apps/studio/src/viewport/scene-sync/id-patch.test.ts`: "patches each non-replace edit without calling buildScene again" and "matches a fresh build after a seeded sequence of valid edits". A thrown patch still rebuilds from the current document. Owner visual checklist for M2.6 is still open; that does not leave this rebuild gap open.
+- Non-replace edits patch the existing `SceneHandle` by id (`0012-patch-versus-rebuild.md`, `0020-m2-6-id-patching.md`). Proven by `apps/studio/src/viewport/scene-sync/id-patch.test.ts`: "patches each non-replace edit without calling buildScene again" and "matches a fresh build after a seeded sequence of valid edits". A thrown patch still rebuilds from the current document. Owner visual checklist passed 2026-12-08.
 
 ### KI-001 — Node vs vitest / nanoid `engines` (resolved 2026-12-07)
 

@@ -103,9 +103,7 @@ describe("serializeScene and deserializeScene", () => {
     };
 
     const serialized = serializeScene(document);
-    const deserialized = deserializeScene(
-      serialized.ok ? serialized.data : "",
-    );
+    const deserialized = deserializeScene(serialized.ok ? serialized.data : "");
     expect(deserialized.ok).toBe(true);
     if (!deserialized.ok) {
       return;
@@ -183,34 +181,37 @@ describe("SceneMigrationManager via deserializeScene", () => {
       expect(directional.position).toEqual({ x: 5, y: 10, z: 7 });
     }
     expect(result.data.metadata.updatedAt).toBe(
-      (
-        sceneWithPrimitivesFixture as { metadata: { updatedAt: string } }
-      ).metadata.updatedAt,
+      (sceneWithPrimitivesFixture as { metadata: { updatedAt: string } })
+        .metadata.updatedAt,
     );
   });
 
-  it("migrates the product showcase v1 export (cylinder, torus, point lights)", () => {
-    const carPath = join(
+  it("migrates the real Milestone 1 studio export through the strict v1 path", () => {
+    const exportPath = join(
       fileURLToPath(new URL(".", import.meta.url)),
       "../../../../examples/product-showcase/scene.v1-export.json",
     );
-    const json = readFileSync(carPath, "utf8");
+    const json = readFileSync(exportPath, "utf8");
     const result = deserializeScene(json);
     expect(result.ok).toBe(true);
     if (!result.ok) {
       return;
     }
     expect(result.data.schemaVersion).toBe(2);
-    expect(result.data.objects.platform?.type).toBe("mesh");
-    if (result.data.objects.platform?.type === "mesh") {
-      expect(result.data.objects.platform.geometry.type).toBe("cylinder");
-      expect(result.data.objects.platform.materialId).toBeDefined();
+    for (const object of Object.values(result.data.objects)) {
+      expect(object.type).toBe("mesh");
+      if (object.type === "mesh") {
+        expect(["box", "sphere", "plane"]).toContain(object.geometry.type);
+        expect(object.materialId).toBe("material-default");
+      }
     }
-    const pointBlue = result.data.lights["light-blue"];
-    expect(pointBlue?.type).toBe("point");
-    if (pointBlue?.type === "point") {
-      expect(pointBlue.distance).toBe(0);
-      expect(pointBlue.decay).toBe(2);
+    const directional = Object.values(result.data.lights).find(
+      (light) => light.type === "directional",
+    );
+    expect(directional?.type).toBe("directional");
+    if (directional?.type === "directional") {
+      expect(directional.position).toEqual({ x: 5, y: 10, z: 7 });
+      expect(directional.target).toEqual({ x: 0, y: 0, z: 0 });
     }
   });
 
@@ -263,7 +264,9 @@ describe("SceneMigrationManager via deserializeScene", () => {
       return;
     }
     expect(
-      result.errors.some((issue) => issue.message.includes("No migration path")),
+      result.errors.some((issue) =>
+        issue.message.includes("No migration path"),
+      ),
     ).toBe(true);
   });
 

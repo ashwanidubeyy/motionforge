@@ -1,305 +1,89 @@
 {
-  "schemaVersion": 1,
-  "metadata": {
-    "id": "22222222-2222-4222-8222-222222222222",
-    "name": "Neon Product Showcase",
-    "createdAt": "2026-12-07T00:00:00.000Z",
-    "updatedAt": "2026-12-07T00:00:00.000Z"
-  },
-  "settings": {
-    "backgroundColor": "#080b16"
-  },
-  "activeCameraId": "camera-main",
+  "activeCameraId": "52e480ec-5ef2-4eca-a7b5-3375c19200cd",
   "assetManifest": [],
   "cameras": {
-    "camera-main": {
-      "id": "camera-main",
-      "type": "perspective",
-      "fov": 40,
-      "near": 0.1,
+    "52e480ec-5ef2-4eca-a7b5-3375c19200cd": {
       "far": 1000,
+      "fov": 50,
+      "id": "52e480ec-5ef2-4eca-a7b5-3375c19200cd",
+      "near": 0.1,
       "position": {
-        "x": 7,
-        "y": 5,
-        "z": 9
+        "x": 4,
+        "y": 3,
+        "z": 6
       },
       "target": {
         "x": 0,
-        "y": 1,
+        "y": 0,
         "z": 0
-      }
+      },
+      "type": "perspective"
     }
   },
   "lights": {
-    "light-ambient": {
-      "id": "light-ambient",
-      "type": "ambient",
+    "975e155e-bbc7-4bd5-911d-b6ec01dfac6b": {
       "color": "#ffffff",
-      "intensity": 0.5
+      "id": "975e155e-bbc7-4bd5-911d-b6ec01dfac6b",
+      "intensity": 1,
+      "type": "directional"
     },
-    "light-key": {
-      "id": "light-key",
-      "type": "directional",
+    "d2da2483-f12a-4ceb-8e78-ba7ed41a450d": {
       "color": "#ffffff",
-      "intensity": 2
-    },
-    "light-blue": {
-      "id": "light-blue",
-      "type": "point",
-      "color": "#176bff",
-      "intensity": 35,
-      "position": {
-        "x": -4,
-        "y": 3,
-        "z": 2
-      }
-    },
-    "light-purple": {
-      "id": "light-purple",
-      "type": "point",
-      "color": "#a020f0",
-      "intensity": 30,
-      "position": {
-        "x": 4,
-        "y": 2,
-        "z": -3
-      }
+      "id": "d2da2483-f12a-4ceb-8e78-ba7ed41a450d",
+      "intensity": 0.4,
+      "type": "ambient"
     }
+  },
+  "metadata": {
+    "createdAt": "2026-12-07T12:56:38.921Z",
+    "id": "097d1c1a-ba8a-44e1-ba5d-d5f75b957b44",
+    "name": "Untitled Scene",
+    "updatedAt": "2026-12-07T12:58:03.832Z"
   },
   "objects": {
-    "platform": {
-      "id": "platform",
-      "name": "Display Platform",
-      "type": "mesh",
-      "visible": true,
-      "parentId": null,
+    "563c52db-1c9c-4c36-8b27-a5af888aa387": {
       "geometry": {
-        "type": "cylinder",
-        "radiusTop": 3,
-        "radiusBottom": 3,
-        "height": 0.3,
-        "radialSegments": 64
-      },
-      "transform": {
-        "position": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "car-body": {
-      "id": "car-body",
-      "name": "Car Body",
-      "type": "mesh",
-      "visible": true,
-      "parentId": null,
-      "geometry": {
+        "depth": 1,
+        "height": 1,
         "type": "box",
-        "width": 3.5,
-        "height": 0.65,
-        "depth": 1.5
+        "width": 1
       },
-      "transform": {
-        "position": {
-          "x": 0,
-          "y": 1,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0.2,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "car-cabin": {
-      "id": "car-cabin",
-      "name": "Car Cabin",
-      "type": "mesh",
-      "visible": true,
-      "parentId": "car-body",
-      "geometry": {
-        "type": "box",
-        "width": 1.7,
-        "height": 0.7,
-        "depth": 1.2
-      },
-      "transform": {
-        "position": {
-          "x": 0,
-          "y": 0.65,
-          "z": 0
-        },
-        "rotation": {
-          "x": 0,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "wheel-front-left": {
-      "id": "wheel-front-left",
-      "name": "Front Left Wheel",
-      "type": "mesh",
-      "visible": true,
-      "parentId": "car-body",
-      "geometry": {
-        "type": "cylinder",
-        "radiusTop": 0.38,
-        "radiusBottom": 0.38,
-        "height": 0.22,
-        "radialSegments": 32
-      },
-      "transform": {
-        "position": {
-          "x": -1,
-          "y": -0.35,
-          "z": 0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "wheel-front-right": {
-      "id": "wheel-front-right",
-      "name": "Front Right Wheel",
-      "type": "mesh",
-      "visible": true,
-      "parentId": "car-body",
-      "geometry": {
-        "type": "cylinder",
-        "radiusTop": 0.38,
-        "radiusBottom": 0.38,
-        "height": 0.22,
-        "radialSegments": 32
-      },
-      "transform": {
-        "position": {
-          "x": -1,
-          "y": -0.35,
-          "z": -0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "wheel-rear-left": {
-      "id": "wheel-rear-left",
-      "name": "Rear Left Wheel",
-      "type": "mesh",
-      "visible": true,
-      "parentId": "car-body",
-      "geometry": {
-        "type": "cylinder",
-        "radiusTop": 0.38,
-        "radiusBottom": 0.38,
-        "height": 0.22,
-        "radialSegments": 32
-      },
-      "transform": {
-        "position": {
-          "x": 1,
-          "y": -0.35,
-          "z": 0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "wheel-rear-right": {
-      "id": "wheel-rear-right",
-      "name": "Rear Right Wheel",
-      "type": "mesh",
-      "visible": true,
-      "parentId": "car-body",
-      "geometry": {
-        "type": "cylinder",
-        "radiusTop": 0.38,
-        "radiusBottom": 0.38,
-        "height": 0.22,
-        "radialSegments": 32
-      },
-      "transform": {
-        "position": {
-          "x": 1,
-          "y": -0.35,
-          "z": -0.78
-        },
-        "rotation": {
-          "x": 1.5708,
-          "y": 0,
-          "z": 0
-        },
-        "scale": {
-          "x": 1,
-          "y": 1,
-          "z": 1
-        }
-      }
-    },
-    "neon-ring": {
-      "id": "neon-ring",
-      "name": "Neon Ring",
-      "type": "mesh",
-      "visible": true,
+      "id": "563c52db-1c9c-4c36-8b27-a5af888aa387",
+      "name": "Cube",
       "parentId": null,
-      "geometry": {
-        "type": "torus",
-        "radius": 3.8,
-        "tube": 0.035,
-        "radialSegments": 64,
-        "tubularSegments": 12
-      },
       "transform": {
         "position": {
           "x": 0,
-          "y": 0.3,
+          "y": 0.7802087595613232,
           "z": 0
+        },
+        "rotation": {
+          "x": -3.054029697201866,
+          "y": -0.7460841036781801,
+          "z": 2.625781934634565
+        },
+        "scale": {
+          "x": 1,
+          "y": 2.7909266052226966,
+          "z": 2.292651234025908
+        }
+      },
+      "type": "mesh",
+      "visible": true
+    },
+    "63393e48-005e-42fb-9a84-9bd012f3c9a2": {
+      "geometry": {
+        "radius": 0.5,
+        "type": "sphere"
+      },
+      "id": "63393e48-005e-42fb-9a84-9bd012f3c9a2",
+      "name": "Sphere",
+      "parentId": null,
+      "transform": {
+        "position": {
+          "x": 2.782030013072855,
+          "y": 1.5601301041667082,
+          "z": 4.221015596931762
         },
         "rotation": {
           "x": 0,
@@ -311,8 +95,17 @@
           "y": 1,
           "z": 1
         }
-      }
+      },
+      "type": "mesh",
+      "visible": true
     }
   },
-  "rootIds": ["platform", "car-body", "neon-ring"]
+  "rootIds": [
+    "63393e48-005e-42fb-9a84-9bd012f3c9a2",
+    "563c52db-1c9c-4c36-8b27-a5af888aa387"
+  ],
+  "schemaVersion": 1,
+  "settings": {
+    "backgroundColor": "#1a1a1a"
+  }
 }
