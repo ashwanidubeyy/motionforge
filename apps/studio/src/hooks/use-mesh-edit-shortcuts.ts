@@ -1,5 +1,9 @@
 import { useEffect } from "react";
 import { canEnterMeshEdit, toggleMeshEditMode } from "../actions/mesh-edit";
+import {
+  commitMeshEditDeleteSelection,
+  commitMeshEditExtrudeFaces,
+} from "../actions/mesh-edit-ops";
 import type { MeshEditSelectionMode } from "../mesh-edit/mesh-edit-topology";
 import { useMeshEditStore } from "../stores/mesh-edit-store";
 
@@ -29,6 +33,20 @@ export function useMeshEditShortcuts(): void {
         event.preventDefault();
         useMeshEditStore.getState().setSelectionMode(mode);
         return;
+      }
+      if (useMeshEditStore.getState().active) {
+        if (event.key === "e" || event.key === "E") {
+          if (useMeshEditStore.getState().selectionMode === "face") {
+            event.preventDefault();
+            commitMeshEditExtrudeFaces();
+            return;
+          }
+        }
+        if (event.key === "Backspace" || event.key === "Delete") {
+          event.preventDefault();
+          commitMeshEditDeleteSelection();
+          return;
+        }
       }
       if (event.key !== "Tab") {
         return;

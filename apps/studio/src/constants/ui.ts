@@ -319,13 +319,15 @@ export const UI = {
     meshEditSection: "Mesh edit",
     meshEditModeLabel: (mode: "vertex" | "edge" | "face") => {
       if (mode === "edge") {
-        return "Edge selection. Click near an edge in the viewport.";
+        return "Edge selection. Delete removes triangles on the selected edges.";
       }
       if (mode === "face") {
-        return "Face selection. Click a triangle on the mesh.";
+        return "Face selection. Extrude or Delete in this panel, or press E / Backspace.";
       }
-      return "Vertex selection. Arrow keys move selected vertices in toolbar Move mode.";
+      return "Vertex selection. Arrow keys move selected vertices in Move mode. Delete removes incident triangles.";
     },
+    meshEditExtrude: "Extrude faces",
+    meshEditDelete: "Delete selection",
     meshEditSelectionCount: (
       mode: "vertex" | "edge" | "face",
       count: number,

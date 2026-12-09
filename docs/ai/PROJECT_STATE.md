@@ -22,7 +22,7 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. MVP **M6**: extrude, delete geometry, vertex drag gizmo (`0049` edge/face select done).
+1. MVP **M6**: vertex drag gizmo (`0050` extrude + delete done).
 2. MVP **M7**: texture upload, opacity, HDRI/shadows in Studio.
 3. MVP **M5** Studio GLB workflow + **M5.6** / **M4.8** acceptance.
 
@@ -34,6 +34,7 @@ Last updated: 2026-12-09
 
 | Doc | Topic |
 | --- | --- |
+| `0050` | M6 mesh edit extrude + delete |
 | `0049` | M6 mesh edit edge/face selection |
 | `0048` | Release MVP v1.0 README gates |
 | `0047` | M6 mesh edit double-sided preview |

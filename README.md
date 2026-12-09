@@ -39,7 +39,8 @@ Required for v1.0 (full M6 booleans/modifiers are **not** MVP):
 - [x] Roadmap **§A** object creation (items 1, 3–10) and **§E** scene management (35–39)
 - [~] **§B** 11 Edit mode, 12 vertex select, 15 move geometry (`0045`–`0047`)
 - [x] **§B** 13 edge select, 14 face select (`0049`)
-- [ ] **§B** 16 extrude faces, 22 delete geometry, 23 mesh normals after edit
+- [x] **§B** 16 extrude faces, 22 delete geometry (`0050`)
+- [~] **§B** 23 mesh normals after edit (runtime recomputes on buffer; no explicit recalc UI)
 - [ ] **§B** Studio **GLB** import/replace aligned with M5 model path (`0039`)
 
 ### M7 MVP subset (materials & lighting)
@@ -119,14 +120,14 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 13. [x] Edge selection (`0049`)
 14. [x] Face selection (`0049`)
 15. [~] Move, rotate, and scale selected geometry (`0046` move vertices via arrows) **(MVP)**
-16. [ ] Extrude faces **(MVP)**
+16. [x] Extrude faces **(MVP)** (`0050`)
 17. [ ] Inset faces
 18. [ ] Bevel edges
 19. [ ] Loop cuts
 20. [ ] Subdivision surface modifier
 21. [ ] Merge vertices
-22. [ ] Delete selected geometry **(MVP)**
-23. [ ] Mesh smoothing and normals **(MVP)**
+22. [x] Delete selected geometry **(MVP)** (`0050`)
+23. [~] Mesh smoothing and normals **(MVP)** (buffer rebuild normals; smoothing not yet)
 
 **C. Boolean operations**
 

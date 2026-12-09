@@ -2,7 +2,7 @@ import type { MeshGeometry, Vec3 } from "@motionforge/schema";
 import { isBufferMeshGeometry } from "./bake-mesh-geometry";
 import { COINCIDENT_VERTEX_EPSILON } from "./mesh-edit-topology";
 
-function expandIndicesByCoincidentPositions(
+export function expandIndicesByCoincidentPositions(
   positions: readonly number[],
   vertexIndices: readonly number[],
 ): number[] {

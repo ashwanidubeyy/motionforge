@@ -10,6 +10,7 @@
 - **Milestone 6 (vertex move and collections)** — Buffer mesh geometry, bake on mesh edit enter, arrow nudge vertices; collections commands + hierarchy/inspector UI (`implementations/0046-mesh-vertex-move-collections.md`).
 - **Milestone 6 (mesh edit preview)** — Double-sided viewport material while mesh edit is active (`implementations/0047-mesh-edit-double-sided-preview.md`).
 - **Milestone 6 (mesh edit edge/face)** — Vertex / Edge / Face submodes with viewport picking and overlays (`implementations/0049-mesh-edit-edge-face-selection.md`).
+- **Milestone 6 (mesh edit extrude/delete)** — Face extrude and delete by vertex, edge, or face selection (`implementations/0050-mesh-edit-extrude-delete.md`).
 
 ### Planning and docs
 
