@@ -15,10 +15,14 @@ export function canEnterMeshEdit(): boolean {
   return object?.type === "mesh" && !objectIsLocked(object);
 }
 
+export function exitMeshEditMode(): void {
+  useMeshEditStore.getState().exit();
+}
+
 export function toggleMeshEditMode(): void {
   const state = useMeshEditStore.getState();
   if (state.active) {
-    state.exit();
+    exitMeshEditMode();
     return;
   }
   const objectId = objectIdOfSelection(useSelectionStore.getState().selection);

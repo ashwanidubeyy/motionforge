@@ -8,6 +8,7 @@
 - **Milestone 6 (snap objects and pivot)** — Snap to other origins, `pivotOffset` command, inspector pivot actions, move gizmo proxy (`implementations/0044-milestone-6-snap-objects-pivot.md`).
 - **Milestone 6 (viewport multi-select and mesh edit)** — Cmd/Ctrl+click in viewport; Tab mesh edit with vertex pick overlay (`implementations/0045-viewport-multiselect-mesh-edit.md`).
 - **Milestone 6 (vertex move and collections)** — Buffer mesh geometry, bake on mesh edit enter, arrow nudge vertices; collections commands + hierarchy/inspector UI (`implementations/0046-mesh-vertex-move-collections.md`).
+- **Milestone 6 (mesh edit preview)** — Double-sided viewport material while mesh edit is active (`implementations/0047-mesh-edit-double-sided-preview.md`).
 
 ### Planning and docs
 

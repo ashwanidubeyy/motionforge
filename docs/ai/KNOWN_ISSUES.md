@@ -8,6 +8,7 @@ Last updated: 2026-12-09 (M6 mesh edit)
 
 - Entering mesh edit bakes primitives to non-indexed `buffer` geometry. Legacy saves with the pre-2026-12-09 indexed-only bake (24-vertex boxes, 4-vertex planes) are auto-healed on next mesh-edit enter; other shapes may need undo or recreate.
 - Vertex moves weld positions within `1e-5` units (coincident corners move together). Arrow nudges are mesh-local and require toolbar **Move** mode.
+- Mesh edit uses a **viewport-only** double-sided material clone; exported scenes remain single-sided.
 - No edge/face modes or gizmo yet.
 
 ### KI-017 — M3 timeline polish (not blocking M4)

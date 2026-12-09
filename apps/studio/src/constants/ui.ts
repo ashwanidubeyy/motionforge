@@ -49,7 +49,7 @@ export const UI = {
       transformArrows:
         "Arrow keys nudge the selection: Move / Rotate / Scale follow the toolbar mode. XZ on arrows; hold Alt with Up/Down for Y. Diagonals use two arrows together. Shift = larger move step.",
       meshEdit:
-        "Edit mesh vertices on the selected mesh (Tab). Cmd/Ctrl+click vertices to multi-select. Arrow keys nudge selected vertices in Move mode. Object gizmo is hidden while editing.",
+        "Edit mesh vertices on the selected mesh (Tab). Surfaces draw double-sided while editing. Cmd/Ctrl+click vertices to multi-select. Arrow keys nudge selected vertices in Move mode. Object gizmo is hidden while editing.",
       viewportMultiSelect:
         "Cmd/Ctrl+click objects in the viewport to add or remove them from the selection (same as hierarchy).",
     },
@@ -312,7 +312,7 @@ export const UI = {
     pivotCenter: "Center",
     meshEditSection: "Mesh edit",
     meshEditVertexMode:
-      "Vertex selection. Arrow keys move selected vertices in toolbar Move mode.",
+      "Vertex selection. Mesh draws double-sided here only. Arrow keys move selected vertices in toolbar Move mode.",
     meshEditSelectionCount: (count: number) =>
       `${count} vertex${count === 1 ? "" : "es"} selected`,
     geometrySection: "Geometry",

@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 6 in progress** — through `0046` vertex move + collections (`0041`–`0045`). **M5.6** / **M4.8** open. **GLB/GLTF** in `0039`. Roadmap in `decisions/0017`; checklist in `README.md`.
+**Milestone 6 in progress** — through `0047` mesh edit double-sided preview (`0041`–`0046`). **M5.6** / **M4.8** open. Roadmap in `decisions/0017`; checklist in `README.md`.
 
 ## Milestone 5 checklist
 
@@ -22,18 +22,19 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. Owner: mesh edit **arrow** vertex move + undo; **Collections** create/assign.
-2. Next M6: edge/face edit, rotate/scaled geometry, or custom primitives.
+1. Owner: mesh edit **double-sided** preview on holes; vertex move + collections smoke.
+2. Next M6: vertex **drag** gizmo, edge/face select, or custom primitives.
 3. **M5.6** / **M4.8** when ready.
 
 ## Latest session
 
-`sessions/2026-12-09-s11.md`
+`sessions/2026-12-09-s12.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0047` | M6 mesh edit double-sided preview |
 | `0046` | M6 vertex move + object collections |
 | `0045` | M6 viewport multi-select + mesh edit slice |
 | `0044` | M6 snap to objects + pivot |

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { exitMeshEditMode } from "../actions/mesh-edit";
 import { useMeshEditStore } from "../stores/mesh-edit-store";
 import { objectIdOfSelection, useSelectionStore } from "../stores/selection-store";
 import { usePlaybackStore } from "../stores/playback-store";
@@ -13,17 +14,17 @@ export function useMeshEditLifecycle(): void {
       }
       const objectId = objectIdOfSelection(state.selection);
       if (objectId !== edit.objectId) {
-        edit.exit();
+        exitMeshEditMode();
       }
     });
     const unsubscribePlayback = usePlaybackStore.subscribe((state) => {
       if (state.mode !== "editing") {
-        useMeshEditStore.getState().exit();
+        exitMeshEditMode();
       }
     });
     const unsubscribeViewport = useViewportStore.subscribe((state) => {
       if (state.viewportMode === "interactionPreview") {
-        useMeshEditStore.getState().exit();
+        exitMeshEditMode();
       }
     });
     return () => {
