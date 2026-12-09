@@ -11,6 +11,7 @@ export function operationsNeedAssetHydration(
         return true;
       case "updateMaterial":
       case "setObjectMaterial":
+      case "refreshAssets":
         return true;
       default:
         return false;

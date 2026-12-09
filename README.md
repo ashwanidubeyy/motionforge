@@ -47,8 +47,8 @@ Required for v1.0 (full M6 booleans/modifiers are **not** MVP):
 
 - [~] PBR fields in inspector (base, metal, roughness, emissive)
 - [ ] 5 opacity / transparency **(MVP)**
-- [ ] 7 normal maps — Studio assign **(MVP)** (runtime/GLB partial today)
-- [ ] 13–14 texture upload and assignment in Studio **(MVP)**
+- [x] 7 normal maps — Studio assign **(MVP)** (`0052`; runtime/GLB from `0039`)
+- [x] 13–14 texture upload and assignment in Studio **(MVP)** (`0052`)
 - [ ] 26–27 HDRI / environment in Studio **(MVP)**
 - [ ] 29 shadow controls **(MVP)**
 - [ ] 32 improved tone mapping default **(MVP)**
@@ -448,7 +448,7 @@ Studio’s dev server must be started with the `studio` package script (it wires
 - **Run** the runtime harness to load JSON in a bare Three.js page
 - **Run** unit tests across packages
 
-Not in **Release MVP v1.0** yet: full in-editor mesh tooling (extrude/face edit), texture upload UI, HDRI authoring, cloud accounts, hosted publishing, marketplace, AI assistant. See **Release MVP (v1.0)** and **Product roadmap** above.
+Not in **Release MVP v1.0** yet: HDRI authoring in Studio, opacity controls, cloud accounts, hosted publishing, marketplace, AI assistant. See **Release MVP (v1.0)** and **Product roadmap** above.
 
 ---
 

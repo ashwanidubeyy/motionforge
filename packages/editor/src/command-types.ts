@@ -2,6 +2,7 @@ import type {
   AnimationClip,
   AnimationKeyframe,
   AnimationTrack,
+  AssetManifestEntry,
   ClipLoopMode,
   GroupObject,
   MeshGeometry,
@@ -141,6 +142,17 @@ export type AddMaterialAndAssignCommand = Stamped & {
   objectId: string;
   beforeMaterialId: string;
   material: StandardMaterial;
+};
+
+export type UpsertAssetManifestEntryCommand = Stamped & {
+  type: "upsertAssetManifestEntry";
+  before: AssetManifestEntry | null;
+  after: AssetManifestEntry;
+};
+
+export type RemoveAssetManifestEntryCommand = Stamped & {
+  type: "removeAssetManifestEntry";
+  entry: AssetManifestEntry;
 };
 
 export type SetCameraCommand = Stamped & {
@@ -327,6 +339,8 @@ export type EditorCommand =
   | DuplicateObjectsCommand
   | SetMaterialCommand
   | AddMaterialAndAssignCommand
+  | UpsertAssetManifestEntryCommand
+  | RemoveAssetManifestEntryCommand
   | SetCameraCommand
   | SetParentCommand
   | SetVisibleCommand

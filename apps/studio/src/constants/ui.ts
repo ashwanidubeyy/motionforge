@@ -135,6 +135,11 @@ export const UI = {
         emissiveIntensity: "Brightness multiplier for emissive color.",
         roughness: "0 = mirror-like, 1 = fully rough.",
         metalness: "0 = dielectric, 1 = metal.",
+        textureBaseMap: "Image for diffuse / base color (sRGB).",
+        textureRoughnessMap: "Grayscale roughness map (linear).",
+        textureMetalnessMap:
+          "Grayscale only (white = metal). A color photo here makes the surface look flat gray without HDRI.",
+        textureNormalMap: "Tangent-space normal map (linear).",
       },
       light: {
         color: "Light color tint (#RRGGBB).",
@@ -360,7 +365,14 @@ export const UI = {
       emissiveIntensity: "Emissive intensity",
       roughness: "Roughness",
       metalness: "Metalness",
+      baseMap: "Base color map",
+      roughnessMap: "Roughness map",
+      metalnessMap: "Metalness map",
+      normalMap: "Normal map",
     },
+    textureMapUpload: "Upload",
+    textureMapClear: "Clear",
+    textureMapAccept: "image/png,image/jpeg,image/webp",
     light: {
       color: "Color",
       intensity: "Intensity",

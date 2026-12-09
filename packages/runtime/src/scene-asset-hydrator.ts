@@ -1,5 +1,11 @@
 import type { SceneDocument, StandardMaterial } from "@motionforge/schema";
-import { MeshStandardMaterial, type Object3D, type Texture } from "three";
+import {
+  LinearSRGBColorSpace,
+  MeshStandardMaterial,
+  SRGBColorSpace,
+  type Object3D,
+  type Texture,
+} from "three";
 import { TextureLoader } from "three";
 import type { BuildSceneError } from "./build-results.js";
 import { disposeObject3DDeep } from "./dispose-object3d.js";
@@ -7,10 +13,17 @@ import { loadGltfModelFromUri } from "./gltf-model-loader.js";
 import { resolveDocumentAssetUri } from "./resolve-scene-asset-uri.js";
 import { RuntimeSceneHandle } from "./scene-handle.js";
 
+export type ResolveDocumentAssetUri = (
+  document: SceneDocument,
+  assetId: string,
+  baseUrl?: string,
+) => string | undefined;
+
 export type HydrateSceneAssetsOptions = {
   baseUrl?: string;
   loadTexture?: (uri: string) => Promise<Texture>;
   loadGltf?: (uri: string) => Promise<Object3D>;
+  resolveAssetUri?: ResolveDocumentAssetUri;
 };
 
 export type HydrateSceneAssetsResult =
@@ -26,12 +39,32 @@ type MaterialMapField =
 const MATERIAL_ASSET_FIELDS: Array<{
   assetField: keyof StandardMaterial;
   textureField: MaterialMapField;
+  colorSpace: typeof SRGBColorSpace | typeof LinearSRGBColorSpace;
 }> = [
-  { assetField: "mapAssetId", textureField: "map" },
-  { assetField: "roughnessMapAssetId", textureField: "roughnessMap" },
-  { assetField: "metalnessMapAssetId", textureField: "metalnessMap" },
-  { assetField: "normalMapAssetId", textureField: "normalMap" },
+  { assetField: "mapAssetId", textureField: "map", colorSpace: SRGBColorSpace },
+  {
+    assetField: "roughnessMapAssetId",
+    textureField: "roughnessMap",
+    colorSpace: LinearSRGBColorSpace,
+  },
+  {
+    assetField: "metalnessMapAssetId",
+    textureField: "metalnessMap",
+    colorSpace: LinearSRGBColorSpace,
+  },
+  {
+    assetField: "normalMapAssetId",
+    textureField: "normalMap",
+    colorSpace: LinearSRGBColorSpace,
+  },
 ];
+
+function applyTextureColorSpace(
+  texture: Texture,
+  colorSpace: typeof SRGBColorSpace | typeof LinearSRGBColorSpace,
+): void {
+  texture.colorSpace = colorSpace;
+}
 
 const textureLoader = new TextureLoader();
 
@@ -76,25 +109,28 @@ export class SceneAssetHydrationController {
         return loaded.root;
       });
 
+    const resolveAsset =
+      options.resolveAssetUri ??
+      ((doc, assetId, baseUrl) =>
+        resolveDocumentAssetUri(doc, assetId, baseUrl));
+
     await Promise.all(
       Object.values(document.materials).map(async (material) => {
         if (generation !== this.generation) {
           return;
         }
-        const registryMaterial = registry.getMaterial(material.id);
-        if (!(registryMaterial instanceof MeshStandardMaterial)) {
+        const registryMaterial =
+          registry.resolveStandardMaterialForHydration(material.id);
+        if (registryMaterial === undefined) {
           return;
         }
         for (const mapping of MATERIAL_ASSET_FIELDS) {
           const assetId = material[mapping.assetField];
           if (typeof assetId !== "string" || assetId.length === 0) {
+            registryMaterial[mapping.textureField] = null;
             continue;
           }
-          const uri = resolveDocumentAssetUri(
-            document,
-            assetId,
-            options.baseUrl,
-          );
+          const uri = resolveAsset(document, assetId, options.baseUrl);
           if (uri === undefined) {
             errors.push({
               path: `materials.${material.id}.${mapping.assetField}`,
@@ -107,8 +143,13 @@ export class SceneAssetHydrationController {
             if (generation !== this.generation) {
               return;
             }
+            applyTextureColorSpace(texture, mapping.colorSpace);
             registryMaterial[mapping.textureField] = texture;
+            registryMaterial.needsUpdate = true;
           } catch (error) {
+            if (generation !== this.generation) {
+              return;
+            }
             errors.push({
               path: `materials.${material.id}.${mapping.assetField}`,
               message:
@@ -118,6 +159,7 @@ export class SceneAssetHydrationController {
             });
           }
         }
+        handle.syncMaterialTextureMaps(material.id);
       }),
     );
 
@@ -136,7 +178,7 @@ export class SceneAssetHydrationController {
         ) {
           return;
         }
-        const uri = resolveDocumentAssetUri(
+        const uri = resolveAsset(
           document,
           objectEntry.assetId,
           options.baseUrl,

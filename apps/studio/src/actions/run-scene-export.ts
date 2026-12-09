@@ -1,5 +1,6 @@
 import { serializeScene } from "@motionforge/core";
 import type { SceneDocument } from "@motionforge/schema";
+import { collectStudioTextureExportPayloads } from "../assets/uploaded-texture-registry";
 import { MOTIONFORGE_EXPORT_PATH } from "../constants/motionforge-export";
 
 export type RunSceneExportResult =
@@ -26,10 +27,14 @@ export async function runSceneExport(
   if (!serialized.ok) {
     return { ok: false, errors: serialized.errors };
   }
+  const studioTextureAssets = collectStudioTextureExportPayloads(document);
   const response = await fetch(MOTIONFORGE_EXPORT_PATH, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ sceneJson: serialized.data }),
+    body: JSON.stringify({
+      sceneJson: serialized.data,
+      studioTextureAssets,
+    }),
   });
   if (!response.ok) {
     const message = await response.text();

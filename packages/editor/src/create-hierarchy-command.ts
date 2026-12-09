@@ -37,7 +37,7 @@ export function createUngroupObjectsCommand(
     parentIdAfter: group.parentId,
   }));
   const rootIdsBefore = [...document.rootIds];
-  let rootIdsAfter = rootIdsBefore.filter((rootId) => rootId !== groupId);
+  const rootIdsAfter = rootIdsBefore.filter((rootId) => rootId !== groupId);
   if (group.parentId === null) {
     for (const child of childUpdates) {
       if (child.parentIdAfter === null && !rootIdsAfter.includes(child.id)) {

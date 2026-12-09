@@ -29,6 +29,10 @@ export function commandTargetKey(command: EditorCommand): string | null {
         : `setMaterial:fields:${command.materialId}`;
     case "addMaterialAndAssign":
       return `addMaterialAndAssign:${command.objectId}`;
+    case "upsertAssetManifestEntry":
+      return `upsertAssetManifestEntry:${command.after.id}`;
+    case "removeAssetManifestEntry":
+      return `removeAssetManifestEntry:${command.entry.id}`;
     case "setCamera":
       return `setCamera:${command.cameraId}`;
     case "setParent":
@@ -92,9 +96,7 @@ export function isNoOp(command: EditorCommand): boolean {
     case "applyObjectTransforms":
     case "setPivotOffset":
     case "addCollection":
-    case "renameCollection":
     case "deleteCollection":
-    case "setObjectCollection":
       return false;
     case "setTransform":
       return samePayload(command.before, command.after);
@@ -105,6 +107,10 @@ export function isNoOp(command: EditorCommand): boolean {
         ? command.before === command.after
         : samePayload(command.before, command.after);
     case "addMaterialAndAssign":
+      return false;
+    case "upsertAssetManifestEntry":
+      return samePayload(command.before, command.after);
+    case "removeAssetManifestEntry":
       return false;
     case "setCamera":
       return (

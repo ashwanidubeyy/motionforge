@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http";
 import { deserializeScene } from "@motionforge/core";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { zipSync } from "fflate";
 import type { Connect, Plugin } from "vite";
@@ -12,6 +12,45 @@ async function readBody(req: IncomingMessage): Promise<string> {
     chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
   }
   return Buffer.concat(chunks).toString("utf8");
+}
+
+type StudioTextureAssetPayload = {
+  assetId: string;
+  portableUri: string;
+  fileName: string;
+  base64: string;
+};
+
+function absolutePathForPortableUri(
+  stagingRoot: string,
+  portableUri: string,
+): string {
+  const normalized = portableUri.replaceAll("\\", "/");
+  const relative = normalized.startsWith("./")
+    ? normalized.slice(2)
+    : normalized;
+  return path.join(stagingRoot, relative);
+}
+
+async function stageStudioTextureAssets(
+  projectRoot: string,
+  assets: StudioTextureAssetPayload[],
+): Promise<string> {
+  const stagingRoot = path.join(
+    projectRoot,
+    ".motionforge-export-staging",
+    `${Date.now()}`,
+  );
+  await mkdir(stagingRoot, { recursive: true });
+  for (const asset of assets) {
+    const absolute = absolutePathForPortableUri(
+      stagingRoot,
+      asset.portableUri,
+    );
+    await mkdir(path.dirname(absolute), { recursive: true });
+    await writeFile(absolute, Buffer.from(asset.base64, "base64"));
+  }
+  return stagingRoot;
 }
 
 function requestPathname(url: string | undefined): string {
@@ -61,7 +100,10 @@ export function createMotionforgeExportHandler(
     }
     try {
       const body = await readBody(req);
-      const payload = JSON.parse(body) as { sceneJson?: string };
+      const payload = JSON.parse(body) as {
+        sceneJson?: string;
+        studioTextureAssets?: StudioTextureAssetPayload[];
+      };
       if (typeof payload.sceneJson !== "string") {
         res.statusCode = 400;
         res.end("Missing sceneJson");
@@ -83,10 +125,15 @@ export function createMotionforgeExportHandler(
         `${Date.now()}`,
       );
       const { exportStandaloneWeb } = await import("@motionforge/exporter");
+      const studioAssets = payload.studioTextureAssets ?? [];
+      const assetProjectRoot =
+        studioAssets.length > 0
+          ? await stageStudioTextureAssets(projectRoot, studioAssets)
+          : projectRoot;
       const exported = await exportStandaloneWeb({
         document: deserialized.data,
         outputDir,
-        projectRoot,
+        projectRoot: assetProjectRoot,
       });
       if (!exported.ok) {
         res.statusCode = 400;

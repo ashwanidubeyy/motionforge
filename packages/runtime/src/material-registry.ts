@@ -23,6 +23,16 @@ function applyStandardMaterial(
   target.metalness = source.metalness;
 }
 
+export function applyTextureMaps(
+  source: MeshStandardMaterial,
+  target: MeshStandardMaterial,
+): void {
+  target.map = source.map;
+  target.roughnessMap = source.roughnessMap;
+  target.metalnessMap = source.metalnessMap;
+  target.normalMap = source.normalMap;
+}
+
 function createMeshStandardMaterial(source: StandardMaterial): MeshStandardMaterial {
   return new MeshStandardMaterial({
     color: new Color(source.color),
@@ -81,6 +91,24 @@ export class MaterialRegistry {
 
   getMaterial(materialId: string): Material | undefined {
     return this.entries.get(materialId)?.material;
+  }
+
+  resolveStandardMaterialForHydration(
+    materialId: string,
+  ): MeshStandardMaterial | undefined {
+    const definition = this.definitions[materialId];
+    if (definition === undefined) {
+      return undefined;
+    }
+    let entry = this.entries.get(materialId);
+    if (entry === undefined) {
+      entry = {
+        material: createMeshStandardMaterial(definition),
+        refCount: 0,
+      };
+      this.entries.set(materialId, entry);
+    }
+    return entry.material;
   }
 
   disposeAll(): void {

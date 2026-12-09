@@ -34,6 +34,10 @@ import { applyOperations } from "./scene-sync/apply-operations";
 import { syncSceneAttachments } from "./scene-attachment-sync";
 import { setActiveSceneHandle } from "./scene-bridge-registry";
 import { rebuildSelectionOutline } from "./selection-outline-registry";
+import {
+  restoreUploadedTexturesForDocument,
+  studioResolveAssetUri,
+} from "../assets/uploaded-texture-registry";
 import { getActiveInteractionRuntime } from "./interaction-runtime-registry";
 import { isInteractionPreviewActive } from "../stores/viewport-store";
 
@@ -100,8 +104,11 @@ export function SceneBridge() {
         return;
       }
       assetHydration.cancel();
+      restoreUploadedTexturesForDocument(document);
       void hydrateSceneAssetsForHandle(document, handle, {
         baseUrl: resolveSceneDocumentBaseUrl(document),
+        resolveAssetUri: (doc, assetId, baseUrl) =>
+          studioResolveAssetUri(doc, assetId, baseUrl),
       }).then((result) => {
         if (!result.ok) {
           useViewportFeedbackStore

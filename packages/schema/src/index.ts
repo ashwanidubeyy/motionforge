@@ -21,8 +21,14 @@ export {
   findAssetManifestEntry,
   inferAssetKindFromUri,
   isModelAssetUri,
+  portableTextureAssetUri,
   resolveAssetManifestUri,
+  type AssetManifestEntry,
 } from "./asset-manifest.js";
+export {
+  MATERIAL_TEXTURE_MAP_ASSET_FIELDS,
+  type MaterialTextureMapAssetField,
+} from "./material-texture-maps.js";
 export {
   INTERACTION_ACTION_KINDS,
   INTERACTION_TRIGGER_KINDS,

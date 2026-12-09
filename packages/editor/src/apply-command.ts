@@ -1,6 +1,7 @@
 import { coreErr, coreOk, type CoreResult } from "@motionforge/core";
 import {
   validateSceneDocument,
+  type AssetManifestEntry,
   type MeshGeometry,
   type PerspectiveCamera,
   type SceneDocument,
@@ -153,6 +154,14 @@ function writeCommand(
       return direction === "do"
         ? writeAddMaterialAndAssign(document, command)
         : undoAddMaterialAndAssign(document, command);
+    case "upsertAssetManifestEntry":
+      return direction === "do"
+        ? writeUpsertAssetManifestEntry(document, command.after)
+        : writeRestoreAssetManifestEntry(document, command.before, command.after);
+    case "removeAssetManifestEntry":
+      return direction === "do"
+        ? writeRemoveAssetManifestEntry(document, command.entry.id)
+        : writeUpsertAssetManifestEntry(document, command.entry);
     case "setCamera":
       return writeCamera(
         document,
@@ -493,6 +502,48 @@ function undoAddMaterialAndAssign(
   };
   delete document.materials[command.material.id];
   return coreOk(document);
+}
+
+function writeUpsertAssetManifestEntry(
+  document: SceneDocument,
+  entry: AssetManifestEntry,
+): CoreResult<SceneDocument> {
+  const index = document.assetManifest.findIndex(
+    (manifestEntry) => manifestEntry.id === entry.id,
+  );
+  if (index === -1) {
+    document.assetManifest = [...document.assetManifest, clone(entry)];
+  } else {
+    const next = [...document.assetManifest];
+    next[index] = clone(entry);
+    document.assetManifest = next;
+  }
+  return coreOk(document);
+}
+
+function writeRemoveAssetManifestEntry(
+  document: SceneDocument,
+  assetId: string,
+): CoreResult<SceneDocument> {
+  const next = document.assetManifest.filter(
+    (manifestEntry) => manifestEntry.id !== assetId,
+  );
+  if (next.length === document.assetManifest.length) {
+    return issue(`assetManifest.${assetId}`, "Unknown asset id");
+  }
+  document.assetManifest = next;
+  return coreOk(document);
+}
+
+function writeRestoreAssetManifestEntry(
+  document: SceneDocument,
+  before: AssetManifestEntry | null,
+  after: AssetManifestEntry,
+): CoreResult<SceneDocument> {
+  if (before === null) {
+    return writeRemoveAssetManifestEntry(document, after.id);
+  }
+  return writeUpsertAssetManifestEntry(document, before);
 }
 
 function writeMaterialAssignment(

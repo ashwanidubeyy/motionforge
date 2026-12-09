@@ -95,6 +95,10 @@ export type SetBackgroundOperation = {
   color: string;
 };
 
+export type RefreshAssetsOperation = {
+  type: "refreshAssets";
+};
+
 export type RebuildSceneOperation = {
   type: "rebuild";
 };
@@ -116,6 +120,7 @@ export type SceneOperation =
   | UpdateCameraOperation
   | SetActiveCameraOperation
   | SetBackgroundOperation
+  | RefreshAssetsOperation
   | RebuildSceneOperation;
 
 function stableJson(value: unknown): string {
@@ -367,6 +372,10 @@ export function diffScenes(
       type: "setBackground",
       color: next.settings.backgroundColor,
     });
+  }
+
+  if (stableJson(previous.assetManifest) !== stableJson(next.assetManifest)) {
+    operations.push({ type: "refreshAssets" });
   }
 
   return operations;

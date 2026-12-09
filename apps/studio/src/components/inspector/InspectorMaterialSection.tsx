@@ -15,6 +15,7 @@ import { InspectorNumberField } from "./InspectorNumberField";
 import { InspectorRangeField } from "./InspectorRangeField";
 import { InspectorSection } from "./InspectorSection";
 import { InspectorSelectField } from "./InspectorSelectField";
+import { InspectorTextureMapField } from "./InspectorTextureMapField";
 
 function patchMaterial(
   material: StandardMaterial,
@@ -146,6 +147,46 @@ export function InspectorMaterialSection({
         onApply={(value) => {
           stepFields((current) => ({ ...current, metalness: value }));
         }}
+      />
+      <InspectorTextureMapField
+        objectId={objectId}
+        materialId={materialId}
+        document={document}
+        field="mapAssetId"
+        label={UI.inspector.material.baseMap}
+        hint={UI.tips.inspector.material.textureBaseMap}
+        uploadLabel={UI.inspector.textureMapUpload}
+        accept={UI.inspector.textureMapAccept}
+      />
+      <InspectorTextureMapField
+        objectId={objectId}
+        materialId={materialId}
+        document={document}
+        field="roughnessMapAssetId"
+        label={UI.inspector.material.roughnessMap}
+        hint={UI.tips.inspector.material.textureRoughnessMap}
+        uploadLabel={UI.inspector.textureMapUpload}
+        accept={UI.inspector.textureMapAccept}
+      />
+      <InspectorTextureMapField
+        objectId={objectId}
+        materialId={materialId}
+        document={document}
+        field="metalnessMapAssetId"
+        label={UI.inspector.material.metalnessMap}
+        hint={UI.tips.inspector.material.textureMetalnessMap}
+        uploadLabel={UI.inspector.textureMapUpload}
+        accept={UI.inspector.textureMapAccept}
+      />
+      <InspectorTextureMapField
+        objectId={objectId}
+        materialId={materialId}
+        document={document}
+        field="normalMapAssetId"
+        label={UI.inspector.material.normalMap}
+        hint={UI.tips.inspector.material.textureNormalMap}
+        uploadLabel={UI.inspector.textureMapUpload}
+        accept={UI.inspector.textureMapAccept}
       />
     </InspectorSection>
   );

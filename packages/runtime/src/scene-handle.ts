@@ -12,6 +12,7 @@ import type {
 import {
   Color,
   Mesh,
+  MeshStandardMaterial,
   type BufferGeometry,
   type Light,
   type Material,
@@ -25,6 +26,7 @@ import { applyModelMaterials } from "./model-material-apply.js";
 import type { CameraManager } from "./camera-manager.js";
 import type { LightingManager } from "./lighting-manager.js";
 import {
+  applyTextureMaps,
   assignMeshMaterial,
   MaterialRegistry,
   readMeshMaterialId,
@@ -328,6 +330,30 @@ export class RuntimeSceneHandle implements SceneHandle {
       return;
     }
     this.materialRegistry.updateMaterial(materialId, material);
+  }
+
+  syncMaterialTextureMaps(materialId: string): void {
+    if (this.disposed) {
+      return;
+    }
+    const source =
+      this.materialRegistry.resolveStandardMaterialForHydration(materialId);
+    if (source === undefined) {
+      return;
+    }
+    for (const object of this.objects.values()) {
+      if (!(object instanceof Mesh)) {
+        continue;
+      }
+      if (readMeshMaterialId(object) !== materialId) {
+        continue;
+      }
+      const target = object.material;
+      if (!(target instanceof MeshStandardMaterial) || target === source) {
+        continue;
+      }
+      applyTextureMaps(source, target);
+    }
   }
 
   addLight(light: SceneLight): void {

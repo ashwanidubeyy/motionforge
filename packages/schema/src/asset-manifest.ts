@@ -46,3 +46,13 @@ export function inferAssetKindFromUri(uri: string): AssetManifestKind | undefine
 export function isModelAssetUri(uri: string): boolean {
   return inferAssetKindFromUri(uri) === "model";
 }
+
+export function portableTextureAssetUri(
+  assetId: string,
+  fileName: string,
+): string {
+  const base = fileName.trim().length > 0 ? fileName.trim() : "texture";
+  const safe = base.replaceAll(/[^\w.-]+/gu, "-").replaceAll(/^-+|-+$/gu, "");
+  const stem = safe.length > 0 ? safe : "texture";
+  return `./assets/${assetId}-${stem}`;
+}

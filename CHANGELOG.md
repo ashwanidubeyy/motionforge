@@ -12,6 +12,7 @@
 - **Milestone 6 (mesh edit edge/face)** — Vertex / Edge / Face submodes with viewport picking and overlays (`implementations/0049-mesh-edit-edge-face-selection.md`).
 - **Milestone 6 (mesh edit extrude/delete)** — Face extrude and delete by vertex, edge, or face selection (`implementations/0050-mesh-edit-extrude-delete.md`).
 - **Milestone 6 (vertex drag gizmo)** — Translate gizmo for selected vertices in mesh edit (`implementations/0051-mesh-edit-vertex-drag-gizmo.md`).
+- **Milestone 7 (texture upload)** — Studio PBR map upload/clear, manifest commands, export staging, sessionStorage reload, hydration fixes (`implementations/0052-m7-texture-upload-studio.md`).
 
 ### Planning and docs
 

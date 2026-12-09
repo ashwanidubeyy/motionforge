@@ -69,6 +69,8 @@ function applyOne(handle: SceneHandle, operation: SceneOperation): void {
     case "setBackground":
       handle.setBackgroundColor(operation.color);
       return;
+    case "refreshAssets":
+      return;
     default: {
       const unreachable: never = operation;
       throw new Error(`Unsupported scene operation ${String(unreachable)}`);

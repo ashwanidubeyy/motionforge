@@ -1,4 +1,8 @@
 import { coreErr, coreOk, type CoreResult } from "@motionforge/core";
+import {
+  findAssetManifestEntry,
+  type AssetManifestEntry,
+} from "@motionforge/schema";
 import type {
   GroupObject,
   MeshGeometry,
@@ -570,5 +574,37 @@ export function createSetSceneNameCommand(
     type: "setSceneName",
     before: document.metadata.name,
     after: trimmed,
+  });
+}
+
+export function createUpsertAssetManifestEntryCommand(
+  document: SceneDocument,
+  entry: AssetManifestEntry,
+): CoreResult<CommandDraft> {
+  if (entry.id.length === 0) {
+    return fail("assetManifest.id", "Asset id cannot be empty");
+  }
+  if (entry.uri.length === 0) {
+    return fail(`assetManifest.${entry.id}.uri`, "Asset uri cannot be empty");
+  }
+  const existing = findAssetManifestEntry(document.assetManifest, entry.id);
+  return coreOk({
+    type: "upsertAssetManifestEntry",
+    before: existing === undefined ? null : clone(existing),
+    after: clone(entry),
+  });
+}
+
+export function createRemoveAssetManifestEntryCommand(
+  document: SceneDocument,
+  assetId: string,
+): CoreResult<CommandDraft> {
+  const existing = findAssetManifestEntry(document.assetManifest, assetId);
+  if (existing === undefined) {
+    return fail(`assetManifest.${assetId}`, "Unknown asset id");
+  }
+  return coreOk({
+    type: "removeAssetManifestEntry",
+    entry: clone(existing),
   });
 }

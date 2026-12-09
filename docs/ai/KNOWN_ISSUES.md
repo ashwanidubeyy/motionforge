@@ -1,8 +1,14 @@
 # Known issues
 
-Last updated: 2026-12-09 (M6 mesh edit)
+Last updated: 2026-12-09 (M7 texture upload)
 
 ## Open
+
+### KI-019 — Studio-uploaded textures and long-term persistence
+
+- **Same tab refresh:** bytes restored from `sessionStorage` when manifest URIs match (`0052`, `restoreUploadedTexturesForDocument`).
+- **`localStorage` autosave** still stores scene JSON + manifest paths only, not image bytes in the autosave envelope.
+- **New tab, other machine, JSON-only handoff:** re-upload textures or ship **Export bundle**; scene JSON references `./assets/{id}-{file}` paths by design (no base64 in scene JSON).
 
 ### KI-018 — Mesh edit buffer limitations
 
