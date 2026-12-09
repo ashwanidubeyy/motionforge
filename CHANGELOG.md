@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Example `examples/kestrel-pod/scene.v4.json`: Kestrel S1 product scene (scroll showcase, click pulse, halo burst). Same document at `examples/product-showcase/product_showcase.json` (`0038-kestrel-pod-scene-v4.md`).
+
 ### Milestone 5
 
 - **M5.1–M5.5** `createMotionForgeApp`, harness parity, `@motionforge/react` `MotionCanvas`, `@motionforge/exporter` (assets, Rapier wasm, standalone web), Studio **Export bundle** + dev zip middleware, `examples/react-minimal` (`implementations/0036-milestone-5-runtime-react-export.md`).

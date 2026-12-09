@@ -26,12 +26,13 @@ Owner: M5.6 manual — unzip export and `npx serve`; `pnpm --filter @motionforge
 
 ## Latest session
 
-`sessions/2026-12-09-s03.md`
+`sessions/2026-12-09-s04.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0038` | Kestrel S1 schema v4 product scene |
 | `0037` | Studio export `POST /motionforge/export` Vite route |
 | `0036` | M5 runtime app, react, exporter, Studio export |
 | `0035` | M4 schema v4, runtime, Studio preview |

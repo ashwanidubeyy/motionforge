@@ -62,6 +62,7 @@ Studio’s dev server must be started with the `studio` package script (it wires
 | ---- | ------- |
 | `examples/react-minimal` | Minimal React app using `MotionCanvas` |
 | `examples/interactive-hero/scene.v4.json` | Schema v4 scene (interactions) |
+| `examples/kestrel-pod/scene.v4.json` | Schema v4 product showcase (scroll + click) |
 | `examples/animation-showcase/cube-bounce.v3.json` | Animation sample |
 | `examples/product-showcase/` | Older schema fixtures for migration tests |
 

@@ -58,6 +58,39 @@ describe("schema v4", () => {
     expect(validated.data.animations.clipOrder.length).toBeGreaterThan(0);
   });
 
+  it("validates the kestrel pod product showcase", () => {
+    const fixturePath = join(
+      __dirname,
+      "../../../../examples/kestrel-pod/scene.v4.json",
+    );
+    const json = readFileSync(fixturePath, "utf8");
+    const validated = validateSceneDocument(JSON.parse(json) as unknown);
+    if (!validated.ok) {
+      throw new Error(JSON.stringify(validated.errors, null, 2));
+    }
+    expect(validated.data.schemaVersion).toBe(4);
+    expect(validated.data.settings.backgroundColor).toBe("#0a0d14");
+    expect(validated.data.objects["pod-assembly"]?.type).toBe("group");
+    expect(validated.data.animations.clipOrder).toEqual([
+      "clip-scroll-showcase",
+      "clip-pulse-demo",
+    ]);
+    expect(validated.data.animations.clips["clip-scroll-showcase"]?.name).toBe(
+      "Scroll Showcase",
+    );
+    expect(validated.data.animations.clips["clip-pulse-demo"]?.name).toBe(
+      "Live Pulse Demo",
+    );
+    expect(
+      validated.data.interactions.rules["rule-scroll-scrub"]?.actions[0]?.kind,
+    ).toBe("setClipTime");
+    expect(
+      validated.data.effects.particleSystems["fx-halo-spark"]?.hostObjectId,
+    ).toBe("led-halo-ring");
+    const deserialized = deserializeScene(json);
+    expect(deserialized.ok).toBe(true);
+  });
+
   it("deserializes v3 json through core migration", () => {
     const fixturePath = join(
       __dirname,

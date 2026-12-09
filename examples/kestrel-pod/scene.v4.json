@@ -1,0 +1,451 @@
+{
+  "schemaVersion": 4,
+  "metadata": {
+    "id": "c4e570d0-0000-4000-8000-000000000001",
+    "name": "Kestrel S1 Acoustic Monitor & Desk Synth",
+    "createdAt": "2026-12-09T06:09:00.000Z",
+    "updatedAt": "2026-12-09T06:09:00.000Z"
+  },
+  "settings": {
+    "backgroundColor": "#0a0d14",
+    "postProcessing": {
+      "bloom": {
+        "enabled": true,
+        "strength": 0.85,
+        "threshold": 0.72,
+        "radius": 0.4
+      }
+    }
+  },
+  "activeCameraId": "cam-hero",
+  "cameras": {
+    "cam-hero": {
+      "id": "cam-hero",
+      "type": "perspective",
+      "fov": 38,
+      "near": 0.1,
+      "far": 100,
+      "position": { "x": 0, "y": 1.35, "z": 4.4 },
+      "target": { "x": 0, "y": 0.65, "z": 0 }
+    }
+  },
+  "lights": {
+    "light-ambient": {
+      "id": "light-ambient",
+      "type": "ambient",
+      "color": "#9db4d8",
+      "intensity": 0.45
+    },
+    "light-key": {
+      "id": "light-key",
+      "type": "directional",
+      "color": "#fff4e4",
+      "intensity": 2.4,
+      "position": { "x": 3.5, "y": 4.5, "z": 3.8 },
+      "target": { "x": 0, "y": 0.65, "z": 0 }
+    },
+    "light-rim": {
+      "id": "light-rim",
+      "type": "spot",
+      "color": "#58a6ff",
+      "intensity": 6.5,
+      "position": { "x": -3.2, "y": 2.8, "z": -2.5 },
+      "target": { "x": 0, "y": 0.6, "z": 0 },
+      "distance": 12,
+      "decay": 2,
+      "angle": 0.6,
+      "penumbra": 0.45
+    }
+  },
+  "materials": {
+    "mat-chassis": {
+      "id": "mat-chassis",
+      "name": "Anodized Aluminum",
+      "type": "standard",
+      "color": "#1b202a",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "metalness": 0.85,
+      "roughness": 0.26
+    },
+    "mat-cone": {
+      "id": "mat-cone",
+      "name": "Woven Acoustic Cone",
+      "type": "standard",
+      "color": "#c89d54",
+      "emissive": "#2a1904",
+      "emissiveIntensity": 0.2,
+      "metalness": 0.35,
+      "roughness": 0.55
+    },
+    "mat-halo": {
+      "id": "mat-halo",
+      "name": "Rotary LED Halo",
+      "type": "standard",
+      "color": "#6be4ff",
+      "emissive": "#38bdf8",
+      "emissiveIntensity": 1.65,
+      "metalness": 0.2,
+      "roughness": 0.2
+    },
+    "mat-cap": {
+      "id": "mat-cap",
+      "name": "Waveguide Diffuser Cap",
+      "type": "standard",
+      "color": "#e2e8f0",
+      "emissive": "#0f172a",
+      "emissiveIntensity": 0.15,
+      "metalness": 0.65,
+      "roughness": 0.18
+    },
+    "mat-pedestal": {
+      "id": "mat-pedestal",
+      "name": "Gallery Pedestal",
+      "type": "standard",
+      "color": "#111622",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "metalness": 0.6,
+      "roughness": 0.42
+    }
+  },
+  "rootIds": ["pod-assembly", "pedestal-stage"],
+  "objects": {
+    "pod-assembly": {
+      "id": "pod-assembly",
+      "name": "Kestrel S1 Pod",
+      "type": "group",
+      "visible": true,
+      "parentId": null,
+      "transform": {
+        "position": { "x": 0, "y": 0.65, "z": 0 },
+        "rotation": { "x": 0, "y": -0.35, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    },
+    "chassis-body": {
+      "id": "chassis-body",
+      "name": "Anodized Chassis",
+      "type": "mesh",
+      "visible": true,
+      "parentId": "pod-assembly",
+      "materialId": "mat-chassis",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 0.88,
+        "radiusBottom": 0.94,
+        "height": 1.15,
+        "radialSegments": 64,
+        "heightSegments": 1
+      },
+      "transform": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    },
+    "acoustic-cone": {
+      "id": "acoustic-cone",
+      "name": "Woven Driver Cone",
+      "type": "mesh",
+      "visible": true,
+      "parentId": "pod-assembly",
+      "materialId": "mat-cone",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 0.48,
+        "radiusBottom": 0.22,
+        "height": 0.24,
+        "radialSegments": 48,
+        "heightSegments": 1
+      },
+      "transform": {
+        "position": { "x": 0, "y": 0.58, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    },
+    "led-halo-ring": {
+      "id": "led-halo-ring",
+      "name": "Rotary LED Halo",
+      "type": "mesh",
+      "visible": true,
+      "parentId": "pod-assembly",
+      "materialId": "mat-halo",
+      "geometry": {
+        "type": "torus",
+        "radius": 0.74,
+        "tube": 0.032,
+        "radialSegments": 24,
+        "tubularSegments": 72
+      },
+      "transform": {
+        "position": { "x": 0, "y": 0.62, "z": 0 },
+        "rotation": { "x": 1.5708, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    },
+    "floating-diffuser-cap": {
+      "id": "floating-diffuser-cap",
+      "name": "Waveguide Diffuser Cap",
+      "type": "mesh",
+      "visible": true,
+      "parentId": "pod-assembly",
+      "materialId": "mat-cap",
+      "geometry": {
+        "type": "sphere",
+        "radius": 0.26
+      },
+      "transform": {
+        "position": { "x": 0, "y": 1.05, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 0.55, "z": 1 }
+      }
+    },
+    "pedestal-stage": {
+      "id": "pedestal-stage",
+      "name": "Gallery Pedestal",
+      "type": "mesh",
+      "visible": true,
+      "parentId": null,
+      "materialId": "mat-pedestal",
+      "geometry": {
+        "type": "cylinder",
+        "radiusTop": 1.55,
+        "radiusBottom": 1.65,
+        "height": 0.16,
+        "radialSegments": 64,
+        "heightSegments": 1
+      },
+      "transform": {
+        "position": { "x": 0, "y": -0.08, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    }
+  },
+  "assetManifest": [],
+  "animations": {
+    "clipOrder": ["clip-scroll-showcase", "clip-pulse-demo"],
+    "clips": {
+      "clip-scroll-showcase": {
+        "id": "clip-scroll-showcase",
+        "name": "Scroll Showcase",
+        "duration": 4,
+        "loop": "none",
+        "tracks": {
+          "track-pod-rotation": {
+            "id": "track-pod-rotation",
+            "targetId": "pod-assembly",
+            "property": "rotation",
+            "keyframes": [
+              {
+                "id": "kf-rot-0",
+                "time": 0,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0, "y": -0.35, "z": 0 }
+              },
+              {
+                "id": "kf-rot-1",
+                "time": 1.4,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0.12, "y": 0.75, "z": 0 }
+              },
+              {
+                "id": "kf-rot-2",
+                "time": 2.8,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0.24, "y": 1.85, "z": 0 }
+              },
+              {
+                "id": "kf-rot-3",
+                "time": 4,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0.05, "y": 3.1416, "z": 0 }
+              }
+            ]
+          },
+          "track-cap-position": {
+            "id": "track-cap-position",
+            "targetId": "floating-diffuser-cap",
+            "property": "position",
+            "keyframes": [
+              {
+                "id": "kf-cap-0",
+                "time": 0,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0, "y": 1.05, "z": 0 }
+              },
+              {
+                "id": "kf-cap-1",
+                "time": 1.4,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0, "y": 1.42, "z": 0 }
+              },
+              {
+                "id": "kf-cap-2",
+                "time": 2.8,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0.18, "y": 1.75, "z": 0.12 }
+              },
+              {
+                "id": "kf-cap-3",
+                "time": 4,
+                "easing": "easeInOutCubic",
+                "value": { "x": 0, "y": 1.05, "z": 0 }
+              }
+            ]
+          }
+        }
+      },
+      "clip-pulse-demo": {
+        "id": "clip-pulse-demo",
+        "name": "Live Pulse Demo",
+        "duration": 2,
+        "loop": "none",
+        "tracks": {
+          "track-halo-scale": {
+            "id": "track-halo-scale",
+            "targetId": "led-halo-ring",
+            "property": "scale",
+            "keyframes": [
+              {
+                "id": "kf-scale-0",
+                "time": 0,
+                "easing": "easeOutCubic",
+                "value": { "x": 1, "y": 1, "z": 1 }
+              },
+              {
+                "id": "kf-scale-1",
+                "time": 0.5,
+                "easing": "easeInOutQuad",
+                "value": { "x": 1.18, "y": 1.18, "z": 1.18 }
+              },
+              {
+                "id": "kf-scale-2",
+                "time": 1,
+                "easing": "easeInOutQuad",
+                "value": { "x": 0.96, "y": 0.96, "z": 0.96 }
+              },
+              {
+                "id": "kf-scale-3",
+                "time": 1.5,
+                "easing": "easeInOutQuad",
+                "value": { "x": 1.12, "y": 1.12, "z": 1.12 }
+              },
+              {
+                "id": "kf-scale-4",
+                "time": 2,
+                "easing": "easeOutCubic",
+                "value": { "x": 1, "y": 1, "z": 1 }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "interactions": {
+    "ruleOrder": [
+      "rule-click-chassis",
+      "rule-click-cone",
+      "rule-click-halo",
+      "rule-click-cap",
+      "rule-scroll-scrub"
+    ],
+    "rules": {
+      "rule-click-chassis": {
+        "id": "rule-click-chassis",
+        "name": "Click chassis to pulse demo",
+        "enabled": true,
+        "trigger": {
+          "kind": "click",
+          "targetObjectId": "chassis-body"
+        },
+        "actions": [
+          { "kind": "playClip", "clipId": "clip-pulse-demo" },
+          { "kind": "triggerParticleBurst", "systemId": "fx-halo-spark" }
+        ]
+      },
+      "rule-click-cone": {
+        "id": "rule-click-cone",
+        "name": "Click driver cone to pulse demo",
+        "enabled": true,
+        "trigger": {
+          "kind": "click",
+          "targetObjectId": "acoustic-cone"
+        },
+        "actions": [
+          { "kind": "playClip", "clipId": "clip-pulse-demo" },
+          { "kind": "triggerParticleBurst", "systemId": "fx-halo-spark" }
+        ]
+      },
+      "rule-click-halo": {
+        "id": "rule-click-halo",
+        "name": "Click LED halo to pulse demo",
+        "enabled": true,
+        "trigger": {
+          "kind": "click",
+          "targetObjectId": "led-halo-ring"
+        },
+        "actions": [
+          { "kind": "playClip", "clipId": "clip-pulse-demo" },
+          { "kind": "triggerParticleBurst", "systemId": "fx-halo-spark" }
+        ]
+      },
+      "rule-click-cap": {
+        "id": "rule-click-cap",
+        "name": "Click diffuser cap to pulse demo",
+        "enabled": true,
+        "trigger": {
+          "kind": "click",
+          "targetObjectId": "floating-diffuser-cap"
+        },
+        "actions": [
+          { "kind": "playClip", "clipId": "clip-pulse-demo" },
+          { "kind": "triggerParticleBurst", "systemId": "fx-halo-spark" }
+        ]
+      },
+      "rule-scroll-scrub": {
+        "id": "rule-scroll-scrub",
+        "name": "Scroll scrubs product showcase",
+        "enabled": true,
+        "trigger": { "kind": "scrollProgress" },
+        "actions": [
+          {
+            "kind": "setClipTime",
+            "clipId": "clip-scroll-showcase",
+            "timeExpression": {
+              "kind": "linearMap",
+              "scrollSource": "page",
+              "from": 0,
+              "to": 1,
+              "clipStart": 0,
+              "clipEnd": 4
+            }
+          }
+        ]
+      }
+    }
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": { "x": 0, "y": -9.81, "z": 0 }
+  },
+  "effects": {
+    "particleSystems": {
+      "fx-halo-spark": {
+        "id": "fx-halo-spark",
+        "name": "Halo click spark",
+        "hostObjectId": "led-halo-ring",
+        "preset": {
+          "kind": "burst",
+          "count": 48,
+          "lifetime": 0.7,
+          "initialSpeed": 1.6,
+          "color": "#6be4ff"
+        }
+      }
+    }
+  }
+}
