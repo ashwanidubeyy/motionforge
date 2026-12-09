@@ -153,7 +153,7 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 37. [x] Multi-object selection (`0045` viewport Cmd/Ctrl+click)
 38. [x] Lock and hide objects (`0042` lock; hide from M2)
 39. [x] Object visibility controls
-40. [~] Improved transform gizmos
+40. [~] Improved transform gizmos (`0051` vertex mesh gizmo)
 
 ### Milestone 7 – Professional materials, textures & lighting
 

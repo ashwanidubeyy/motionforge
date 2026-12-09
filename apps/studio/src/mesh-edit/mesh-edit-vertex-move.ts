@@ -32,20 +32,17 @@ export function expandIndicesByCoincidentPositions(
   return [...selected];
 }
 
-export function nudgeBufferGeometryVertices(
-  geometry: MeshGeometry,
+export function translateBufferPositionsVertices(
+  baselinePositions: readonly number[],
   vertexIndices: readonly number[],
   delta: Vec3,
-): MeshGeometry | null {
-  if (!isBufferMeshGeometry(geometry)) {
-    return null;
-  }
+): number[] | null {
   if (vertexIndices.length === 0) {
     return null;
   }
-  const positions = [...geometry.positions];
+  const positions = [...baselinePositions];
   const indicesToMove = expandIndicesByCoincidentPositions(
-    geometry.positions,
+    baselinePositions,
     vertexIndices,
   );
   for (const vertexIndex of indicesToMove) {
@@ -57,5 +54,24 @@ export function nudgeBufferGeometryVertices(
     positions[base + 1] = (positions[base + 1] ?? 0) + delta.y;
     positions[base + 2] = (positions[base + 2] ?? 0) + delta.z;
   }
-  return { type: "buffer", positions };
+  return positions;
+}
+
+export function nudgeBufferGeometryVertices(
+  geometry: MeshGeometry,
+  vertexIndices: readonly number[],
+  delta: Vec3,
+): MeshGeometry | null {
+  if (!isBufferMeshGeometry(geometry)) {
+    return null;
+  }
+  const nextPositions = translateBufferPositionsVertices(
+    geometry.positions,
+    vertexIndices,
+    delta,
+  );
+  if (nextPositions === null) {
+    return null;
+  }
+  return { type: "buffer", positions: nextPositions };
 }

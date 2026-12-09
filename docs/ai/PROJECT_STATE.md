@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Release MVP v1.0** (`decisions/0018`) — gates in `README.md`. **M6** in progress through `0047`; **M4.8** / **M5.6** open. Full roadmap `decisions/0017`; **M10–14** post-MVP.
+**Release MVP v1.0** (`decisions/0018`) — gates in `README.md`. **M6** geometry MVP through `0051`; **M4.8** / **M5.6** open. Full roadmap `decisions/0017`; **M10–14** post-MVP.
 
 ## Milestone 5 checklist
 
@@ -22,8 +22,8 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. MVP **M6**: vertex drag gizmo (`0050` extrude + delete done).
-2. MVP **M7**: texture upload, opacity, HDRI/shadows in Studio.
+1. MVP **M7**: texture upload, opacity, HDRI/shadows in Studio (`0051` M6 geometry slice done).
+2. MVP **M6** follow-ups: extrude distance, GLB Studio workflow (see README).
 3. MVP **M5** Studio GLB workflow + **M5.6** / **M4.8** acceptance.
 
 ## Latest session
@@ -34,6 +34,7 @@ Last updated: 2026-12-09
 
 | Doc | Topic |
 | --- | --- |
+| `0051` | M6 vertex drag gizmo |
 | `0050` | M6 mesh edit extrude + delete |
 | `0049` | M6 mesh edit edge/face selection |
 | `0048` | Release MVP v1.0 README gates |

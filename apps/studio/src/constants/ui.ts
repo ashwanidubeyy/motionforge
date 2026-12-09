@@ -324,7 +324,7 @@ export const UI = {
       if (mode === "face") {
         return "Face selection. Extrude or Delete in this panel, or press E / Backspace.";
       }
-      return "Vertex selection. Arrow keys move selected vertices in Move mode. Delete removes incident triangles.";
+      return "Vertex selection. Drag the move gizmo (toolbar Move) or use arrow keys. Delete removes incident triangles.";
     },
     meshEditExtrude: "Extrude faces",
     meshEditDelete: "Delete selection",

@@ -17,6 +17,7 @@ import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
 import { SceneBridge } from "./SceneBridge";
 import { MeshEditMaterialPreview } from "./MeshEditMaterialPreview";
 import { MeshEditOverlay } from "./MeshEditOverlay";
+import { MeshEditVertexGizmo } from "./MeshEditVertexGizmo";
 import { SelectionHighlight } from "./SelectionHighlight";
 import { InteractionRuntimeBridge } from "./InteractionRuntimeBridge";
 
@@ -81,6 +82,7 @@ export function ViewportCanvas({
       <SelectionHighlight />
       <MeshEditMaterialPreview />
       <MeshEditOverlay />
+      <MeshEditVertexGizmo />
       <EditorTransformControls />
       <EditorGrid theme={gridTheme} />
       <EditorAxes />
