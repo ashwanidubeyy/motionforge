@@ -3,7 +3,8 @@ import { useEffect, useRef } from "react";
 import { Group } from "three";
 import { useSceneStore } from "../stores/scene-store";
 import {
-  objectIdOfSelection,
+  objectSelectionSetChanged,
+  selectedObjectIds,
   selectionIdentityChanged,
   useSelectionStore,
 } from "../stores/selection-store";
@@ -22,62 +23,71 @@ import {
 export function SelectionHighlight() {
   const invalidate = useThree((state) => state.invalidate);
   const groupRef = useRef<Group>(null);
-  const outlineRef = useRef<SelectionOutlineHandle | null>(null);
+  const outlinesRef = useRef<SelectionOutlineHandle[]>([]);
 
   useEffect(() => {
-    const clearOutline = (): void => {
-      outlineRef.current?.dispose();
-      outlineRef.current = null;
+    const clearOutlines = (): void => {
+      for (const outline of outlinesRef.current) {
+        outline.dispose();
+      }
+      outlinesRef.current = [];
     };
 
     const syncOutline = (): void => {
-      clearOutline();
+      clearOutlines();
       const group = groupRef.current;
-      const selectedId = objectIdOfSelection(
-        useSelectionStore.getState().selection,
-      );
-      if (group === null || selectedId === null) {
+      if (group === null) {
         invalidate();
         return;
       }
-      const mapped = getActiveSceneHandle()?.objectMap.get(selectedId);
-      if (mapped === undefined) {
-        invalidate();
-        return;
-      }
-      outlineRef.current = attachSelectionOutline(
-        group,
-        mapped,
-        readSelectionOutlineColor(),
+      const objectIds = selectedObjectIds(
+        useSelectionStore.getState().selections,
       );
+      const handle = getActiveSceneHandle();
+      const color = readSelectionOutlineColor();
+      const nextOutlines: SelectionOutlineHandle[] = [];
+      for (const objectId of objectIds) {
+        const mapped = handle?.objectMap.get(objectId);
+        if (mapped === undefined) {
+          continue;
+        }
+        nextOutlines.push(attachSelectionOutline(group, mapped, color));
+      }
+      outlinesRef.current = nextOutlines;
       invalidate();
     };
 
     const unsubscribeSelection = useSelectionStore.subscribe((state, prev) => {
-      if (selectionIdentityChanged(state.selection, prev.selection)) {
+      if (
+        selectionIdentityChanged(state.selection, prev.selection) ||
+        objectSelectionSetChanged(state.selections, prev.selections)
+      ) {
         syncOutline();
       }
     });
 
     const refreshOutlineTransform = (): void => {
-      if (outlineRef.current !== null) {
-        const result = outlineRef.current.update();
-        if (result === "skipped") {
-          return;
-        }
-        invalidate();
+      if (outlinesRef.current.length === 0) {
+        syncOutline();
         return;
       }
-      syncOutline();
+      let didUpdate = false;
+      for (const outline of outlinesRef.current) {
+        const result = outline.update();
+        if (result === "updated") {
+          didUpdate = true;
+        }
+      }
+      if (didUpdate) {
+        invalidate();
+      }
     };
 
     const unsubscribeDocument = useSceneStore.subscribe((state, prev) => {
       if (state.document === prev.document) {
         return;
       }
-      if (
-        objectIdOfSelection(useSelectionStore.getState().selection) !== null
-      ) {
+      if (selectedObjectIds(useSelectionStore.getState().selections).length > 0) {
         refreshOutlineTransform();
       }
     });
@@ -90,7 +100,7 @@ export function SelectionHighlight() {
       unsubscribeSelection();
       unsubscribeDocument();
       unregisterSelectionOutlineRegistry();
-      clearOutline();
+      clearOutlines();
     };
   }, [invalidate]);
 

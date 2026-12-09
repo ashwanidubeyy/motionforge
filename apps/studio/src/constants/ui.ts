@@ -48,6 +48,10 @@ export const UI = {
         "While Move is active, snap each world axis to another object's origin within 0.5 units on release.",
       transformArrows:
         "Arrow keys nudge the selection: Move / Rotate / Scale follow the toolbar mode. XZ on arrows; hold Alt with Up/Down for Y. Diagonals use two arrows together. Shift = larger move step.",
+      meshEdit:
+        "Edit mesh vertices on the selected mesh (Tab). Cmd/Ctrl+click vertices to multi-select. Object gizmo is hidden while editing.",
+      viewportMultiSelect:
+        "Cmd/Ctrl+click objects in the viewport to add or remove them from the selection (same as hierarchy).",
     },
     hierarchy: {
       visibility: "Vis — Show or hide this object in the edit viewport.",
@@ -300,6 +304,10 @@ export const UI = {
     pivotSection: "Pivot",
     pivotOrigin: "Origin",
     pivotCenter: "Center",
+    meshEditSection: "Mesh edit",
+    meshEditVertexMode: "Vertex selection (edges and faces not yet available).",
+    meshEditSelectionCount: (count: number) =>
+      `${count} vertex${count === 1 ? "" : "es"} selected`,
     geometrySection: "Geometry",
     materialSection: "Material",
     lightSection: "Light",
@@ -412,6 +420,7 @@ export const UI = {
     addSpotLight: "Add Spot Light",
     interactionPreview: "Interaction preview",
     editMode: "Edit mode",
+    meshEdit: "Mesh edit",
     transformModes: "Transform modes",
     translate: "Move",
     rotate: "Rotate",

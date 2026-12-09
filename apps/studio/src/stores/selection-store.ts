@@ -25,6 +25,21 @@ export function selectionIdentityChanged(
   return next?.kind !== previous?.kind || next?.id !== previous?.id;
 }
 
+export function selectedObjectIds(selections: SelectionTarget[]): string[] {
+  return selections
+    .filter((item) => item.kind === "object")
+    .map((item) => item.id);
+}
+
+export function objectSelectionSetChanged(
+  next: SelectionTarget[],
+  previous: SelectionTarget[],
+): boolean {
+  const a = selectedObjectIds(next).sort().join("\0");
+  const b = selectedObjectIds(previous).sort().join("\0");
+  return a !== b;
+}
+
 export function objectIdOfSelection(
   selection: SelectionTarget | null,
 ): string | null {

@@ -15,6 +15,7 @@ import { EditorLightHelpers } from "./EditorLightHelpers";
 import { readEditorViewportTheme } from "./editor-theme";
 import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
 import { SceneBridge } from "./SceneBridge";
+import { MeshEditOverlay } from "./MeshEditOverlay";
 import { SelectionHighlight } from "./SelectionHighlight";
 import { InteractionRuntimeBridge } from "./InteractionRuntimeBridge";
 
@@ -77,6 +78,7 @@ export function ViewportCanvas({
       <InteractionRuntimeBridge />
       <EditorLightHelpers />
       <SelectionHighlight />
+      <MeshEditOverlay />
       <EditorTransformControls />
       <EditorGrid theme={gridTheme} />
       <EditorAxes />

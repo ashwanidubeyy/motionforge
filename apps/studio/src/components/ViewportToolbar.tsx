@@ -2,6 +2,7 @@ import { UI } from "../constants/ui";
 import { AddObjectMenu } from "./AddObjectMenu";
 import { HintedButton } from "./HintedButton";
 import { InspectorHelpTip } from "./inspector/InspectorHelpTip";
+import { MeshEditToggle } from "./MeshEditToggle";
 import { TransformModeToolbar } from "./TransformModeToolbar";
 import { useViewportStore } from "../stores/viewport-store";
 
@@ -42,6 +43,7 @@ export function ViewportToolbar() {
         <ViewportModeToggle />
         <InspectorHelpTip text={UI.help.interactionPreview} />
       </div>
+      <MeshEditToggle />
       <TransformModeToolbar />
     </div>
   );

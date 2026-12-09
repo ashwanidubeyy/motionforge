@@ -5,7 +5,11 @@ import {
 } from "@motionforge/core";
 import { beforeEach, describe, expect, it } from "vitest";
 import { useSceneStore } from "./scene-store";
-import { useSelectionStore } from "./selection-store";
+import {
+  objectSelectionSetChanged,
+  selectedObjectIds,
+  useSelectionStore,
+} from "./selection-store";
 
 describe("useSelectionStore", () => {
   beforeEach(() => {
@@ -84,6 +88,23 @@ describe("useSelectionStore", () => {
     expect(useSelectionStore.getState().selections).toEqual([
       { kind: "light", id: "sun" },
     ]);
+  });
+
+  it("tracks multiple object ids for viewport multi-select", () => {
+    useSelectionStore.getState().select({ kind: "object", id: "mesh-a" });
+    useSelectionStore
+      .getState()
+      .select({ kind: "object", id: "mesh-b" }, { toggle: true });
+    expect(selectedObjectIds(useSelectionStore.getState().selections)).toEqual([
+      "mesh-a",
+      "mesh-b",
+    ]);
+    expect(
+      objectSelectionSetChanged(
+        useSelectionStore.getState().selections,
+        [{ kind: "object", id: "mesh-a" }],
+      ),
+    ).toBe(true);
   });
 
   it("does not change serialized scene output when a selection is active", () => {

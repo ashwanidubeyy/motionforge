@@ -6,6 +6,7 @@
 - **Milestone 6 (snap and lock)** — Grid snap on translate, document `locked` + hierarchy control, group selects new parent (`implementations/0042-milestone-6-snap-and-lock.md`).
 - **Milestone 6 (align and distribute)** — World-space origin align/distribute via hierarchy **Align** menu (`implementations/0043-milestone-6-align-distribute.md`).
 - **Milestone 6 (snap objects and pivot)** — Snap to other origins, `pivotOffset` command, inspector pivot actions, move gizmo proxy (`implementations/0044-milestone-6-snap-objects-pivot.md`).
+- **Milestone 6 (viewport multi-select and mesh edit)** — Cmd/Ctrl+click in viewport; Tab mesh edit with vertex pick overlay (`implementations/0045-viewport-multiselect-mesh-edit.md`).
 
 ### Planning and docs
 

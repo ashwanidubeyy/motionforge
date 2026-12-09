@@ -68,9 +68,19 @@ export function ToolbarDropdown({
     if (left < viewportPad) {
       left = viewportPad;
     }
-    setPanelAnchor({
-      top: rect.bottom + margin,
-      left,
+    setPanelAnchor((previous) => {
+      const next = {
+        top: rect.bottom + margin,
+        left,
+      };
+      if (
+        previous !== null &&
+        previous.top === next.top &&
+        previous.left === next.left
+      ) {
+        return previous;
+      }
+      return next;
     });
   }, [align]);
 
@@ -85,6 +95,11 @@ export function ToolbarDropdown({
         return;
       }
       updatePanelAnchor();
+      requestAnimationFrame(() => {
+        if (details.open) {
+          updatePanelAnchor();
+        }
+      });
     };
     details.addEventListener("toggle", onToggle);
     return () => {
@@ -108,13 +123,6 @@ export function ToolbarDropdown({
       window.removeEventListener("resize", onLayout);
       window.removeEventListener("scroll", onLayout, true);
     };
-  }, [panelAnchor, updatePanelAnchor]);
-
-  useEffect(() => {
-    if (panelAnchor === null) {
-      return;
-    }
-    updatePanelAnchor();
   }, [panelAnchor, updatePanelAnchor]);
 
   useEffect(() => {

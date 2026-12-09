@@ -28,6 +28,7 @@ import {
 import { useHintProps } from "../../hooks/use-hint-props";
 import { objectIsLocked } from "../../scene/object-lock";
 import { InspectorNumberField } from "./InspectorNumberField";
+import { InspectorMeshEditSection } from "./InspectorMeshEditSection";
 import { InspectorPivotSection } from "./InspectorPivotSection";
 import { InspectorSection } from "./InspectorSection";
 
@@ -330,6 +331,9 @@ export function InspectorObjectPanel({
           objectLocked={objectIsLocked(object)}
         />
       </InspectorSection>
+      {object.type === "mesh" ? (
+        <InspectorMeshEditSection objectId={objectId} />
+      ) : null}
       {object.type === "mesh" ? (
         <InspectorPivotSection
           objectId={objectId}

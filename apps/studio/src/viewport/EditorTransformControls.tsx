@@ -41,6 +41,7 @@ import {
 } from "./selection-outline-registry";
 import { sanitizeObject3DTransformForDrag } from "./transform-drag-sanitize";
 import { objectIsLocked } from "../scene/object-lock";
+import { useMeshEditStore } from "../stores/mesh-edit-store";
 import {
   applyPivotProxyTranslationToObject,
   objectHasPivotOffset,
@@ -277,6 +278,7 @@ export function EditorTransformControls() {
 
     const syncAttachment = (): void => {
       if (
+        useMeshEditStore.getState().active ||
         usePlaybackStore.getState().mode !== "editing" ||
         useViewportStore.getState().viewportMode === "interactionPreview"
       ) {
@@ -432,6 +434,20 @@ export function EditorTransformControls() {
       syncAttachment();
     });
 
+    let meshEditActive = useMeshEditStore.getState().active;
+    let meshEditObjectId = useMeshEditStore.getState().objectId;
+    const unsubscribeMeshEdit = useMeshEditStore.subscribe((state) => {
+      if (
+        state.active === meshEditActive &&
+        state.objectId === meshEditObjectId
+      ) {
+        return;
+      }
+      meshEditActive = state.active;
+      meshEditObjectId = state.objectId;
+      syncAttachment();
+    });
+
     const unsubscribeDocument = useSceneStore.subscribe((state, prev) => {
       if (state.document === prev.document) {
         return;
@@ -476,6 +492,7 @@ export function EditorTransformControls() {
       unsubscribeSelection();
       unsubscribeMode();
       unsubscribePlayback();
+      unsubscribeMeshEdit();
       unsubscribeDocument();
       transformControls.removeEventListener(
         "dragging-changed",

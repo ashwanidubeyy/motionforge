@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 import { useGizmoModeShortcuts } from "../hooks/use-gizmo-mode-shortcuts";
+import { useMeshEditLifecycle } from "../hooks/use-mesh-edit-lifecycle";
+import { useMeshEditShortcuts } from "../hooks/use-mesh-edit-shortcuts";
 import { useTransformArrowShortcuts } from "../hooks/use-transform-arrow-shortcuts";
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts";
 import { useUnsavedBeforeUnload } from "../hooks/use-unsaved-beforeunload";
@@ -23,6 +25,8 @@ export function EditorShell() {
   useSelectionEscape();
   useGizmoModeShortcuts();
   useTransformArrowShortcuts();
+  useMeshEditLifecycle();
+  useMeshEditShortcuts();
   useHistoryShortcuts();
   useUnsavedBeforeUnload();
 

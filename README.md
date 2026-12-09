@@ -59,7 +59,7 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 **B. Geometry editing**
 
-11. [ ] Edit Mode for mesh objects
+11. [~] Edit Mode for mesh objects (`0045` vertex select first slice)
 12. [ ] Vertex selection
 13. [ ] Edge selection
 14. [ ] Face selection
@@ -94,7 +94,7 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 35. [~] Improved hierarchy — collections **remaining**
 36. [ ] Object collections
-37. [~] Multi-object selection
+37. [x] Multi-object selection (`0045` viewport Cmd/Ctrl+click)
 38. [x] Lock and hide objects (`0042` lock; hide from M2)
 39. [x] Object visibility controls
 40. [~] Improved transform gizmos

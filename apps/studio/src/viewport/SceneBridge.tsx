@@ -21,6 +21,7 @@ import { UI } from "../constants/ui";
 import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import { useViewportFeedbackStore } from "../stores/viewport-feedback-store";
+import { useMeshEditStore } from "../stores/mesh-edit-store";
 import { findDocumentObjectId } from "./find-document-object-id";
 import { isGizmoPointerActive } from "./gizmo-pointer-guard";
 import { clipPreviewSamplingEnabled } from "../playback/defer-transform-patch-during-preview";
@@ -272,7 +273,14 @@ export function SceneBridge() {
       invalidateRef.current();
       return;
     }
-    useSelectionStore.getState().select({ kind: "object", id: documentId });
+    if (useMeshEditStore.getState().active) {
+      return;
+    }
+    const toggle =
+      event.nativeEvent.metaKey === true || event.nativeEvent.ctrlKey === true;
+    useSelectionStore
+      .getState()
+      .select({ kind: "object", id: documentId }, { toggle });
     invalidateRef.current();
   }, []);
 
