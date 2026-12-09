@@ -1,34 +1,34 @@
 # Project State
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 3 complete** (owner accepted 2026-12-08). `implementations/0033-milestone-3-animation.md`, `0034-milestone-3-acceptance.md`. M2.17 owner browser/gizmo pass still open.
+**Milestone 4 implementation recorded** (`implementations/0035-milestone-4-interactions.md`). Owner sign-off for M4.8 not yet recorded.
 
-## Milestone 3 checklist
+## Milestone 4 checklist
 
-- [x] **M3.1–M3.8** — `0033`, `0034`
-- [x] **M3.0** owner sign-off (`0014` acceptance checklist)
-
-## Milestone 4–5
-
-Planning only (`0015`, `0016`). **Next:** start M4 when approved (do not begin until this state is committed).
+- [x] **M4.1** schema v4, registry, migration (`0035`)
+- [x] **M4.2** InteractionRuntime (`0035`)
+- [x] **M4.3** Studio panel + preview mode (`0035`)
+- [x] **M4.4** scroll map + setClipTime (`0035`)
+- [x] **M4.5** Rapier physics (`0035`)
+- [x] **M4.6** particle burst (`0035`)
+- [x] **M4.7** bloom post-processing (`0035`)
+- [ ] **M4.8** owner acceptance (browser parity checklist)
 
 ## Next step
 
-Commit M3 code + docs. Then open M4.1 per `0015` or optional M3 polish (keyframe drag).
+Owner: Studio interaction preview + `examples/interactive-hero/scene.v4.json` in browser; confirm M4.8. Optional: harness `createSceneRuntimeExtensions` wiring, interactions panel full editor.
 
 ## Latest session
 
-`sessions/2026-12-08-s18.md`
+`sessions/2026-12-09-s01.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
-| `0033` | M3 schema, animation package, timeline, playback |
-| `0034` | M3 acceptance + timeline UX |
-| `0014` | M3 plan (accepted) |
+| `0035` | M4 schema v4, runtime, Studio preview |
+| `0033` | M3 animation |
 | `0015` | M4 plan |
-| `0016` | M5 plan |

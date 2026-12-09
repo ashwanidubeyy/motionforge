@@ -16,6 +16,7 @@ import { readEditorViewportTheme } from "./editor-theme";
 import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
 import { SceneBridge } from "./SceneBridge";
 import { SelectionHighlight } from "./SelectionHighlight";
+import { InteractionRuntimeBridge } from "./InteractionRuntimeBridge";
 
 type ViewportCanvasProps = {
   cameraConfig: EditorCameraConfig;
@@ -73,6 +74,7 @@ export function ViewportCanvas({
       <EditorCamera key={cameraRigKey} config={cameraConfig} />
       <InvalidateBridge />
       <SceneBridge />
+      <InteractionRuntimeBridge />
       <EditorLightHelpers />
       <SelectionHighlight />
       <EditorTransformControls />

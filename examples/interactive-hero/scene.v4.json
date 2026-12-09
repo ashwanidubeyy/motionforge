@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 4,
+  "metadata": {
+    "id": "b2000000-0000-4000-8000-000000000001",
+    "name": "Interactive hero",
+    "createdAt": "2026-01-15T00:00:00.000Z",
+    "updatedAt": "2026-01-15T00:00:00.000Z"
+  },
+  "settings": {
+    "backgroundColor": "#0d0d12",
+    "postProcessing": {
+      "bloom": {
+        "enabled": true,
+        "strength": 1.2,
+        "threshold": 0.75,
+        "radius": 0.35
+      }
+    }
+  },
+  "cameras": {
+    "cam-hero": {
+      "id": "cam-hero",
+      "type": "perspective",
+      "fov": 45,
+      "near": 0.1,
+      "far": 200,
+      "position": { "x": 0, "y": 1.5, "z": 8 },
+      "target": { "x": 0, "y": 0.5, "z": 0 }
+    }
+  },
+  "activeCameraId": "cam-hero",
+  "lights": {
+    "light-ambient": {
+      "id": "light-ambient",
+      "type": "ambient",
+      "color": "#ffffff",
+      "intensity": 0.35
+    },
+    "light-key": {
+      "id": "light-key",
+      "type": "directional",
+      "color": "#ffffff",
+      "intensity": 1.1,
+      "position": { "x": 4, "y": 8, "z": 6 },
+      "target": { "x": 0, "y": 0, "z": 0 }
+    }
+  },
+  "materials": {
+    "mat-hero": {
+      "id": "mat-hero",
+      "name": "Hero",
+      "type": "standard",
+      "color": "#2244aa",
+      "emissive": "#66aaff",
+      "emissiveIntensity": 1.5,
+      "roughness": 0.35,
+      "metalness": 0.2
+    }
+  },
+  "objects": {
+    "obj-hero": {
+      "id": "obj-hero",
+      "name": "Hero cube",
+      "type": "mesh",
+      "parentId": null,
+      "visible": true,
+      "materialId": "mat-hero",
+      "geometry": { "type": "box", "width": 1.2, "height": 1.2, "depth": 1.2 },
+      "transform": {
+        "position": { "x": 0, "y": 0.6, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    }
+  },
+  "rootIds": ["obj-hero"],
+  "assetManifest": [],
+  "animations": {
+    "clipOrder": ["clip-hero"],
+    "clips": {
+      "clip-hero": {
+        "id": "clip-hero",
+        "name": "Hero motion",
+        "duration": 3,
+        "loop": "none",
+        "tracks": {
+          "track-y": {
+            "id": "track-y",
+            "targetId": "obj-hero",
+            "property": "position",
+            "keyframes": [
+              {
+                "id": "kf-0",
+                "time": 0,
+                "value": { "x": 0, "y": 0.6, "z": 0 },
+                "easing": "easeInOutQuad"
+              },
+              {
+                "id": "kf-1",
+                "time": 3,
+                "value": { "x": 0, "y": 2.2, "z": 0 },
+                "easing": "linear"
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "interactions": {
+    "ruleOrder": ["rule-click-play", "rule-scroll-scrub"],
+    "rules": {
+      "rule-click-play": {
+        "id": "rule-click-play",
+        "name": "Click to play",
+        "enabled": true,
+        "trigger": { "kind": "click", "targetObjectId": "obj-hero" },
+        "actions": [{ "kind": "playClip", "clipId": "clip-hero" }]
+      },
+      "rule-scroll-scrub": {
+        "id": "rule-scroll-scrub",
+        "name": "Scroll scrubs clip",
+        "enabled": true,
+        "trigger": { "kind": "scrollProgress" },
+        "actions": [
+          {
+            "kind": "setClipTime",
+            "clipId": "clip-hero",
+            "timeExpression": {
+              "kind": "linearMap",
+              "scrollSource": "page",
+              "from": 0,
+              "to": 1,
+              "clipStart": 0,
+              "clipEnd": 3
+            }
+          }
+        ]
+      }
+    }
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": { "x": 0, "y": -9.81, "z": 0 }
+  },
+  "effects": {
+    "particleSystems": {
+      "fx-burst": {
+        "id": "fx-burst",
+        "name": "Click burst",
+        "hostObjectId": "obj-hero",
+        "preset": {
+          "kind": "burst",
+          "count": 64,
+          "lifetime": 0.8,
+          "initialSpeed": 3,
+          "color": "#88ccff"
+        }
+      }
+    }
+  }
+}

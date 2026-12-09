@@ -64,6 +64,7 @@ export type SceneHandle = {
   updateCamera: (camera: PerspectiveCameraData) => void;
   setActiveCamera: (camera: PerspectiveCameraData) => void;
   getDocumentCamera: () => DocumentCameraState;
+  addDisposeHook: (hook: () => void) => void;
   dispose: () => void;
 };
 
@@ -87,6 +88,8 @@ export class RuntimeSceneHandle implements SceneHandle {
   private readonly lightingManager: LightingManager | null;
 
   private disposed = false;
+
+  private readonly disposeHooks: Array<() => void> = [];
 
   constructor(
     scene: Scene,
@@ -377,11 +380,24 @@ export class RuntimeSceneHandle implements SceneHandle {
     };
   }
 
+  addDisposeHook(hook: () => void): void {
+    if (this.disposed) {
+      hook();
+      return;
+    }
+    this.disposeHooks.push(hook);
+  }
+
   dispose(): void {
     if (this.disposed) {
       return;
     }
     this.disposed = true;
+    for (let index = this.disposeHooks.length - 1; index >= 0; index -= 1) {
+      const hook = this.disposeHooks[index];
+      hook?.();
+    }
+    this.disposeHooks.length = 0;
     for (const object of this.objects.values()) {
       object.removeFromParent();
     }

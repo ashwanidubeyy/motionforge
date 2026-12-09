@@ -5,6 +5,7 @@ import {
 } from "@motionforge/schema";
 import { migrateDocumentV1ToV2 } from "./migrations/migrate-v1-to-v2.js";
 import { migrateDocumentV2ToV3 } from "./migrations/migrate-v2-to-v3.js";
+import { migrateDocumentV3ToV4 } from "./migrations/migrate-v3-to-v4.js";
 import {
   SceneMigrationManager,
   type SceneMigrationStep,
@@ -23,6 +24,12 @@ defaultMigrationManager.register({
   fromVersion: 2,
   toVersion: 3,
   migrate: migrateDocumentV2ToV3,
+});
+
+defaultMigrationManager.register({
+  fromVersion: 3,
+  toVersion: 4,
+  migrate: migrateDocumentV3ToV4,
 });
 
 function mapValidationErrors(

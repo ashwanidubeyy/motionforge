@@ -1,6 +1,6 @@
 # Dependencies
 
-**Status:** installed 2026-12-08. `pnpm install` OK after adding workspace `@motionforge/animation`. No new npm packages for M3.
+**Status:** installed 2026-12-09. `pnpm install` OK after M4 pins (`@dimforge/rapier3d-compat`, `postprocessing`).
 
 **Approved pins:** TypeScript `5.9.3`, Zod `4.6.7` (human approval 2026-12-07).
 
@@ -46,6 +46,8 @@
 | @eslint/js | 10.0.1 | MIT | root (flat ESLint config) |
 | @types/node | 26.6.11 | MIT | root (Node **26** major) |
 | nanoid | 6.0.2 | MIT | core (primitive IDs via factory) |
+| @dimforge/rapier3d-compat | 0.21.0 | Apache-2.0 | runtime, studio |
+| postprocessing | 6.39.6 | Zlib | runtime |
 
 ### @types/node vs vite / vitest peers (pinned package versions)
 
@@ -98,14 +100,9 @@ Installed in M2.17. `@playwright/test@1.65.2` and `playwright@1.65.2` are root d
 
 `@motionforge/animation` workspace package added (`implementations/0033-milestone-3-animation.md`). No npm packages beyond the monorepo. GSAP not used.
 
-## Milestone 4 (proposed 2026-12-08)
+## Milestone 4 (installed 2026-12-09)
 
-`decisions/0015-milestone-4-plan.md` proposes installing only when M4.5/M4.7 start, after owner approval:
-
-| Package | Version | License | Role |
-| --- | --- | --- | --- |
-| `@dimforge/rapier3d-compat` | 0.21.0 | Apache-2.0 | Runtime physics (WASM) |
-| `postprocessing` | 6.39.6 | Zlib | Runtime bloom; peer `three` `>= 0.168.0 < 0.188.0` OK with `0.187.0` |
+Pinned in `packages/runtime/package.json` and `apps/studio/package.json` (Rapier for preview bridge). Recorded in pinned table. `implementations/0035-milestone-4-interactions.md`.
 
 Prefer **not** adopting `@react-three/rapier` or `@react-three/postprocessing` for the core runtime path.
 

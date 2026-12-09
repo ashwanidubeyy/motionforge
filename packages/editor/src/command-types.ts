@@ -227,6 +227,8 @@ export type DeleteKeyframeCommand = Stamped & {
   keyframe: AnimationKeyframe;
 };
 
+import type { Milestone4Command } from "./m4-command-types.js";
+
 export type EditorCommand =
   | AddObjectCommand
   | DeleteObjectCommand
@@ -249,7 +251,8 @@ export type EditorCommand =
   | DeleteTrackCommand
   | AddKeyframeCommand
   | UpdateKeyframeCommand
-  | DeleteKeyframeCommand;
+  | DeleteKeyframeCommand
+  | Milestone4Command;
 
 export type CommandDraft = EditorCommand extends infer Command
   ? Command extends EditorCommand

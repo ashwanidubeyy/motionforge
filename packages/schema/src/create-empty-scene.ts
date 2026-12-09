@@ -5,6 +5,9 @@ import {
   migratedDirectionalLightTarget,
 } from "./material-defaults.js";
 import { createEmptyAnimations } from "./animation-schema.js";
+import { createEmptyEffects } from "./effects-schema.js";
+import { createEmptyInteractions } from "./interaction-schema.js";
+import { createDefaultPhysics } from "./physics-schema.js";
 import { SCHEMA_VERSION, type SceneDocument } from "./scene-schema.js";
 import { validateSceneDocument } from "./validate.js";
 
@@ -69,6 +72,9 @@ export function createEmptyScene(input: CreateEmptySceneInput): SceneDocument {
     rootIds: [],
     assetManifest: [],
     animations: createEmptyAnimations(),
+    interactions: createEmptyInteractions(),
+    physics: createDefaultPhysics(),
+    effects: createEmptyEffects(),
   };
 
   const checked = validateSceneDocument(document);

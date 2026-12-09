@@ -6,6 +6,8 @@ import { InspectorCameraSection } from "./inspector/InspectorCameraSection";
 import { InspectorLightSection } from "./inspector/InspectorLightSection";
 import { InspectorObjectPanel } from "./inspector/InspectorObjectPanel";
 import { InspectorSceneSection } from "./inspector/InspectorSceneSection";
+import { InspectorBloomSection } from "./inspector/InspectorBloomSection";
+import { InspectorScenePhysicsSection } from "./inspector/InspectorScenePhysicsSection";
 
 export function InspectorPanel() {
   const selection = useSelectionStore((state) => state.selection);
@@ -48,6 +50,8 @@ export function InspectorPanel() {
     <div className="flex min-h-0 flex-1 flex-col">
       {body}
       <InspectorSceneSection />
+      <InspectorScenePhysicsSection />
+      <InspectorBloomSection />
     </div>
   );
 }

@@ -1,0 +1,73 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { deserializeScene } from "@motionforge/core";
+import { migrateDocumentV3ToV4 } from "@motionforge/core";
+import { createEmptyScene } from "../create-empty-scene.js";
+import { SCHEMA_VERSION } from "../scene-schema.js";
+import { validateSceneDocument } from "../validate.js";
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+
+describe("schema v4", () => {
+  it("empty scene includes interactions, physics, and effects defaults", () => {
+    const document = createEmptyScene({ name: "v4" });
+    expect(document.schemaVersion).toBe(SCHEMA_VERSION);
+    expect(document.interactions.ruleOrder).toEqual([]);
+    expect(document.physics.enabled).toBe(false);
+    expect(document.effects.particleSystems).toEqual({});
+    expect(validateSceneDocument(document).ok).toBe(true);
+  });
+
+  it("rejects unknown clip id in interaction action", () => {
+    const document = createEmptyScene({ name: "bad-rule" });
+    const ruleId = "rule-1";
+    document.interactions = {
+      ruleOrder: [ruleId],
+      rules: {
+        [ruleId]: {
+          id: ruleId,
+          name: "Bad",
+          enabled: true,
+          trigger: { kind: "sceneLoad" },
+          actions: [{ kind: "playClip", clipId: "missing-clip" }],
+        },
+      },
+    };
+    const result = validateSceneDocument(document);
+    expect(result.ok).toBe(false);
+  });
+
+  it("migrates v3 fixture preserving metadata.updatedAt", () => {
+    const fixturePath = join(
+      __dirname,
+      "../../../../examples/animation-showcase/cube-bounce.v3.json",
+    );
+    const json = readFileSync(fixturePath, "utf8");
+    const parsed = JSON.parse(json) as unknown;
+    const migrated = migrateDocumentV3ToV4(parsed);
+    expect(migrated).not.toHaveProperty("ok");
+    const validated = validateSceneDocument(migrated);
+    expect(validated.ok).toBe(true);
+    if (!validated.ok) {
+      return;
+    }
+    expect(validated.data.schemaVersion).toBe(4);
+    expect(validated.data.metadata.updatedAt).toBe("2026-01-01T00:00:00.000Z");
+    expect(validated.data.animations.clipOrder.length).toBeGreaterThan(0);
+  });
+
+  it("deserializes v3 json through core migration", () => {
+    const fixturePath = join(
+      __dirname,
+      "../../../../examples/animation-showcase/cube-bounce.v3.json",
+    );
+    const result = deserializeScene(readFileSync(fixturePath, "utf8"));
+    expect(result.ok).toBe(true);
+    if (!result.ok) {
+      return;
+    }
+    expect(result.data.schemaVersion).toBe(4);
+  });
+});

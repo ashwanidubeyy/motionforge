@@ -10,6 +10,7 @@ export {
   deserializeScene,
   type DeserializeSceneOptions,
 } from "./scene-deserializer.js";
+export { migrateDocumentV3ToV4 } from "./migrations/migrate-v3-to-v4.js";
 export {
   createDefaultScene,
   createLightObject,
@@ -37,3 +38,13 @@ export {
   setObjectVisible,
   setSceneBackgroundColor,
 } from "./scene-document-edits.js";
+export {
+  deleteInteractionRule,
+  deleteParticleSystem,
+  setInteractionRuleEnabled,
+  setMeshRigidBody,
+  setSceneBloom,
+  setScenePhysics,
+  upsertInteractionRule,
+  upsertParticleSystem,
+} from "./scene-interaction-edits.js";

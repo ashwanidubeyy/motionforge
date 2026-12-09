@@ -46,6 +46,21 @@ export function commandTargetKey(command: EditorCommand): string | null {
       return `setClipLoop:${command.clipId}`;
     case "updateKeyframe":
       return `updateKeyframe:${command.clipId}:${command.trackId}:${command.keyframeId}`;
+    case "addInteraction":
+    case "deleteInteraction":
+    case "upsertParticleSystem":
+    case "deleteParticleSystem":
+      return null;
+    case "updateInteraction":
+      return `updateInteraction:${command.ruleId}`;
+    case "setInteractionEnabled":
+      return `setInteractionEnabled:${command.ruleId}`;
+    case "setRigidBody":
+      return `setRigidBody:${command.objectId}`;
+    case "setPhysics":
+      return "setPhysics";
+    case "setBloom":
+      return "setBloom";
     default: {
       const unreachable: never = command;
       return unreachable;
@@ -99,6 +114,21 @@ export function isNoOp(command: EditorCommand): boolean {
     case "setClipLoop":
       return command.before === command.after;
     case "updateKeyframe":
+      return samePayload(command.before, command.after);
+    case "addInteraction":
+    case "deleteInteraction":
+    case "upsertParticleSystem":
+    case "deleteParticleSystem":
+      return false;
+    case "updateInteraction":
+      return samePayload(command.before, command.after);
+    case "setInteractionEnabled":
+      return command.before === command.after;
+    case "setRigidBody":
+      return samePayload(command.before, command.after);
+    case "setPhysics":
+      return samePayload(command.before, command.after);
+    case "setBloom":
       return samePayload(command.before, command.after);
     default: {
       const unreachable: never = command;

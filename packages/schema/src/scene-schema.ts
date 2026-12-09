@@ -1,43 +1,36 @@
 import { z } from "zod";
 import { sceneAnimationsSchema } from "./animation-schema.js";
+import { sceneEffectsSchema } from "./effects-schema.js";
+import { sceneInteractionsSchema } from "./interaction-schema.js";
+import { rigidBodySpecSchema, scenePhysicsSchema } from "./physics-schema.js";
 import {
   assetManifestEntrySchema,
   lightSchema,
+  meshGeometrySchema,
   perspectiveCameraSchema,
-  sceneObjectSchema,
   standardMaterialSchema,
 } from "./scene-schema-v2.js";
-import { hexColorSchema, isoDateTimeStringSchema } from "./primitives.js";
+import { sceneSettingsV4Schema } from "./scene-settings-v4.js";
+import { isoDateTimeStringSchema, transformSchema } from "./primitives.js";
 
-export const SCHEMA_VERSION = 3 as const;
+export const SCHEMA_VERSION = 4 as const;
 
 export {
   SCHEMA_VERSION_V2,
   ambientLightSchema,
   assetManifestEntrySchema,
   directionalLightSchema,
-  groupObjectSchema,
   lightSchema,
   meshGeometrySchema,
-  meshObjectSchema,
   perspectiveCameraSchema,
   pointLightSchema,
   sceneDocumentSchemaV2,
-  sceneObjectSchema,
   spotLightSchema,
   standardMaterialSchema,
 } from "./scene-schema-v2.js";
 
-export type {
-  GroupObject,
-  MeshGeometry,
-  MeshObject,
-  PerspectiveCamera,
-  SceneDocumentV2,
-  SceneLight,
-  SceneObject,
-  StandardMaterial,
-} from "./scene-schema-v2.js";
+export { SCHEMA_VERSION_V3, sceneDocumentSchemaV3 } from "./scene-schema-v3.js";
+export type { SceneDocumentV3 } from "./scene-schema-v3.js";
 
 export {
   animationClipSchema,
@@ -60,7 +53,117 @@ export type {
   TransformTrackProperty,
 } from "./animation-schema.js";
 
+export {
+  INTERACTION_ACTION_KINDS,
+  INTERACTION_TRIGGER_KINDS,
+  SCROLL_MAP_SOURCES,
+} from "./interactions-registry.js";
+
+export type {
+  InteractionActionKind,
+  InteractionTriggerKind,
+  ScrollMapSource,
+} from "./interactions-registry.js";
+
+export {
+  clipTimeLinearMapSchema,
+  createEmptyInteractions,
+  interactionActionSchema,
+  interactionRuleSchema,
+  interactionTriggerSchema,
+  sceneInteractionsSchema,
+} from "./interaction-schema.js";
+
+export type {
+  ClipTimeLinearMap,
+  InteractionAction,
+  InteractionRule,
+  InteractionTrigger,
+  SceneInteractions,
+} from "./interaction-schema.js";
+
+export {
+  colliderKindSchema,
+  createDefaultPhysics,
+  rigidBodySpecSchema,
+  rigidBodyTypeSchema,
+  scenePhysicsSchema,
+} from "./physics-schema.js";
+
+export type {
+  ColliderKind,
+  RigidBodySpec,
+  RigidBodyType,
+  ScenePhysics,
+} from "./physics-schema.js";
+
+export {
+  createEmptyEffects,
+  particleBurstPresetSchema,
+  particleBurstSystemSchema,
+  sceneEffectsSchema,
+} from "./effects-schema.js";
+
+export type {
+  ParticleBurstPreset,
+  ParticleBurstSystem,
+  SceneEffects,
+} from "./effects-schema.js";
+
+export {
+  bloomSettingsSchema,
+  environmentSettingsSchema,
+  postProcessingSettingsSchema,
+  sceneSettingsV4Schema,
+} from "./scene-settings-v4.js";
+
+export type {
+  BloomSettings,
+  EnvironmentSettings,
+  PostProcessingSettings,
+  SceneSettingsV4,
+} from "./scene-settings-v4.js";
+
 export type { Transform } from "./primitives.js";
+
+export type {
+  MeshGeometry,
+  PerspectiveCamera,
+  SceneLight,
+  StandardMaterial,
+} from "./scene-schema-v2.js";
+
+const sceneObjectBaseFields = {
+  id: z.string().min(1),
+  name: z.string().min(1),
+  parentId: z.string().min(1).nullable(),
+  transform: transformSchema,
+  visible: z.boolean(),
+};
+
+export const meshObjectSchema = z.strictObject({
+  ...sceneObjectBaseFields,
+  type: z.literal("mesh"),
+  geometry: meshGeometrySchema,
+  materialId: z.string().min(1),
+  rigidBody: rigidBodySpecSchema.optional(),
+});
+
+export type MeshObject = z.infer<typeof meshObjectSchema>;
+
+export const groupObjectSchema = z.strictObject({
+  ...sceneObjectBaseFields,
+  type: z.literal("group"),
+});
+
+export type GroupObject = z.infer<typeof groupObjectSchema>;
+
+export const sceneObjectSchema = z.discriminatedUnion("type", [
+  meshObjectSchema,
+  groupObjectSchema,
+]);
+
+export type SceneObject = z.infer<typeof sceneObjectSchema>;
 
 export const sceneDocumentSchema = z.strictObject({
   schemaVersion: z.literal(SCHEMA_VERSION),
@@ -70,9 +173,7 @@ export const sceneDocumentSchema = z.strictObject({
     createdAt: isoDateTimeStringSchema,
     updatedAt: isoDateTimeStringSchema,
   }),
-  settings: z.strictObject({
-    backgroundColor: hexColorSchema,
-  }),
+  settings: sceneSettingsV4Schema,
   cameras: z.record(z.string().min(1), perspectiveCameraSchema),
   activeCameraId: z.string().min(1),
   lights: z.record(z.string().min(1), lightSchema),
@@ -81,6 +182,9 @@ export const sceneDocumentSchema = z.strictObject({
   rootIds: z.array(z.string().min(1)),
   assetManifest: z.array(assetManifestEntrySchema),
   animations: sceneAnimationsSchema,
+  interactions: sceneInteractionsSchema,
+  physics: scenePhysicsSchema,
+  effects: sceneEffectsSchema,
 });
 
 export type SceneDocument = z.infer<typeof sceneDocumentSchema>;

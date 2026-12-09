@@ -2,3 +2,19 @@ export { buildScene, type BuildSceneOptions } from "./scene-manager.js";
 export type { BuildSceneError, BuildSceneResult } from "./build-results.js";
 export type { DocumentCameraState, SceneHandle } from "./scene-handle.js";
 export { applyEvaluatedPose, restoreRestPose } from "./clip-pose.js";
+export type { ClipPlaybackPort } from "./clip-playback-port.js";
+export {
+  InteractionRuntime,
+  type InteractionEventSource,
+  type InteractionRuntimeOptions,
+} from "./interaction-runtime.js";
+export { ParticleBurstRunner } from "./particle-burst-runner.js";
+export { PhysicsWorld } from "./physics-world.js";
+export { PostProcessingPipeline } from "./post-processing-pipeline.js";
+export {
+  createSceneRuntimeExtensions,
+  readBloomSettings,
+  updateRuntimeDocument,
+  type CreateSceneRuntimeExtensionsOptions,
+  type SceneRuntimeExtensions,
+} from "./scene-runtime-extensions.js";

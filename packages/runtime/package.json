@@ -20,8 +20,10 @@
     "vitest": "5.1.2"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@motionforge/animation": "workspace:*",
     "@motionforge/schema": "workspace:*",
+    "postprocessing": "6.39.6",
     "three": "0.187.0"
   }
 }

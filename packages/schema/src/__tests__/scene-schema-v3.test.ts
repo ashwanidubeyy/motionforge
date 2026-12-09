@@ -3,18 +3,18 @@ import { createEmptyScene } from "../create-empty-scene.js";
 import { SCHEMA_VERSION } from "../scene-schema.js";
 import { validateSceneDocument } from "../validate.js";
 
-describe("schema v3", () => {
-  it("creates empty scenes with animations", () => {
-    const document = createEmptyScene({ name: "v3" });
+describe("schema current version", () => {
+  it("creates empty scenes at SCHEMA_VERSION", () => {
+    const document = createEmptyScene({ name: "current" });
     expect(document.schemaVersion).toBe(SCHEMA_VERSION);
     expect(document.animations.clipOrder).toEqual([]);
     expect(validateSceneDocument(document).ok).toBe(true);
   });
 
-  it("rejects schemaVersion 4", () => {
-    const document = createEmptyScene({ name: "v4" });
+  it("rejects future schemaVersion", () => {
+    const document = createEmptyScene({ name: "future" });
     const invalid = structuredClone(document) as { schemaVersion: number };
-    invalid.schemaVersion = 4;
+    invalid.schemaVersion = SCHEMA_VERSION + 1;
     expect(validateSceneDocument(invalid).ok).toBe(false);
   });
 });

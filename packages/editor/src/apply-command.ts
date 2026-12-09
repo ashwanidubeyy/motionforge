@@ -10,6 +10,7 @@ import {
   type Transform,
 } from "@motionforge/schema";
 import { applyAnimationCommand } from "./animation-apply-command.js";
+import { applyM4Command } from "./m4-apply-command.js";
 import { removeTracksFromDocument, restoreTracksOnDocument } from "./animation-entity.js";
 import type { EditorCommand } from "./command-types.js";
 
@@ -83,6 +84,20 @@ function writeCommand(
   const animationWritten = applyAnimationCommand(document, command, direction);
   if (animationWritten !== null) {
     return animationWritten;
+  }
+
+  if (
+    command.type === "addInteraction" ||
+    command.type === "updateInteraction" ||
+    command.type === "deleteInteraction" ||
+    command.type === "setInteractionEnabled" ||
+    command.type === "setRigidBody" ||
+    command.type === "setPhysics" ||
+    command.type === "upsertParticleSystem" ||
+    command.type === "deleteParticleSystem" ||
+    command.type === "setBloom"
+  ) {
+    return coreOk(applyM4Command(document, command, direction));
   }
 
   switch (command.type) {

@@ -15,6 +15,18 @@ export const UI = {
     viewport: "Viewport (M1.11)",
     inspector: "Inspector",
     timeline: "Timeline",
+    interactions: "Interactions",
+  },
+  interactions: {
+    addRule: "Add interaction rule",
+    empty: "No interaction rules yet.",
+    defaultRuleName: "New rule",
+    ruleName: "Rule name",
+    enabled: "Enabled",
+    deleteRule: "Delete rule",
+    triggerLabel: (kind: string) => `Trigger: ${kind}`,
+    actionSummary: (actions: { kind: string }[]) =>
+      `Actions: ${actions.map((action) => action.kind).join(", ")}`,
   },
   timeline: {
     panelTitle: "Animation",
@@ -100,6 +112,30 @@ export const UI = {
     scene: {
       background: "Background",
     },
+    physicsSection: "Rigid body",
+    scenePhysicsSection: "Physics",
+    bloomSection: "Bloom",
+    rigidBody: {
+      type: "Body type",
+      none: "None",
+      fixed: "Fixed",
+      dynamic: "Dynamic",
+      kinematic: "Kinematic",
+      collider: "Collider",
+      colliderBox: "Box",
+      colliderSphere: "Sphere",
+      colliderMesh: "Mesh (AABB)",
+    },
+    scenePhysics: {
+      enabled: "Simulation enabled",
+      gravity: "Gravity",
+    },
+    bloom: {
+      enabled: "Bloom enabled",
+      strength: "Strength",
+      threshold: "Threshold",
+      radius: "Radius",
+    },
     geometry: {
       typeLabel: (type: string) => `Type: ${type}`,
       width: "Width",
@@ -139,6 +175,8 @@ export const UI = {
     addTorus: "Add Torus",
     addPointLight: "Add Point Light",
     addSpotLight: "Add Spot Light",
+    interactionPreview: "Interaction preview",
+    editMode: "Edit mode",
     transformModes: "Transform modes",
     translate: "Move",
     rotate: "Rotate",

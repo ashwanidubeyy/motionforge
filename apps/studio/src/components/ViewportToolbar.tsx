@@ -3,6 +3,7 @@ import { addLightFromToolbar } from "../actions/create-light";
 import { addPrimitiveFromToolbar } from "../actions/create-primitive";
 import { UI } from "../constants/ui";
 import { TransformModeToolbar } from "./TransformModeToolbar";
+import { useViewportStore } from "../stores/viewport-store";
 
 const toolbarButtonClass =
   "rounded-md border border-editor-border bg-editor-chrome px-3 py-1.5 text-xs font-medium text-editor-text hover:border-editor-focus";
@@ -47,6 +48,24 @@ function LightToolbarButton({
   );
 }
 
+function ViewportModeToggle() {
+  const viewportMode = useViewportStore((state) => state.viewportMode);
+  const setViewportMode = useViewportStore((state) => state.setViewportMode);
+  const inPreview = viewportMode === "interactionPreview";
+  return (
+    <button
+      type="button"
+      className={toolbarButtonClass}
+      aria-pressed={inPreview}
+      onClick={() => {
+        setViewportMode(inPreview ? "edit" : "interactionPreview");
+      }}
+    >
+      {inPreview ? UI.toolbar.editMode : UI.toolbar.interactionPreview}
+    </button>
+  );
+}
+
 export function ViewportToolbar() {
   return (
     <div
@@ -61,6 +80,7 @@ export function ViewportToolbar() {
       <PrimitiveToolbarButton kind="torus" label={UI.toolbar.addTorus} />
       <LightToolbarButton kind="point" label={UI.toolbar.addPointLight} />
       <LightToolbarButton kind="spot" label={UI.toolbar.addSpotLight} />
+      <ViewportModeToggle />
       <TransformModeToolbar />
     </div>
   );

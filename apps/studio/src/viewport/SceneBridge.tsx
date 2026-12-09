@@ -24,6 +24,8 @@ import { applyOperations } from "./scene-sync/apply-operations";
 import { syncSceneAttachments } from "./scene-attachment-sync";
 import { setActiveSceneHandle } from "./scene-bridge-registry";
 import { rebuildSelectionOutline } from "./selection-outline-registry";
+import { getActiveInteractionRuntime } from "./interaction-runtime-registry";
+import { isInteractionPreviewActive } from "../stores/viewport-store";
 
 type BridgeState = {
   scene: Scene | null;
@@ -221,7 +223,72 @@ export function SceneBridge() {
     if (documentId === null) {
       return;
     }
+    if (isInteractionPreviewActive()) {
+      getActiveInteractionRuntime()?.handlePointerEvent("click", documentId);
+      invalidateRef.current();
+      return;
+    }
     useSelectionStore.getState().select({ kind: "object", id: documentId });
+    invalidateRef.current();
+  }, []);
+
+  const handlePointerEnter = useCallback((event: ThreeEvent<PointerEvent>) => {
+    if (!isInteractionPreviewActive()) {
+      return;
+    }
+    const documentId = findDocumentObjectId(event.object);
+    if (documentId === null) {
+      return;
+    }
+    getActiveInteractionRuntime()?.handlePointerEvent(
+      "pointerEnter",
+      documentId,
+    );
+    invalidateRef.current();
+  }, []);
+
+  const handlePointerLeave = useCallback((event: ThreeEvent<PointerEvent>) => {
+    if (!isInteractionPreviewActive()) {
+      return;
+    }
+    const documentId = findDocumentObjectId(event.object);
+    if (documentId === null) {
+      return;
+    }
+    getActiveInteractionRuntime()?.handlePointerEvent(
+      "pointerLeave",
+      documentId,
+    );
+    invalidateRef.current();
+  }, []);
+
+  const handlePointerDown = useCallback((event: ThreeEvent<PointerEvent>) => {
+    if (!isInteractionPreviewActive()) {
+      return;
+    }
+    const documentId = findDocumentObjectId(event.object);
+    if (documentId === null) {
+      return;
+    }
+    getActiveInteractionRuntime()?.handlePointerEvent(
+      "pointerDown",
+      documentId,
+    );
+    invalidateRef.current();
+  }, []);
+
+  const handlePointerUp = useCallback((event: ThreeEvent<PointerEvent>) => {
+    if (!isInteractionPreviewActive()) {
+      return;
+    }
+    const documentId = findDocumentObjectId(event.object);
+    if (documentId === null) {
+      return;
+    }
+    getActiveInteractionRuntime()?.handlePointerEvent(
+      "pointerUp",
+      documentId,
+    );
     invalidateRef.current();
   }, []);
 
@@ -229,5 +296,14 @@ export function SceneBridge() {
     return null;
   }
 
-  return <primitive object={bridge.scene} onClick={handleSceneClick} />;
+  return (
+    <primitive
+      object={bridge.scene}
+      onClick={handleSceneClick}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+    />
+  );
 }

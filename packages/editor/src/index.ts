@@ -49,6 +49,18 @@ export {
 } from "./create-animation-command.js";
 export type { EditorClock, EditorHistory, HistoryEntry } from "./history.js";
 export {
+  createAddInteractionCommand,
+  createDeleteInteractionCommand,
+  createDeleteParticleSystemCommand,
+  createSetBloomCommand,
+  createSetInteractionEnabledCommand,
+  createSetPhysicsCommand,
+  createSetRigidBodyCommand,
+  createUpdateInteractionCommand,
+  createUpsertParticleSystemCommand,
+} from "./create-m4-command.js";
+export type { Milestone4Command } from "./m4-command-types.js";
+export {
   beginTransaction,
   commitTransaction,
   createEditorHistory,

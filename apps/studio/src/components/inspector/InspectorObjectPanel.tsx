@@ -20,6 +20,7 @@ import {
 import { usePlaybackStore } from "../../stores/playback-store";
 import { useSceneStore } from "../../stores/scene-store";
 import { InspectorMaterialSection } from "./InspectorMaterialSection";
+import { InspectorRigidBodySection } from "./InspectorRigidBodySection";
 import { InspectorNumberField } from "./InspectorNumberField";
 import { InspectorSection } from "./InspectorSection";
 
@@ -281,6 +282,9 @@ export function InspectorObjectPanel({
           materialId={object.materialId}
           document={document}
         />
+      ) : null}
+      {object.type === "mesh" ? (
+        <InspectorRigidBodySection objectId={objectId} object={object} />
       ) : null}
     </div>
   );

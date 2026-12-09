@@ -1,11 +1,11 @@
 import {
   createEmptyAnimations,
   validateSceneDocumentV2,
-  type SceneDocument,
   type SceneDocumentV2,
+  type SceneDocumentV3,
 } from "@motionforge/schema";
 
-function migrateStrictV2(source: SceneDocumentV2): SceneDocument {
+function migrateStrictV2(source: SceneDocumentV2): SceneDocumentV3 {
   return {
     schemaVersion: 3,
     metadata: { ...source.metadata },

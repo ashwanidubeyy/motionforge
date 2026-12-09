@@ -11,6 +11,7 @@
     "test": "vitest run --config vitest.config.ts"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
     "@motionforge/animation": "workspace:*",
     "@motionforge/core": "workspace:*",
     "@motionforge/editor": "workspace:*",

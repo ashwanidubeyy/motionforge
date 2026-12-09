@@ -1,6 +1,8 @@
 export { SCHEMA_VERSION, sceneDocumentSchema } from "./scene-schema.js";
 export { SCHEMA_VERSION_V1, sceneDocumentSchemaV1 } from "./scene-schema-v1.js";
 export { SCHEMA_VERSION_V2, sceneDocumentSchemaV2 } from "./scene-schema-v2.js";
+export { SCHEMA_VERSION_V3, sceneDocumentSchemaV3 } from "./scene-schema-v3.js";
+export type { SceneDocumentV3 } from "./scene-schema-v3.js";
 export type {
   GroupObject,
   MeshGeometry,
@@ -10,6 +12,46 @@ export type {
   SceneLight,
   SceneObject,
   StandardMaterial,
+} from "./scene-schema.js";
+export {
+  INTERACTION_ACTION_KINDS,
+  INTERACTION_TRIGGER_KINDS,
+  SCROLL_MAP_SOURCES,
+  clipTimeLinearMapSchema,
+  colliderKindSchema,
+  createDefaultPhysics,
+  createEmptyEffects,
+  createEmptyInteractions,
+  interactionActionSchema,
+  interactionRuleSchema,
+  interactionTriggerSchema,
+  rigidBodyTypeSchema,
+  sceneEffectsSchema,
+  sceneInteractionsSchema,
+  scenePhysicsSchema,
+  bloomSettingsSchema,
+  environmentSettingsSchema,
+  postProcessingSettingsSchema,
+} from "./scene-schema.js";
+export type {
+  BloomSettings,
+  ClipTimeLinearMap,
+  ColliderKind,
+  EnvironmentSettings,
+  InteractionAction,
+  InteractionActionKind,
+  InteractionRule,
+  InteractionTrigger,
+  InteractionTriggerKind,
+  ParticleBurstSystem,
+  PostProcessingSettings,
+  RigidBodySpec,
+  RigidBodyType,
+  SceneEffects,
+  SceneInteractions,
+  ScenePhysics,
+  SceneSettingsV4,
+  ScrollMapSource,
 } from "./scene-schema.js";
 export type { MeshObjectV1, SceneDocumentV1 } from "./scene-schema-v1.js";
 export type { SceneDocumentV2 } from "./scene-schema-v2.js";
@@ -51,3 +93,7 @@ export {
   validateSceneDocumentV2,
   type SceneValidationResultV2,
 } from "./validate-v2.js";
+export {
+  validateSceneDocumentV3,
+  type SceneValidationResultV3,
+} from "./validate-v3.js";

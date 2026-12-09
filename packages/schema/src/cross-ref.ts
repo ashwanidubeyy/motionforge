@@ -1,9 +1,17 @@
 import { collectAnimationCrossReferenceIssues } from "./animation-cross-ref.js";
+import { collectInteractionCrossReferenceIssues } from "./interaction-cross-ref.js";
 import type { SceneAnimations } from "./animation-schema.js";
+import type { SceneEffects } from "./effects-schema.js";
+import type { SceneInteractions } from "./interaction-schema.js";
 import type { SceneDocumentV2, SceneObject } from "./scene-schema-v2.js";
-export type CrossRefSceneDocument = Omit<SceneDocumentV2, "schemaVersion"> & {
-  schemaVersion: 2 | 3;
+import type { SceneSettingsV4 } from "./scene-settings-v4.js";
+
+export type CrossRefSceneDocument = Omit<SceneDocumentV2, "schemaVersion" | "settings"> & {
+  schemaVersion: 2 | 3 | 4;
+  settings: SceneDocumentV2["settings"] | SceneSettingsV4;
   animations?: SceneAnimations;
+  interactions?: SceneInteractions;
+  effects?: SceneEffects;
 };
 
 export type ValidationIssue = {
@@ -179,6 +187,9 @@ export function collectCrossReferenceIssues(
     }
   }
 
+  const objectIdSet = new Set(objectIds);
+  const cameraIdSet = new Set(cameraIds);
+
   if ("animations" in document && document.animations !== undefined) {
     issues.push(
       ...collectAnimationCrossReferenceIssues(
@@ -186,6 +197,40 @@ export function collectCrossReferenceIssues(
         registerEntityId,
       ),
     );
+  }
+
+  if (
+    document.schemaVersion === 4 &&
+    document.interactions !== undefined &&
+    document.effects !== undefined &&
+    document.animations !== undefined
+  ) {
+    issues.push(
+      ...collectInteractionCrossReferenceIssues(
+        document.interactions,
+        document.animations,
+        document.effects,
+        objectIdSet,
+        cameraIdSet,
+        registerEntityId,
+      ),
+    );
+  }
+
+  const settings = document.settings;
+  if (
+    document.schemaVersion === 4 &&
+    "environment" in settings &&
+    settings.environment !== undefined &&
+    settings.environment.kind === "equirect"
+  ) {
+    const assetIds = new Set(document.assetManifest.map((entry) => entry.id));
+    if (!assetIds.has(settings.environment.mapAssetId)) {
+      issues.push({
+        path: "settings.environment.mapAssetId",
+        message: `Unknown asset "${settings.environment.mapAssetId}"`,
+      });
+    }
   }
 
   return issues;

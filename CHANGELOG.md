@@ -8,7 +8,8 @@
 
 ### Milestone 4
 
-- **M4.0** Planning only. Proposed interaction registry, scroll/click drivers, Rapier physics, particle burst, and bloom in `decisions/0015-milestone-4-plan.md`. No application code.
+- **M4.1–M4.7** Schema v4, interaction registry/runtime, scroll map, Rapier physics, particle burst, bloom, Studio interactions panel and preview mode (`implementations/0035-milestone-4-interactions.md`). Example `examples/interactive-hero/scene.v4.json`.
+- **M4.0** Planning in `decisions/0015-milestone-4-plan.md`.
 
 ### Milestone 3
 

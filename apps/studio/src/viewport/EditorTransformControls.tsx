@@ -245,7 +245,10 @@ export function EditorTransformControls() {
     transformControls.addEventListener("mouseUp", onMouseUp);
 
     const syncAttachment = (): void => {
-      if (usePlaybackStore.getState().mode !== "editing") {
+      if (
+        usePlaybackStore.getState().mode !== "editing" ||
+        useViewportStore.getState().viewportMode === "interactionPreview"
+      ) {
         transformControls.detach();
         transformControls.enabled = false;
         clearAttachmentRefs();
