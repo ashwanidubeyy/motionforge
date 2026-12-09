@@ -1,3 +1,6 @@
+import { ensureMeshGeometryBakedForEdit } from "./mesh-edit-geometry";
+import { reportSceneActionError } from "./report-scene-action-error";
+import { objectIsLocked } from "../scene/object-lock";
 import { useMeshEditStore } from "../stores/mesh-edit-store";
 import { objectIdOfSelection, useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
@@ -9,7 +12,7 @@ export function canEnterMeshEdit(): boolean {
     return false;
   }
   const object = useSceneStore.getState().document.objects[objectId];
-  return object?.type === "mesh";
+  return object?.type === "mesh" && !objectIsLocked(object);
 }
 
 export function toggleMeshEditMode(): void {
@@ -23,7 +26,12 @@ export function toggleMeshEditMode(): void {
     return;
   }
   const object = useSceneStore.getState().document.objects[objectId];
-  if (object?.type !== "mesh") {
+  if (object?.type !== "mesh" || objectIsLocked(object)) {
+    return;
+  }
+  const baked = ensureMeshGeometryBakedForEdit(objectId);
+  if (!baked.ok) {
+    reportSceneActionError(baked);
     return;
   }
   state.enter(objectId);

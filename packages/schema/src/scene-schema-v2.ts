@@ -76,6 +76,16 @@ const capsuleGeometrySchema = z.strictObject({
   radialSegments: intAtLeast(3),
 });
 
+const bufferGeometrySchema = z.strictObject({
+  type: z.literal("buffer"),
+  positions: z
+    .array(finiteNumberSchema)
+    .min(9)
+    .refine((values) => values.length % 3 === 0, {
+      message: "positions length must be a multiple of 3",
+    }),
+});
+
 export const meshGeometrySchema = z.discriminatedUnion("type", [
   boxGeometrySchema,
   sphereGeometrySchema,
@@ -84,6 +94,7 @@ export const meshGeometrySchema = z.discriminatedUnion("type", [
   torusGeometrySchema,
   coneGeometrySchema,
   capsuleGeometrySchema,
+  bufferGeometrySchema,
 ]);
 
 export type MeshGeometry = z.infer<typeof meshGeometrySchema>;
@@ -117,6 +128,7 @@ const sceneObjectBaseSchema = {
   visible: z.boolean(),
   locked: z.boolean().optional(),
   pivotOffset: vec3Schema.optional(),
+  collectionId: z.string().min(1).nullable().optional(),
 };
 
 export const meshObjectSchema = z.strictObject({

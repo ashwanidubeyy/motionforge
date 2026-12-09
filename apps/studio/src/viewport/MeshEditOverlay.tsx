@@ -14,8 +14,13 @@ import {
   useSelectionStore,
 } from "../stores/selection-store";
 import { isInteractionPreviewActive } from "../stores/viewport-store";
+import { useSceneStore } from "../stores/scene-store";
+import {
+  isBufferMeshGeometry,
+  readExpandedPositionArray,
+} from "../mesh-edit/bake-mesh-geometry";
 import { getActiveSceneHandle } from "./scene-bridge-registry";
-import { findFirstMesh, vertexCount } from "./mesh-edit-geometry";
+import { findFirstMesh } from "./mesh-edit-geometry";
 import { setMeshEditTargetPickable } from "./mesh-edit-pick-guard";
 import {
   pickClosestVertexIndex,
@@ -57,6 +62,15 @@ function MeshEditPoints({
     () => new Set(vertexIndices),
     [vertexSelectionKey],
   );
+  const bufferPositions = useSceneStore((state) => {
+    const object = state.document.objects[objectId];
+    if (object?.type !== "mesh" || !isBufferMeshGeometry(object.geometry)) {
+      return null;
+    }
+    return object.geometry.positions;
+  });
+  const geometrySyncKey =
+    bufferPositions === null ? "" : bufferPositions.join(",");
 
   useEffect(() => {
     const previousThreshold = raycaster.params.Points.threshold;
@@ -83,15 +97,16 @@ function MeshEditPoints({
     if (mesh === null) {
       return;
     }
-    const source = mesh.geometry.attributes.position;
-    if (source === undefined) {
-      return;
+    let positions: Float32Array;
+    if (bufferPositions !== null) {
+      positions = new Float32Array(bufferPositions);
+    } else {
+      positions = readExpandedPositionArray(mesh);
+      if (positions.length === 0) {
+        return;
+      }
     }
-    const count = vertexCount(mesh.geometry);
-    const positions = new Float32Array(count * 3);
-    for (let index = 0; index < count * 3; index += 1) {
-      positions[index] = (source.array as Float32Array)[index] ?? 0;
-    }
+    const count = positions.length / 3;
     const colors = new BufferAttribute(new Float32Array(count * 3), 3);
     writeVertexColors(colors, selectedSet);
 
@@ -124,7 +139,7 @@ function MeshEditPoints({
       geometryRef.current = null;
       setPointsObject(null);
     };
-  }, [objectId]);
+  }, [objectId, geometrySyncKey, bufferPositions]);
 
   useEffect(() => {
     const geometry = geometryRef.current;

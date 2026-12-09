@@ -12,6 +12,7 @@ import {
 import { duplicateHierarchyObjects } from "../actions/duplicate-objects";
 import { objectIsLocked } from "../scene/object-lock";
 import { HierarchyAlignMenu } from "./HierarchyAlignMenu";
+import { HierarchyCollectionsSection } from "./HierarchyCollectionsSection";
 import { UI } from "../constants/ui";
 import { useHintProps } from "../hooks/use-hint-props";
 import { HintedButton } from "./HintedButton";
@@ -192,6 +193,12 @@ function HierarchyRow({
 
   const kind =
     object.type === "mesh" ? geometryKindLabel(object.geometry) : object.type;
+  const collectionLabel =
+    object.collectionId !== undefined &&
+    object.collectionId !== null &&
+    document.collections[object.collectionId] !== undefined
+      ? document.collections[object.collectionId]?.name
+      : undefined;
   const childIds = Object.keys(document.objects).filter(
     (id) => document.objects[id]?.parentId === objectId,
   );
@@ -229,6 +236,12 @@ function HierarchyRow({
           }}
         >
           {object.name} <span className="text-editor-muted">({kind})</span>
+          {collectionLabel !== undefined ? (
+            <span className="text-editor-muted">
+              {" "}
+              [{collectionLabel}]
+            </span>
+          ) : null}
           {object.visible ? null : (
             <span className="text-editor-muted">
               {" "}
@@ -501,6 +514,7 @@ export function HierarchyPanel() {
     <div className="flex min-h-0 flex-1 flex-col">
       <HierarchyToolbar />
       <div className="min-h-0 flex-1 overflow-auto">
+        <HierarchyCollectionsSection document={document} />
         <HierarchySection label={UI.hierarchy.sections.objects}>
           {document.rootIds.length === 0 ? (
             <p className="px-3 py-2 text-sm text-editor-muted">

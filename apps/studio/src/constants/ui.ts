@@ -49,7 +49,7 @@ export const UI = {
       transformArrows:
         "Arrow keys nudge the selection: Move / Rotate / Scale follow the toolbar mode. XZ on arrows; hold Alt with Up/Down for Y. Diagonals use two arrows together. Shift = larger move step.",
       meshEdit:
-        "Edit mesh vertices on the selected mesh (Tab). Cmd/Ctrl+click vertices to multi-select. Object gizmo is hidden while editing.",
+        "Edit mesh vertices on the selected mesh (Tab). Cmd/Ctrl+click vertices to multi-select. Arrow keys nudge selected vertices in Move mode. Object gizmo is hidden while editing.",
       viewportMultiSelect:
         "Cmd/Ctrl+click objects in the viewport to add or remove them from the selection (same as hierarchy).",
     },
@@ -83,6 +83,9 @@ export const UI = {
       distributeZ: "Space selected origins evenly along world Z.",
       moveToRoot: "Finish reparent by placing the object at scene root.",
       cancelReparent: "Cancel reparent mode.",
+      collectionNew: "Create a named collection tag for organizing objects.",
+      collectionRename: "Rename this collection.",
+      collectionDelete: "Delete the collection tag (objects are not removed).",
     },
     inspector: {
       objectName: "Display name in hierarchy and exported scene JSON.",
@@ -301,11 +304,15 @@ export const UI = {
     missingLight: "The selected light is no longer in the scene.",
     missingCamera: "The selected camera is no longer in the scene.",
     transformSection: "Transform",
+    collectionSection: "Collection",
+    collectionLabel: "Collection tag",
+    collectionNone: "None",
     pivotSection: "Pivot",
     pivotOrigin: "Origin",
     pivotCenter: "Center",
     meshEditSection: "Mesh edit",
-    meshEditVertexMode: "Vertex selection (edges and faces not yet available).",
+    meshEditVertexMode:
+      "Vertex selection. Arrow keys move selected vertices in toolbar Move mode.",
     meshEditSelectionCount: (count: number) =>
       `${count} vertex${count === 1 ? "" : "es"} selected`,
     geometrySection: "Geometry",
@@ -375,6 +382,8 @@ export const UI = {
     },
     geometry: {
       typeLabel: (type: string) => `Type: ${type}`,
+      vertexCount: (count: number) =>
+        `${String(count)} vertices (editable in mesh edit)`,
       width: "Width",
       height: "Height",
       depth: "Depth",
@@ -439,10 +448,20 @@ export const UI = {
     empty: "No objects yet. Use the toolbar to add a shape.",
     treeLabel: "Scene hierarchy",
     sections: {
+      collections: "Collections",
       objects: "Objects",
       lights: "Lights",
       cameras: "Cameras",
     },
+    collectionsEmpty: "No collections yet.",
+    newCollection: "New",
+    collectionMemberCount: (count: number) =>
+      count === 1 ? "1 object" : `${String(count)} objects`,
+    collectionRename: (name: string) => `Rename collection ${name}`,
+    collectionRenamePrompt: (name: string) => `New name for collection ${name}`,
+    collectionDelete: (name: string) => `Delete collection ${name}`,
+    collectionDeleteConfirm: (name: string) =>
+      `Delete collection ${name}? Objects stay in the scene and lose this tag.`,
     lightKind: "light",
     cameraKind: "camera",
     activeCameraKind: "active camera",

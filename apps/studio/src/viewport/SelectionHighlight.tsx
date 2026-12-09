@@ -1,6 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
 import { Group } from "three";
+import { meshGeometryEqual } from "../inspector/geometry-equal";
 import { useSceneStore } from "../stores/scene-store";
 import {
   objectSelectionSetChanged,
@@ -87,9 +88,30 @@ export function SelectionHighlight() {
       if (state.document === prev.document) {
         return;
       }
-      if (selectedObjectIds(useSelectionStore.getState().selections).length > 0) {
-        refreshOutlineTransform();
+      const objectIds = selectedObjectIds(
+        useSelectionStore.getState().selections,
+      );
+      if (objectIds.length === 0) {
+        return;
       }
+      let geometryChanged = false;
+      for (const objectId of objectIds) {
+        const nextObject = state.document.objects[objectId];
+        const prevObject = prev.document.objects[objectId];
+        if (
+          nextObject?.type === "mesh" &&
+          prevObject?.type === "mesh" &&
+          !meshGeometryEqual(nextObject.geometry, prevObject.geometry)
+        ) {
+          geometryChanged = true;
+          break;
+        }
+      }
+      if (geometryChanged) {
+        syncOutline();
+        return;
+      }
+      refreshOutlineTransform();
     });
 
     registerSelectionOutlineRefresh(refreshOutlineTransform);

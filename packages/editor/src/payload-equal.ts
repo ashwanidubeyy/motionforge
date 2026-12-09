@@ -14,6 +14,10 @@ export function commandTargetKey(command: EditorCommand): string | null {
     case "duplicateObjects":
     case "applyObjectTransforms":
     case "setPivotOffset":
+    case "addCollection":
+    case "renameCollection":
+    case "deleteCollection":
+    case "setObjectCollection":
       return null;
     case "setTransform":
       return `setTransform:${command.objectId}`;
@@ -87,6 +91,10 @@ export function isNoOp(command: EditorCommand): boolean {
     case "duplicateObjects":
     case "applyObjectTransforms":
     case "setPivotOffset":
+    case "addCollection":
+    case "renameCollection":
+    case "deleteCollection":
+    case "setObjectCollection":
       return false;
     case "setTransform":
       return samePayload(command.before, command.after);
@@ -111,6 +119,10 @@ export function isNoOp(command: EditorCommand): boolean {
     case "setVisible":
       return command.before === command.after;
     case "setLocked":
+      return command.before === command.after;
+    case "renameCollection":
+      return command.before === command.after;
+    case "setObjectCollection":
       return command.before === command.after;
     case "setGeometry":
       return samePayload(command.before, command.after);

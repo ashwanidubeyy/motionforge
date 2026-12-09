@@ -146,7 +146,15 @@ const sceneObjectBaseFields = {
   visible: z.boolean(),
   locked: z.boolean().optional(),
   pivotOffset: vec3Schema.optional(),
+  collectionId: z.string().min(1).nullable().optional(),
 };
+
+export const sceneCollectionSchema = z.strictObject({
+  id: z.string().min(1),
+  name: z.string().min(1),
+});
+
+export type SceneCollection = z.infer<typeof sceneCollectionSchema>;
 
 export const meshObjectSchema = z.strictObject({
   ...sceneObjectBaseFields,
@@ -205,6 +213,7 @@ export const sceneDocumentSchema = z.strictObject({
   lights: z.record(z.string().min(1), lightSchema),
   materials: z.record(z.string().min(1), standardMaterialSchema),
   objects: z.record(z.string().min(1), sceneObjectSchema),
+  collections: z.record(z.string().min(1), sceneCollectionSchema).default({}),
   rootIds: z.array(z.string().min(1)),
   assetManifest: z.array(assetManifestEntrySchema),
   animations: sceneAnimationsSchema,

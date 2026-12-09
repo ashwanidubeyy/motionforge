@@ -17,6 +17,7 @@ export type CrossRefSceneDocument = Omit<
   animations?: SceneAnimations;
   interactions?: SceneInteractions;
   effects?: SceneEffects;
+  collections?: Record<string, { id: string; name: string }>;
 };
 
 export type ValidationIssue = {
@@ -28,6 +29,7 @@ export function collectCrossReferenceIssues(
   document: CrossRefSceneDocument,
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
+  const collections = document.collections ?? {};
   const objectIds = Object.keys(document.objects);
 
   if (objectIds.length !== new Set(objectIds).size) {
@@ -78,6 +80,15 @@ export function collectCrossReferenceIssues(
         issues.push({
           path: `objects.${objectId}.parentId`,
           message: `Unknown parent object "${objectEntry.parentId}"`,
+        });
+      }
+    }
+    const collectionId = objectEntry.collectionId;
+    if (collectionId !== undefined && collectionId !== null) {
+      if (!(collectionId in collections)) {
+        issues.push({
+          path: `objects.${objectId}.collectionId`,
+          message: `Unknown collection "${collectionId}"`,
         });
       }
     }

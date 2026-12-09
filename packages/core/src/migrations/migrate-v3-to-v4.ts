@@ -23,6 +23,7 @@ function migrateStrictV3(source: SceneDocumentV3): SceneDocument {
     interactions: createEmptyInteractions(),
     physics: createDefaultPhysics(),
     effects: createEmptyEffects(),
+    collections: {},
   };
 }
 

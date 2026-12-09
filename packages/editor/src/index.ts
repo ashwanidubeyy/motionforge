@@ -21,6 +21,10 @@ export type {
   ObjectTransformChange,
   ApplyObjectTransformsCommand,
   SetPivotOffsetCommand,
+  AddCollectionCommand,
+  RenameCollectionCommand,
+  DeleteCollectionCommand,
+  SetObjectCollectionCommand,
   UpdatedAtSpan,
 } from "./command-types.js";
 export {
@@ -48,6 +52,12 @@ export {
   createDuplicateObjectsCommand,
   createUngroupObjectsCommand,
 } from "./create-hierarchy-command.js";
+export {
+  createAddCollectionCommand,
+  createRenameCollectionCommand,
+  createDeleteCollectionCommand,
+  createSetObjectCollectionCommand,
+} from "./create-collection-commands.js";
 export { createApplyObjectTransformsCommand } from "./create-object-transforms-command.js";
 export {
   createAddKeyframeCommand,

@@ -10,6 +10,7 @@ export type {
   ModelMaterialOverride,
   ModelObject,
   PerspectiveCamera,
+  SceneCollection,
   SceneDocument,
   SceneLight,
   SceneObject,

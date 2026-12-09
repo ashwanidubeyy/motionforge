@@ -23,8 +23,10 @@ import {
   nudgeTransformLocal,
   type ArrowNudgeInput,
 } from "../transform/keyboard-transform-nudge";
+import { applyMeshEditVertexNudge } from "./mesh-edit-geometry";
 import { commitInspectorTransform } from "./inspector-edits";
 import { reportSceneActionError } from "./report-scene-action-error";
+import { useMeshEditStore } from "../stores/mesh-edit-store";
 
 const worldDeltaScratch = new Vector3();
 const worldPositionScratch = new Vector3();
@@ -179,6 +181,10 @@ export function applyKeyboardTransformNudge(
     altKey: modifiers.altKey,
   });
   if (input === null) {
+    return;
+  }
+  if (useMeshEditStore.getState().active) {
+    applyMeshEditVertexNudge(pressed, modifiers);
     return;
   }
   const mode = useViewportStore.getState().transformMode;

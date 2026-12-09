@@ -189,6 +189,22 @@ function writeCommand(
         command.objectId,
         direction === "do" ? command.after : command.before,
       );
+    case "addCollection":
+      return applyAddCollection(document, command, direction);
+    case "renameCollection":
+      return writeCollectionName(
+        document,
+        command.collectionId,
+        direction === "do" ? command.after : command.before,
+      );
+    case "deleteCollection":
+      return applyDeleteCollection(document, command, direction);
+    case "setObjectCollection":
+      return writeObjectCollection(
+        document,
+        command.objectId,
+        direction === "do" ? command.after : command.before,
+      );
     case "setGeometry":
       return writeGeometry(
         document,
@@ -623,6 +639,108 @@ function writeGeometry(
     return issue(`objects.${objectId}`, "Groups have no geometry");
   }
   document.objects[objectId] = { ...existing.data, geometry: clone(geometry) };
+  return coreOk(document);
+}
+
+function ensureCollectionsRecord(document: SceneDocument): Record<
+  string,
+  SceneDocument["collections"][string]
+> {
+  if (document.collections === undefined) {
+    document.collections = {};
+  }
+  return document.collections;
+}
+
+function applyAddCollection(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "addCollection" }>,
+  direction: ApplyDirection,
+): CoreResult<SceneDocument> {
+  const collections = ensureCollectionsRecord(document);
+  if (direction === "undo") {
+    const nextCollections = { ...collections };
+    delete nextCollections[command.collection.id];
+    document.collections = nextCollections;
+    return coreOk(document);
+  }
+  document.collections = {
+    ...collections,
+    [command.collection.id]: clone(command.collection),
+  };
+  return coreOk(document);
+}
+
+function writeCollectionName(
+  document: SceneDocument,
+  collectionId: string,
+  name: string,
+): CoreResult<SceneDocument> {
+  const existing = ensureCollectionsRecord(document)[collectionId];
+  if (existing === undefined) {
+    return issue(`collections.${collectionId}`, "Unknown collection");
+  }
+  document.collections = {
+    ...document.collections,
+    [collectionId]: { ...existing, name },
+  };
+  return coreOk(document);
+}
+
+function applyDeleteCollection(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "deleteCollection" }>,
+  direction: ApplyDirection,
+): CoreResult<SceneDocument> {
+  const collections = ensureCollectionsRecord(document);
+  if (direction === "undo") {
+    document.collections = {
+      ...collections,
+      [command.collectionId]: clone(command.collection),
+    };
+    for (const entry of command.clearedObjectIds) {
+      const cleared = writeObjectCollection(
+        document,
+        entry.objectId,
+        entry.before,
+      );
+      if (!cleared.ok) {
+        return cleared;
+      }
+    }
+    return coreOk(document);
+  }
+  for (const entry of command.clearedObjectIds) {
+    const cleared = writeObjectCollection(document, entry.objectId, null);
+    if (!cleared.ok) {
+      return cleared;
+    }
+  }
+  const nextCollections = { ...collections };
+  delete nextCollections[command.collectionId];
+  document.collections = nextCollections;
+  return coreOk(document);
+}
+
+function writeObjectCollection(
+  document: SceneDocument,
+  objectId: string,
+  collectionId: string | null,
+): CoreResult<SceneDocument> {
+  const existing = requireObject(document, objectId);
+  if (!existing.ok) {
+    return existing;
+  }
+  if (collectionId === null) {
+    const next = { ...existing.data };
+    delete next.collectionId;
+    document.objects[objectId] = next;
+    return coreOk(document);
+  }
+  document.objects[objectId] = {
+    ...existing.data,
+    collectionId,
+  };
   return coreOk(document);
 }
 

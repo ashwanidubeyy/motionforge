@@ -1,6 +1,8 @@
 import type { MeshGeometry } from "@motionforge/schema";
 import {
   BoxGeometry,
+  BufferAttribute,
+  BufferGeometry,
   CapsuleGeometry,
   ConeGeometry,
   CylinderGeometry,
@@ -8,7 +10,6 @@ import {
   SphereGeometry,
   TorusGeometry,
 } from "three";
-import type { BufferGeometry } from "three";
 import type { ResourceManager } from "./resource-manager.js";
 
 export class GeometryFactory {
@@ -73,6 +74,17 @@ export class GeometryFactory {
           geometry.radialSegments,
         ),
       );
+    }
+    if (geometry.type === "buffer") {
+      const buffer = new BufferGeometry();
+      buffer.setAttribute(
+        "position",
+        new BufferAttribute(new Float32Array(geometry.positions), 3),
+      );
+      buffer.computeVertexNormals();
+      buffer.computeBoundingBox();
+      buffer.computeBoundingSphere();
+      return this.resources.trackGeometry(buffer);
     }
     const unreachable: never = geometry;
     throw new Error(`Unsupported geometry type "${String(unreachable)}"`);

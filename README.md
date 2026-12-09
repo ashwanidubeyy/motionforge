@@ -59,11 +59,11 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 **B. Geometry editing**
 
-11. [~] Edit Mode for mesh objects (`0045` vertex select first slice)
-12. [ ] Vertex selection
+11. [~] Edit Mode for mesh objects (`0045` + `0046` vertex select/move)
+12. [x] Vertex selection (`0045`)
 13. [ ] Edge selection
 14. [ ] Face selection
-15. [ ] Move, rotate, and scale selected geometry
+15. [~] Move, rotate, and scale selected geometry (`0046` move vertices via arrows)
 16. [ ] Extrude faces
 17. [ ] Inset faces
 18. [ ] Bevel edges
@@ -92,8 +92,8 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 **E. Scene management**
 
-35. [~] Improved hierarchy — collections **remaining**
-36. [ ] Object collections
+35. [x] Improved hierarchy (`0046` collections section)
+36. [x] Object collections (`0046`)
 37. [x] Multi-object selection (`0045` viewport Cmd/Ctrl+click)
 38. [x] Lock and hide objects (`0042` lock; hide from M2)
 39. [x] Object visibility controls

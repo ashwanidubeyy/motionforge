@@ -29,6 +29,7 @@ import { useHintProps } from "../../hooks/use-hint-props";
 import { objectIsLocked } from "../../scene/object-lock";
 import { InspectorNumberField } from "./InspectorNumberField";
 import { InspectorMeshEditSection } from "./InspectorMeshEditSection";
+import { InspectorCollectionSection } from "./InspectorCollectionSection";
 import { InspectorPivotSection } from "./InspectorPivotSection";
 import { InspectorSection } from "./InspectorSection";
 
@@ -168,6 +169,8 @@ function geometryFieldLabels(
         { key: "capSegments", label: UI.inspector.geometry.capSegments },
         { key: "radialSegments", label: UI.inspector.geometry.radialSegments },
       ];
+    case "buffer":
+      return [];
     default: {
       const unreachable: never = geometry;
       void unreachable;
@@ -264,6 +267,8 @@ function patchGeometryField(
         return { ...geometry, [key]: rounded };
       }
       return geometry;
+    case "buffer":
+      return geometry;
     default: {
       const unreachable: never = geometry;
       return unreachable;
@@ -280,11 +285,18 @@ function GeometryFields({
 }) {
   const fields = geometryFieldLabels(geometry);
   const typeHint = useHintProps(UI.tips.inspector.geometryType);
+  const vertexCount =
+    geometry.type === "buffer" ? Math.floor(geometry.positions.length / 3) : 0;
   return (
     <>
       <p className="text-xs text-editor-muted" {...typeHint}>
         {UI.inspector.geometry.typeLabel(geometry.type)}
       </p>
+      {geometry.type === "buffer" ? (
+        <p className="text-xs text-editor-muted">
+          {UI.inspector.geometry.vertexCount(vertexCount)}
+        </p>
+      ) : null}
       {fields.map(({ key, label }) => {
         const documentValue = readGeometryField(geometry, key);
         if (documentValue === null) {
@@ -331,6 +343,11 @@ export function InspectorObjectPanel({
           objectLocked={objectIsLocked(object)}
         />
       </InspectorSection>
+      <InspectorCollectionSection
+        objectId={objectId}
+        collectionId={object.collectionId ?? null}
+        objectLocked={objectIsLocked(object)}
+      />
       {object.type === "mesh" ? (
         <InspectorMeshEditSection objectId={objectId} />
       ) : null}

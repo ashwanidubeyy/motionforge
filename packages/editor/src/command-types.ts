@@ -7,6 +7,7 @@ import type {
   MeshGeometry,
   PerspectiveCamera,
   SceneLight,
+  SceneCollection,
   SceneObject,
   StandardMaterial,
   Transform,
@@ -192,6 +193,32 @@ export type SetPivotOffsetCommand = Stamped & {
   after: Vec3 | null;
 };
 
+export type AddCollectionCommand = Stamped & {
+  type: "addCollection";
+  collection: SceneCollection;
+};
+
+export type RenameCollectionCommand = Stamped & {
+  type: "renameCollection";
+  collectionId: string;
+  before: string;
+  after: string;
+};
+
+export type DeleteCollectionCommand = Stamped & {
+  type: "deleteCollection";
+  collectionId: string;
+  collection: SceneCollection;
+  clearedObjectIds: { objectId: string; before: string | null }[];
+};
+
+export type SetObjectCollectionCommand = Stamped & {
+  type: "setObjectCollection";
+  objectId: string;
+  before: string | null;
+  after: string | null;
+};
+
 export type SetGeometryCommand = Stamped & {
   type: "setGeometry";
   objectId: string;
@@ -306,6 +333,10 @@ export type EditorCommand =
   | SetLockedCommand
   | ApplyObjectTransformsCommand
   | SetPivotOffsetCommand
+  | AddCollectionCommand
+  | RenameCollectionCommand
+  | DeleteCollectionCommand
+  | SetObjectCollectionCommand
   | SetGeometryCommand
   | SetLightCommand
   | SetBackgroundCommand

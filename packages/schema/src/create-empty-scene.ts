@@ -69,6 +69,7 @@ export function createEmptyScene(input: CreateEmptySceneInput): SceneDocument {
       [DEFAULT_MATERIAL_ID]: { ...defaultStandardMaterialRecord },
     },
     objects: {},
+    collections: {},
     rootIds: [],
     assetManifest: [],
     animations: createEmptyAnimations(),

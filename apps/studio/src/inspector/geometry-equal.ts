@@ -56,6 +56,19 @@ export function meshGeometryEqual(
         left.capSegments === right.capSegments &&
         left.radialSegments === right.radialSegments
       );
+    case "buffer":
+      if (right.type !== "buffer") {
+        return false;
+      }
+      if (left.positions.length !== right.positions.length) {
+        return false;
+      }
+      for (let index = 0; index < left.positions.length; index += 1) {
+        if (left.positions[index] !== right.positions[index]) {
+          return false;
+        }
+      }
+      return true;
     default: {
       const unreachable: never = left;
       return unreachable === right;
