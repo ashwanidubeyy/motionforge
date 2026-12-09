@@ -4,6 +4,7 @@
 
 - **Milestone 6 (object creation)** — Cone/capsule primitives, hierarchy duplicate/ungroup commands, World/Local transform gizmo (`implementations/0041-milestone-6-object-creation.md`).
 - **Milestone 6 (snap and lock)** — Grid snap on translate, document `locked` + hierarchy control, group selects new parent (`implementations/0042-milestone-6-snap-and-lock.md`).
+- **Milestone 6 (align and distribute)** — World-space origin align/distribute via hierarchy **Align** menu (`implementations/0043-milestone-6-align-distribute.md`).
 
 ### Planning and docs
 

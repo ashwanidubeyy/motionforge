@@ -18,6 +18,8 @@ export type {
   SetTransformCommand,
   SetVisibleCommand,
   SetLockedCommand,
+  ObjectTransformChange,
+  ApplyObjectTransformsCommand,
   UpdatedAtSpan,
 } from "./command-types.js";
 export {
@@ -44,6 +46,7 @@ export {
   createDuplicateObjectsCommand,
   createUngroupObjectsCommand,
 } from "./create-hierarchy-command.js";
+export { createApplyObjectTransformsCommand } from "./create-object-transforms-command.js";
 export {
   createAddKeyframeCommand,
   createAddTrackCommand,

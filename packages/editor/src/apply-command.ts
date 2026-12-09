@@ -180,6 +180,8 @@ function writeCommand(
         command.objectId,
         direction === "do" ? command.after : command.before,
       );
+    case "applyObjectTransforms":
+      return applyObjectTransforms(document, command, direction);
     case "setGeometry":
       return writeGeometry(
         document,
@@ -537,6 +539,26 @@ function writeVisible(
     return existing;
   }
   document.objects[objectId] = { ...existing.data, visible };
+  return coreOk(document);
+}
+
+function applyObjectTransforms(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "applyObjectTransforms" }>,
+  direction: ApplyDirection,
+): CoreResult<SceneDocument> {
+  for (const change of command.changes) {
+    const existing = requireObject(document, change.objectId);
+    if (!existing.ok) {
+      return existing;
+    }
+    const transform =
+      direction === "do" ? change.after : change.before;
+    document.objects[change.objectId] = {
+      ...existing.data,
+      transform: clone(transform),
+    };
+  }
   return coreOk(document);
 }
 

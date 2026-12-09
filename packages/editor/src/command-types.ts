@@ -173,6 +173,17 @@ export type SetLockedCommand = Stamped & {
   after: boolean;
 };
 
+export type ObjectTransformChange = {
+  objectId: string;
+  before: Transform;
+  after: Transform;
+};
+
+export type ApplyObjectTransformsCommand = Stamped & {
+  type: "applyObjectTransforms";
+  changes: ObjectTransformChange[];
+};
+
 export type SetGeometryCommand = Stamped & {
   type: "setGeometry";
   objectId: string;
@@ -285,6 +296,7 @@ export type EditorCommand =
   | SetParentCommand
   | SetVisibleCommand
   | SetLockedCommand
+  | ApplyObjectTransformsCommand
   | SetGeometryCommand
   | SetLightCommand
   | SetBackgroundCommand

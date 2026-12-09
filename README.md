@@ -51,7 +51,7 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 3. [x] Duplicate objects (`0041`)
 4. [x] Object grouping and ungrouping (`0041` / M2 group + ungroup)
 5. [x] Parent-child object relationships
-6. [ ] Object alignment and distribution
+6. [x] Object alignment and distribution (`0043`)
 7. [x] Snap to grid (`0042`)
 8. [ ] Snap to other objects
 9. [ ] Pivot point controls

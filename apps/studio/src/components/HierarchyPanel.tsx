@@ -10,6 +10,8 @@ import {
   ungroupHierarchyObject,
 } from "../actions/hierarchy-edits";
 import { duplicateHierarchyObjects } from "../actions/duplicate-objects";
+import { objectIsLocked } from "../scene/object-lock";
+import { HierarchyAlignMenu } from "./HierarchyAlignMenu";
 import { UI } from "../constants/ui";
 import { useHintProps } from "../hooks/use-hint-props";
 import { HintedButton } from "./HintedButton";
@@ -382,6 +384,11 @@ function HierarchyToolbar() {
     )
     .map((item) => item.id);
   const canGroup = validSelection.length >= 2;
+  const unlockedSelectionCount = validSelection.filter((id) => {
+    const object = document.objects[id];
+    return object !== undefined && !objectIsLocked(object);
+  }).length;
+  const canAlign = unlockedSelectionCount >= 2;
   const canDuplicate = validSelection.length >= 1;
   const singleSelectionId =
     validSelection.length === 1 ? validSelection[0] : undefined;
@@ -449,6 +456,10 @@ function HierarchyToolbar() {
         >
           {UI.hierarchy.duplicateSelection}
         </HintedButton>
+        <HierarchyAlignMenu
+          objectIds={validSelection}
+          disabled={!canAlign}
+        />
         {pendingSourceId !== null ? (
           <>
             <HintedButton

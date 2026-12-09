@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 6 in progress** — `0041` object creation slice; `0042` snap to grid + object lock + post-group selection. **M5.6** / **M4.8** open. **GLB/GLTF** in `0039`. Roadmap in `decisions/0017`; checklist in `README.md`.
+**Milestone 6 in progress** — through `0043` align/distribute (`0041`–`0042` primitives, snap, lock). **M5.6** / **M4.8** open. **GLB/GLTF** in `0039`. Roadmap in `decisions/0017`; checklist in `README.md`.
 
 ## Milestone 5 checklist
 
@@ -22,18 +22,19 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. Owner: **0042** — Snap toggle + move gizmo; hierarchy **Lck** / **Unl**.
-2. Next M6: alignment/distribution, snap to objects, or edit mode (per priority).
+1. Owner: **0043** — hierarchy **Align** menu (align min/center/max, distribute axes).
+2. Next M6: snap to objects, pivot, or edit mode.
 3. **M5.6** / **M4.8** when ready.
 
 ## Latest session
 
-`sessions/2026-12-09-s07.md`
+`sessions/2026-12-09-s08.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0043` | M6 align + distribute |
 | `0042` | M6 snap + lock |
 | `0041` | M6 object creation slice |
 | `0017` | Product roadmap milestones 6–14 |
