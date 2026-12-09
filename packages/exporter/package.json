@@ -1,0 +1,28 @@
+{
+  "name": "@motionforge/exporter",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./browser": "./src/browser-export.ts"
+  },
+  "scripts": {
+    "typecheck": "pnpm -w exec tsc --noEmit -p packages/exporter/tsconfig.json",
+    "lint": "pnpm -w exec eslint -c packages/exporter/eslint.config.js packages/exporter/src",
+    "test": "vitest run",
+    "build:standalone": "vite build --config vite.standalone.config.ts",
+    "export": "node --import ./register-ts-resolve.mjs --experimental-strip-types src/cli.ts"
+  },
+  "dependencies": {
+    "@motionforge/core": "workspace:*",
+    "@motionforge/schema": "workspace:*",
+    "fflate": "0.8.4"
+  },
+  "devDependencies": {
+    "@motionforge/runtime": "workspace:*",
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

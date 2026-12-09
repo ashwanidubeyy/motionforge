@@ -1,22 +1,11 @@
 import { deserializeScene, serializeScene } from "@motionforge/core";
 import { sceneWithPrimitivesFixture } from "@motionforge/schema/fixtures";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { WebGLRenderer } from "three";
-import { sampleClip } from "@motionforge/animation";
 import type { SceneDocument } from "@motionforge/schema";
 import {
-  applyEvaluatedPose,
-  buildScene,
-  restoreRestPose,
-  type BuildSceneError,
-  type SceneHandle,
-} from "@motionforge/runtime";
-import { formatSceneInfoFromHandle } from "./scene-info.js";
-
-type LoadError = {
-  path: string;
-  message: string;
-};
+  createMotionForgeApp,
+  type MotionForgeApp,
+  type MotionForgeAppError,
+} from "../src/motion-app.js";
 
 function requiredElement<T extends Element>(
   selector: string,
@@ -56,21 +45,7 @@ const playheadLabel = requiredElement<HTMLSpanElement>(
   "#playhead-label",
 );
 
-let sceneHandle: SceneHandle | null = null;
-let renderer: WebGLRenderer | null = null;
-let controls: OrbitControls | null = null;
-let resizeObserver: ResizeObserver | null = null;
-let lastSuccessfulJson: string | null = null;
-let pendingRestoreCanvas: HTMLCanvasElement | null = null;
-let loadedDocument: SceneDocument | null = null;
-let playbackTime = 0;
-let playbackRaf = 0;
-let playbackLastTimestamp = 0;
-
-let onControlsChange: (() => void) | null = null;
-let onContextLost: ((event: Event) => void) | null = null;
-let onContextRestored: (() => void) | null = null;
-let onResizeObserved: (() => void) | null = null;
+let app: MotionForgeApp | null = null;
 
 function setStatus(text: string): void {
   statusEl.textContent = text;
@@ -80,7 +55,7 @@ function setSceneInfo(text: string): void {
   sceneInfoEl.textContent = text;
 }
 
-function formatErrors(title: string, errors: LoadError[]): string {
+function formatErrors(title: string, errors: MotionForgeAppError[]): string {
   const lines = errors.map((issue) => `${issue.path}: ${issue.message}`);
   return `${title}\n\n${lines.join("\n")}`;
 }
@@ -95,69 +70,8 @@ function hideMessage(): void {
   messageLayer.textContent = "";
 }
 
-function webGL2Available(): boolean {
-  try {
-    const probe = document.createElement("canvas");
-    return probe.getContext("webgl2") !== null;
-  } catch {
-    return false;
-  }
-}
-
 function firstClipId(document: SceneDocument): string | null {
   return document.animations.clipOrder[0] ?? null;
-}
-
-function updatePlayheadLabel(): void {
-  playheadLabel.textContent = `${playbackTime.toFixed(2)}s`;
-}
-
-function stopPlaybackLoop(): void {
-  if (playbackRaf !== 0) {
-    cancelAnimationFrame(playbackRaf);
-    playbackRaf = 0;
-  }
-}
-
-function applyHarnessPlaybackFrame(): void {
-  if (sceneHandle === null || loadedDocument === null) {
-    return;
-  }
-  const clipId = firstClipId(loadedDocument);
-  if (clipId === null) {
-    return;
-  }
-  const clip = loadedDocument.animations.clips[clipId];
-  if (clip === undefined) {
-    return;
-  }
-  const sample = sampleClip(clip, playbackTime);
-  applyEvaluatedPose(sceneHandle, loadedDocument, sample);
-  updatePlayheadLabel();
-  requestRender();
-}
-
-function tickPlayback(timestamp: number): void {
-  if (sceneHandle === null || loadedDocument === null) {
-    return;
-  }
-  const clipId = firstClipId(loadedDocument);
-  const clip = clipId === null ? undefined : loadedDocument.animations.clips[clipId];
-  if (clip === undefined) {
-    stopPlaybackLoop();
-    return;
-  }
-  const delta = playbackLastTimestamp === 0 ? 0 : (timestamp - playbackLastTimestamp) / 1000;
-  playbackLastTimestamp = timestamp;
-  playbackTime += delta;
-  if (clip.loop === "none" && playbackTime >= clip.duration) {
-    playbackTime = clip.duration;
-    applyHarnessPlaybackFrame();
-    stopPlaybackLoop();
-    return;
-  }
-  applyHarnessPlaybackFrame();
-  playbackRaf = requestAnimationFrame(tickPlayback);
 }
 
 function setTransportEnabled(enabled: boolean): void {
@@ -166,199 +80,58 @@ function setTransportEnabled(enabled: boolean): void {
   stopBtn.disabled = !enabled;
 }
 
-function requestRender(): void {
-  if (sceneHandle === null || renderer === null) {
-    return;
-  }
-  renderer.render(sceneHandle.scene, sceneHandle.camera);
-}
-
-function removeCanvasListeners(canvas: HTMLCanvasElement): void {
-  if (onContextLost !== null) {
-    canvas.removeEventListener("webglcontextlost", onContextLost);
-  }
-  if (onContextRestored !== null) {
-    canvas.removeEventListener("webglcontextrestored", onContextRestored);
-  }
-}
-
-function disposeWebGlSession(options: { keepCanvasForRestore: boolean }): void {
-  if (controls !== null && onControlsChange !== null) {
-    controls.removeEventListener("change", onControlsChange);
-    controls.dispose();
-    controls = null;
-  }
-
-  if (resizeObserver !== null && onResizeObserved !== null) {
-    resizeObserver.disconnect();
-    resizeObserver = null;
-  }
-
-  stopPlaybackLoop();
-  loadedDocument = null;
-  playbackTime = 0;
-  playbackLastTimestamp = 0;
-  setTransportEnabled(false);
-  sceneHandle?.dispose();
-  sceneHandle = null;
-
-  if (renderer !== null) {
-    const canvas = renderer.domElement;
-    if (!options.keepCanvasForRestore) {
-      removeCanvasListeners(canvas);
-    }
-    renderer.dispose();
-    renderer = null;
-    if (options.keepCanvasForRestore) {
-      pendingRestoreCanvas = canvas;
-    } else {
-      canvas.remove();
-      pendingRestoreCanvas = null;
-    }
-  }
-
-  if (!options.keepCanvasForRestore) {
-    onControlsChange = null;
-    onContextLost = null;
-    onContextRestored = null;
-    onResizeObserved = null;
-  }
-}
-
-function updateViewportSize(): void {
-  if (sceneHandle === null || renderer === null) {
-    return;
-  }
-  const width = viewportHost.clientWidth;
-  const height = viewportHost.clientHeight;
-  if (width <= 0 || height <= 0) {
-    return;
-  }
-  renderer.setSize(width, height, false);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  sceneHandle.setAspect(width / height);
-  requestRender();
-}
-
-function attachRenderer(handle: SceneHandle): void {
-  disposeWebGlSession({ keepCanvasForRestore: false });
-
-  if (pendingRestoreCanvas !== null) {
-    pendingRestoreCanvas.remove();
-    pendingRestoreCanvas = null;
-  }
-
-  renderer = new WebGLRenderer({
-    antialias: true,
-    alpha: false,
-  });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  const canvas = renderer.domElement;
-  viewportHost.appendChild(canvas);
-
-  onContextLost = (event: Event): void => {
-    event.preventDefault();
-    disposeWebGlSession({ keepCanvasForRestore: true });
-    showMessage(
-      "WebGL context was lost.\n\nWaiting for the browser to restore the context…",
-    );
-    setStatus("Context lost");
+function updateSceneInfoFromApp(): void {
+  const handle = app?.getHandle();
+  if (handle === null || handle === undefined) {
     setSceneInfo("—");
-  };
-
-  onContextRestored = (): void => {
-    hideMessage();
-    if (pendingRestoreCanvas !== null) {
-      removeCanvasListeners(pendingRestoreCanvas);
-      pendingRestoreCanvas.remove();
-      pendingRestoreCanvas = null;
-    }
-    onContextLost = null;
-    onContextRestored = null;
-
-    const json = lastSuccessfulJson;
-    if (json === null) {
-      showMessage("Context restored but there is no scene JSON to reload.");
-      setStatus("Restore without scene");
-      return;
-    }
-    loadFromJson(json);
-  };
-
-  canvas.addEventListener("webglcontextlost", onContextLost);
-  canvas.addEventListener("webglcontextrestored", onContextRestored);
-
-  controls = new OrbitControls(handle.camera, canvas);
-  controls.enableDamping = false;
-  onControlsChange = (): void => {
-    requestRender();
-  };
-  controls.addEventListener("change", onControlsChange);
-
-  sceneHandle = handle;
-
-  onResizeObserved = (): void => {
-    updateViewportSize();
-  };
-  resizeObserver = new ResizeObserver(onResizeObserved);
-  resizeObserver.observe(viewportHost);
-
-  setSceneInfo(formatSceneInfoFromHandle(handle));
-  updateViewportSize();
-  setStatus("Scene loaded");
-  hideMessage();
+    return;
+  }
+  const camera = handle.getDocumentCamera();
+  setSceneInfo(
+    `objects: ${handle.objectMap.size}\ncamera: ${camera.id}\nfov: ${camera.fov}`,
+  );
 }
 
-function loadFromJson(jsonText: string): void {
-  disposeWebGlSession({ keepCanvasForRestore: false });
-  if (pendingRestoreCanvas !== null) {
-    removeCanvasListeners(pendingRestoreCanvas);
-    pendingRestoreCanvas.remove();
-    pendingRestoreCanvas = null;
-  }
+const motionApp = createMotionForgeApp({
+  enableOrbitControls: true,
+  loadRapier: () =>
+    import("@dimforge/rapier3d-compat").then((module) => module.default),
+  onError: (errors) => {
+    showMessage(formatErrors("MotionForge app error", errors));
+    setStatus("Error");
+    setSceneInfo("—");
+    setTransportEnabled(false);
+  },
+  onReady: () => {
+    updateSceneInfoFromApp();
+    setStatus("Scene loaded");
+    hideMessage();
+  },
+});
+
+app = motionApp;
+motionApp.mount(viewportHost);
+
+async function loadFromJson(jsonText: string): Promise<void> {
   hideMessage();
   setSceneInfo("—");
-
-  if (!webGL2Available()) {
-    showMessage(
-      "WebGL2 is not available in this browser or GPU.\n\nTry another browser or enable hardware acceleration.",
-    );
-    setStatus("WebGL2 unavailable");
+  const ok = await motionApp.loadJson(jsonText);
+  if (!ok) {
     return;
   }
-
-  const deserialized = deserializeScene(jsonText);
-  if (!deserialized.ok) {
-    showMessage(formatErrors("Deserialize failed", deserialized.errors));
-    setStatus("Deserialize error");
-    return;
-  }
-
-  const built = buildScene(deserialized.data);
-  if (!built.ok) {
-    showMessage(formatErrors("Build scene failed", built.errors));
-    setStatus("Build error");
-    return;
-  }
-
-  lastSuccessfulJson = jsonText;
-  loadedDocument = deserialized.data;
-  playbackTime = 0;
-  playbackLastTimestamp = 0;
-  updatePlayheadLabel();
-  setTransportEnabled(firstClipId(loadedDocument) !== null);
-  attachRenderer(built.data);
-  requestRender();
+  const document = motionApp.getDocument();
+  setTransportEnabled(
+    document !== null && firstClipId(document) !== null,
+  );
+  updateSceneInfoFromApp();
+  setStatus("Scene loaded");
+  hideMessage();
 }
 
 function defaultFixtureJson(): string | null {
   const loaded = deserializeScene(JSON.stringify(sceneWithPrimitivesFixture));
   if (!loaded.ok) {
-    const errors: BuildSceneError[] = loaded.errors.map((issue) => ({
-      path: issue.path,
-      message: issue.message,
-    }));
-    showMessage(formatErrors("Shared fixture is invalid", errors));
+    showMessage(formatErrors("Shared fixture is invalid", loaded.errors));
     setStatus("Fixture error");
     return null;
   }
@@ -389,26 +162,16 @@ function readFileAsText(file: File): Promise<string> {
 }
 
 playBtn.addEventListener("click", () => {
-  if (sceneHandle === null || loadedDocument === null) {
-    return;
-  }
-  stopPlaybackLoop();
-  playbackLastTimestamp = 0;
-  playbackRaf = requestAnimationFrame(tickPlayback);
+  motionApp.playClip();
 });
 
 pauseBtn.addEventListener("click", () => {
-  stopPlaybackLoop();
+  motionApp.pauseClip();
 });
 
 stopBtn.addEventListener("click", () => {
-  stopPlaybackLoop();
-  playbackTime = 0;
-  if (sceneHandle !== null && loadedDocument !== null) {
-    restoreRestPose(sceneHandle, loadedDocument, Object.keys(loadedDocument.objects));
-    updatePlayheadLabel();
-    requestRender();
-  }
+  motionApp.stopClip();
+  playheadLabel.textContent = "0.00s";
 });
 
 const onLoadClick = (): void => {
@@ -418,7 +181,7 @@ const onLoadClick = (): void => {
     setStatus("No input");
     return;
   }
-  loadFromJson(text);
+  void loadFromJson(text);
 };
 
 const onFileChange = (): void => {
@@ -429,7 +192,7 @@ const onFileChange = (): void => {
   readFileAsText(file)
     .then((text) => {
       jsonInput.value = text;
-      loadFromJson(text);
+      return loadFromJson(text);
     })
     .catch(() => {
       showMessage("Could not read the selected file.");
@@ -441,12 +204,7 @@ const onFileChange = (): void => {
 };
 
 function shutdownHarness(): void {
-  disposeWebGlSession({ keepCanvasForRestore: false });
-  if (pendingRestoreCanvas !== null) {
-    removeCanvasListeners(pendingRestoreCanvas);
-    pendingRestoreCanvas.remove();
-    pendingRestoreCanvas = null;
-  }
+  motionApp.dispose();
   loadBtn.removeEventListener("click", onLoadClick);
   fileInput.removeEventListener("change", onFileChange);
   window.removeEventListener("pagehide", shutdownHarness);
@@ -459,5 +217,5 @@ window.addEventListener("pagehide", shutdownHarness);
 const initialJson = defaultFixtureJson();
 if (initialJson !== null) {
   jsonInput.value = initialJson;
-  loadFromJson(initialJson);
+  void loadFromJson(initialJson);
 }

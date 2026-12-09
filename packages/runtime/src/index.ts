@@ -18,3 +18,10 @@ export {
   type CreateSceneRuntimeExtensionsOptions,
   type SceneRuntimeExtensions,
 } from "./scene-runtime-extensions.js";
+export {
+  createMotionForgeApp,
+  type CreateMotionForgeAppOptions,
+  type MotionForgeApp,
+  type MotionForgeAppError,
+  type MotionForgeRenderHost,
+} from "./motion-app.js";

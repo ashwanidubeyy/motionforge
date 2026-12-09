@@ -4,31 +4,35 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 4 implementation recorded** (`implementations/0035-milestone-4-interactions.md`). Owner sign-off for M4.8 not yet recorded.
+**Milestone 5 implementation recorded** (`implementations/0036-milestone-5-runtime-react-export.md`). Owner sign-off for M5.6 not yet recorded.
+
+## Milestone 5 checklist
+
+- [x] **M5.1** `createMotionForgeApp` + harness refactor (`0036`)
+- [x] **M5.2** `@motionforge/react` + `examples/react-minimal` (`0036`)
+- [x] **M5.3** `@motionforge/exporter` asset walk + wasm (`0036`)
+- [x] **M5.4** Standalone web layout + CLI script (`0036`)
+- [x] **M5.5** Studio Export bundle UI (`0036`)
+- [ ] **M5.6** owner acceptance (standalone + React example in browser)
 
 ## Milestone 4 checklist
 
-- [x] **M4.1** schema v4, registry, migration (`0035`)
-- [x] **M4.2** InteractionRuntime (`0035`)
-- [x] **M4.3** Studio panel + preview mode (`0035`)
-- [x] **M4.4** scroll map + setClipTime (`0035`)
-- [x] **M4.5** Rapier physics (`0035`)
-- [x] **M4.6** particle burst (`0035`)
-- [x] **M4.7** bloom post-processing (`0035`)
+- [x] **M4.1–M4.7** (`0035`)
 - [ ] **M4.8** owner acceptance (browser parity checklist)
 
 ## Next step
 
-Owner: Studio interaction preview + `examples/interactive-hero/scene.v4.json` in browser; confirm M4.8. Optional: harness `createSceneRuntimeExtensions` wiring, interactions panel full editor.
+Owner: M5.6 manual — unzip export and `npx serve`; `pnpm --filter @motionforge/example-react-minimal dev` for `MotionCanvas`. Optional: `pnpm --filter @motionforge/exporter build:standalone` before export for production-grade bootstrap chunk. Studio **Export bundle** dev route fixed in `0037` (restart dev after pull).
 
 ## Latest session
 
-`sessions/2026-12-09-s01.md`
+`sessions/2026-12-09-s03.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0037` | Studio export `POST /motionforge/export` Vite route |
+| `0036` | M5 runtime app, react, exporter, Studio export |
 | `0035` | M4 schema v4, runtime, Studio preview |
-| `0033` | M3 animation |
-| `0015` | M4 plan |
+| `0016` | M5 plan |

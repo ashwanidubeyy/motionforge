@@ -1,7 +1,7 @@
 # 0016 – Milestone 5 plan
 
 Date: 2026-12-08
-Status: **proposed** (planning only; no application code until Milestones 3–4 are accepted and complete, then this file is accepted)
+Status: **accepted** (implemented in `implementations/0036-milestone-5-runtime-react-export.md`)
 
 Prerequisites: Milestone 3 verified (`0014`). Milestone 4 verified (`0015`). Assumes schema v4 (or latest), `@motionforge/runtime` runs animations + interactions + optional physics/effects, and Studio can author the full document.
 

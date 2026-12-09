@@ -56,6 +56,12 @@ importers:
       '@motionforge/editor':
         specifier: workspace:*
         version: link:../../packages/editor
+      '@motionforge/exporter':
+        specifier: workspace:*
+        version: link:../../packages/exporter
+      '@motionforge/react':
+        specifier: workspace:*
+        version: link:../../packages/react
       '@motionforge/runtime':
         specifier: workspace:*
         version: link:../../packages/runtime
@@ -68,6 +74,9 @@ importers:
       '@react-three/fiber':
         specifier: 9.8.2
         version: 9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       react:
         specifier: 19.3.1
         version: 19.3.1
@@ -121,6 +130,34 @@ importers:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
 
+  examples/react-minimal:
+    dependencies:
+      '@motionforge/react':
+        specifier: workspace:*
+        version: link:../../packages/react
+      '@motionforge/schema':
+        specifier: workspace:*
+        version: link:../../packages/schema
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: 6.3.1
+        version: 6.3.1(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+      vite:
+        specifier: 8.4.1
+        version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)
+
   packages/animation:
     dependencies:
       '@motionforge/schema':
@@ -153,6 +190,80 @@ importers:
         specifier: workspace:*
         version: link:../schema
     devDependencies:
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+
+  packages/exporter:
+    dependencies:
+      '@motionforge/core':
+        specifier: workspace:*
+        version: link:../core
+      '@motionforge/schema':
+        specifier: workspace:*
+        version: link:../schema
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
+    devDependencies:
+      '@dimforge/rapier3d-compat':
+        specifier: 0.21.0
+        version: 0.21.0
+      '@motionforge/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      vite:
+        specifier: 8.4.1
+        version: 8.4.1(@types/node@26.6.11)(jiti@2.7.0)
+      vitest:
+        specifier: 5.1.2
+        version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+
+  packages/react:
+    dependencies:
+      '@dimforge/rapier3d-compat':
+        specifier: 0.21.0
+        version: 0.21.0
+      '@motionforge/core':
+        specifier: workspace:*
+        version: link:../core
+      '@motionforge/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@motionforge/schema':
+        specifier: workspace:*
+        version: link:../schema
+      '@react-three/fiber':
+        specifier: 9.8.2
+        version: 9.8.2(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.187.0)
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: 19.3.1
+        version: 19.3.1(react@19.3.1)
+      three:
+        specifier: 0.187.0
+        version: 0.187.0
+    devDependencies:
+      '@testing-library/react':
+        specifier: 16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: 19.3.3
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: 19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@types/three':
+        specifier: 0.187.0
+        version: 0.187.0
+      '@vitejs/plugin-react':
+        specifier: 6.3.1
+        version: 6.3.1(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))
+      jsdom:
+        specifier: 31.0.1
+        version: 31.0.1
       vitest:
         specifier: 5.1.2
         version: 5.1.2(@types/node@26.6.11)(jsdom@31.0.1)(vite@8.4.1(@types/node@26.6.11)(jiti@2.7.0))

@@ -4,7 +4,9 @@
 
 ### Milestone 5
 
-- **M5.0** Planning only. Proposed runtime app, React `MotionCanvas`, exporter, and Studio export in `decisions/0016-milestone-5-plan.md`. No application code.
+- **M5.1–M5.5** `createMotionForgeApp`, harness parity, `@motionforge/react` `MotionCanvas`, `@motionforge/exporter` (assets, Rapier wasm, standalone web), Studio **Export bundle** + dev zip middleware, `examples/react-minimal` (`implementations/0036-milestone-5-runtime-react-export.md`).
+- **M5.5 fix** Studio dev `POST /motionforge/export` Vite middleware + path alignment; restart dev with `pnpm --filter @motionforge/studio dev` (`0037-studio-export-vite-route.md`).
+- **M5.0** Plan in `decisions/0016-milestone-5-plan.md`.
 
 ### Milestone 4
 

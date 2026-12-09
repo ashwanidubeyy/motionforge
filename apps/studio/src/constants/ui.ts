@@ -7,6 +7,10 @@ export const UI = {
   sceneFiles: {
     toolbarLabel: "Scene file",
     downloadJson: "Download JSON",
+    exportBundle: "Export bundle",
+    exportInProgress: "Exporting standalone bundle…",
+    exportSucceeded: "Standalone bundle downloaded.",
+    exportFailed: "Export failed",
     openJson: "Open JSON",
     newScene: "New scene",
   },

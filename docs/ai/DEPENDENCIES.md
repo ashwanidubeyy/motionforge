@@ -1,6 +1,6 @@
 # Dependencies
 
-**Status:** installed 2026-12-09. `pnpm install` OK after M4 pins (`@dimforge/rapier3d-compat`, `postprocessing`).
+**Status:** installed 2026-12-09. `pnpm install` OK after M4 pins and M5 workspace packages (`@motionforge/react`, `@motionforge/exporter`, `fflate`).
 
 **Approved pins:** TypeScript `5.9.3`, Zod `4.6.7` (human approval 2026-12-07).
 
@@ -16,7 +16,10 @@
 | @motionforge/schema | workspace | — | core, runtime, editor, animation |
 | @motionforge/core | workspace | — | runtime (devDep, tests), studio (camera seed, edits), editor |
 | @motionforge/editor | workspace | — | editor package; studio (history, commands) |
-| @motionforge/runtime | workspace | — | studio (SceneBridge) |
+| @motionforge/runtime | workspace | — | studio, react, exporter (standalone build) |
+| @motionforge/react | workspace | — | examples/react-minimal |
+| @motionforge/exporter | workspace | — | studio (export middleware) |
+| fflate | 0.8.4 | MIT | exporter, studio (zip) |
 | @react-three/fiber | 9.8.2 | MIT | studio |
 | @react-three/drei | 10.7.9 | MIT | studio |
 | react | 19.3.1 | MIT | studio |
@@ -106,9 +109,9 @@ Pinned in `packages/runtime/package.json` and `apps/studio/package.json` (Rapier
 
 Prefer **not** adopting `@react-three/rapier` or `@react-three/postprocessing` for the core runtime path.
 
-## Milestone 5 (proposed 2026-12-08)
+## Milestone 5 (installed 2026-12-09)
 
-`decisions/0016-milestone-5-plan.md` proposes workspace packages `@motionforge/react` and `@motionforge/exporter` (no new npm names required for M5.1–M5.4). Optional zip library TBD at M5.5 export UX decision.
+Workspace packages `@motionforge/react` and `@motionforge/exporter` added. `fflate@0.8.4` pinned for zip export. See `implementations/0036-milestone-5-runtime-react-export.md`.
 
 ### Researched, not proposed for install
 

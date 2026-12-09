@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit -p tsconfig.json && vite build",
+    "dev": "node --import ../../packages/exporter/register-ts-resolve.mjs ./node_modules/vite/bin/vite.js",
+    "build": "tsc --noEmit -p tsconfig.json && node --import ../../packages/exporter/register-ts-resolve.mjs ./node_modules/vite/bin/vite.js build",
+    "preview": "node --import ../../packages/exporter/register-ts-resolve.mjs ./node_modules/vite/bin/vite.js preview",
     "typecheck": "pnpm -w exec tsc --noEmit -p apps/studio/tsconfig.json",
     "lint": "pnpm -w exec eslint -c apps/studio/eslint.config.js apps/studio/src apps/studio/vite.config.ts apps/studio/vitest.config.ts apps/studio/vitest.setup.ts",
     "test": "vitest run --config vitest.config.ts"
@@ -15,8 +16,10 @@
     "@motionforge/animation": "workspace:*",
     "@motionforge/core": "workspace:*",
     "@motionforge/editor": "workspace:*",
+    "@motionforge/exporter": "workspace:*",
     "@motionforge/runtime": "workspace:*",
     "@motionforge/schema": "workspace:*",
+    "fflate": "0.8.4",
     "@react-three/drei": "10.7.9",
     "@react-three/fiber": "9.8.2",
     "react": "19.3.1",

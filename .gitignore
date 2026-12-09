@@ -8,5 +8,7 @@ dist
 .DS_Store
 coverage
 packages/runtime/harness-dist
+apps/studio/.motionforge-export-cache
+packages/exporter/dist
 .env
 .env.*

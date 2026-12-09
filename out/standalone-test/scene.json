@@ -1,0 +1,224 @@
+{
+  "activeCameraId": "cam-hero",
+  "animations": {
+    "clipOrder": [
+      "clip-hero"
+    ],
+    "clips": {
+      "clip-hero": {
+        "duration": 3,
+        "id": "clip-hero",
+        "loop": "none",
+        "name": "Hero motion",
+        "tracks": {
+          "track-y": {
+            "id": "track-y",
+            "keyframes": [
+              {
+                "easing": "easeInOutQuad",
+                "id": "kf-0",
+                "time": 0,
+                "value": {
+                  "x": 0,
+                  "y": 0.6,
+                  "z": 0
+                }
+              },
+              {
+                "easing": "linear",
+                "id": "kf-1",
+                "time": 3,
+                "value": {
+                  "x": 0,
+                  "y": 2.2,
+                  "z": 0
+                }
+              }
+            ],
+            "property": "position",
+            "targetId": "obj-hero"
+          }
+        }
+      }
+    }
+  },
+  "assetManifest": [],
+  "cameras": {
+    "cam-hero": {
+      "far": 200,
+      "fov": 45,
+      "id": "cam-hero",
+      "near": 0.1,
+      "position": {
+        "x": 0,
+        "y": 1.5,
+        "z": 8
+      },
+      "target": {
+        "x": 0,
+        "y": 0.5,
+        "z": 0
+      },
+      "type": "perspective"
+    }
+  },
+  "effects": {
+    "particleSystems": {
+      "fx-burst": {
+        "hostObjectId": "obj-hero",
+        "id": "fx-burst",
+        "name": "Click burst",
+        "preset": {
+          "color": "#88ccff",
+          "count": 64,
+          "initialSpeed": 3,
+          "kind": "burst",
+          "lifetime": 0.8
+        }
+      }
+    }
+  },
+  "interactions": {
+    "ruleOrder": [
+      "rule-click-play",
+      "rule-scroll-scrub"
+    ],
+    "rules": {
+      "rule-click-play": {
+        "actions": [
+          {
+            "clipId": "clip-hero",
+            "kind": "playClip"
+          }
+        ],
+        "enabled": true,
+        "id": "rule-click-play",
+        "name": "Click to play",
+        "trigger": {
+          "kind": "click",
+          "targetObjectId": "obj-hero"
+        }
+      },
+      "rule-scroll-scrub": {
+        "actions": [
+          {
+            "clipId": "clip-hero",
+            "kind": "setClipTime",
+            "timeExpression": {
+              "clipEnd": 3,
+              "clipStart": 0,
+              "from": 0,
+              "kind": "linearMap",
+              "scrollSource": "page",
+              "to": 1
+            }
+          }
+        ],
+        "enabled": true,
+        "id": "rule-scroll-scrub",
+        "name": "Scroll scrubs clip",
+        "trigger": {
+          "kind": "scrollProgress"
+        }
+      }
+    }
+  },
+  "lights": {
+    "light-ambient": {
+      "color": "#ffffff",
+      "id": "light-ambient",
+      "intensity": 0.35,
+      "type": "ambient"
+    },
+    "light-key": {
+      "color": "#ffffff",
+      "id": "light-key",
+      "intensity": 1.1,
+      "position": {
+        "x": 4,
+        "y": 8,
+        "z": 6
+      },
+      "target": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "type": "directional"
+    }
+  },
+  "materials": {
+    "mat-hero": {
+      "color": "#2244aa",
+      "emissive": "#66aaff",
+      "emissiveIntensity": 1.5,
+      "id": "mat-hero",
+      "metalness": 0.2,
+      "name": "Hero",
+      "roughness": 0.35,
+      "type": "standard"
+    }
+  },
+  "metadata": {
+    "createdAt": "2026-01-15T00:00:00.000Z",
+    "id": "b2000000-0000-4000-8000-000000000001",
+    "name": "Interactive hero",
+    "updatedAt": "2026-01-15T00:00:00.000Z"
+  },
+  "objects": {
+    "obj-hero": {
+      "geometry": {
+        "depth": 1.2,
+        "height": 1.2,
+        "type": "box",
+        "width": 1.2
+      },
+      "id": "obj-hero",
+      "materialId": "mat-hero",
+      "name": "Hero cube",
+      "parentId": null,
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 0.6,
+          "z": 0
+        },
+        "rotation": {
+          "x": 0,
+          "y": 0,
+          "z": 0
+        },
+        "scale": {
+          "x": 1,
+          "y": 1,
+          "z": 1
+        }
+      },
+      "type": "mesh",
+      "visible": true
+    }
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": {
+      "x": 0,
+      "y": -9.81,
+      "z": 0
+    }
+  },
+  "rootIds": [
+    "obj-hero"
+  ],
+  "schemaVersion": 4,
+  "settings": {
+    "backgroundColor": "#0d0d12",
+    "postProcessing": {
+      "bloom": {
+        "enabled": true,
+        "radius": 0.35,
+        "strength": 1.2,
+        "threshold": 0.75
+      }
+    }
+  }
+}
