@@ -59,6 +59,10 @@ export function commitInspectorTransform(
   transform: Transform,
 ): CoreResult<SceneDocument> {
   const document = currentDocument();
+  const object = document.objects[objectId];
+  if (object !== undefined && object.locked === true) {
+    return coreOk(document);
+  }
   const commitResult = commitTransform(document, objectId, transform);
   if (commitResult.kind === "no-change") {
     return coreOk(document);

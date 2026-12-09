@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 6 in progress** — first slice recorded in `implementations/0041-milestone-6-object-creation.md` (cone/capsule, duplicate, ungroup, world/local gizmo). **M5.6** and **M4.8** owner acceptance still open. **GLB/GLTF** in `0039`. Roadmap detail in `decisions/0017`; checklist in `README.md`.
+**Milestone 6 in progress** — `0041` object creation slice; `0042` snap to grid + object lock + post-group selection. **M5.6** / **M4.8** open. **GLB/GLTF** in `0039`. Roadmap in `decisions/0017`; checklist in `README.md`.
 
 ## Milestone 5 checklist
 
@@ -22,18 +22,19 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. Owner: browser pass on **0041** (cone/capsule, duplicate, ungroup, World/Local gizmo).
-2. Owner: **M5.6** / **M4.8** when ready.
-3. Next M6 subtask: edit mode / snap / lock (per README priority).
+1. Owner: **0042** — Snap toggle + move gizmo; hierarchy **Lck** / **Unl**.
+2. Next M6: alignment/distribution, snap to objects, or edit mode (per priority).
+3. **M5.6** / **M4.8** when ready.
 
 ## Latest session
 
-`sessions/2026-12-09-s06.md`
+`sessions/2026-12-09-s07.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0042` | M6 snap + lock |
 | `0041` | M6 object creation slice |
 | `0017` | Product roadmap milestones 6–14 |
 | `0040` | Roadmap docs synced to README |

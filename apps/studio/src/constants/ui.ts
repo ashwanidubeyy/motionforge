@@ -42,6 +42,8 @@ export const UI = {
         "Move, rotate, and scale along world axes (viewport gizmo).",
       transformSpaceLocal:
         "Move, rotate, and scale along the object's local axes.",
+      snapToGrid:
+        "While Move is active, snap translation to the editor grid (0.5 unit cells) on release.",
     },
     hierarchy: {
       visibility: "Vis — Show or hide this object in the edit viewport.",
@@ -51,7 +53,9 @@ export const UI = {
       selectRow: "Select this object for the inspector and viewport gizmo.",
       selectLight: "Select this light to edit color and intensity.",
       selectCamera: "Select this camera to edit lens and view.",
-      groupSelection: "Group the selected objects under a new empty parent.",
+      groupSelection:
+        "Group the selected objects under a new empty parent. Select two rows with Cmd/Ctrl+click first.",
+      lock: "Lock — Prevent gizmo and inspector transform edits (saved in the scene JSON).",
       ungroupSelection: "Ungroup: children keep local transforms; empty group is removed.",
       duplicateSelection:
         "Duplicate the selection (subtrees included) with a slight offset.",
@@ -388,6 +392,7 @@ export const UI = {
     spaceWorld: "World",
     spaceLocal: "Local",
     transformSpace: "Transform space",
+    snapToGrid: "Snap",
   },
   transform: {
     invalidCommit:
@@ -418,11 +423,16 @@ export const UI = {
     delete: (name: string) => `Delete ${name}`,
     show: (name: string) => `Show ${name}`,
     hide: (name: string) => `Hide ${name}`,
+    lock: (name: string) => `Lock ${name}`,
+    unlock: (name: string) => `Unlock ${name}`,
     setParent: (name: string) => `Reparent ${name}`,
     hiddenSuffix: "hidden",
+    lockedSuffix: "locked",
     glyphs: {
       visible: "Vis",
       hidden: "Hid",
+      locked: "Lck",
+      unlocked: "Unl",
       rename: "Ren",
       reparent: "Par",
       delete: "Del",

@@ -8,10 +8,12 @@ import {
   createGroupObjectsCommand,
   createRenameCommand,
   createSetParentCommand,
+  createSetLockedCommand,
   createSetVisibleCommand,
   createUngroupObjectsCommand,
 } from "@motionforge/editor";
 import type { GroupObject, SceneDocument } from "@motionforge/schema";
+import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import { allocateGroupName } from "./group-naming";
 import { executeSceneCommand } from "./scene-command-executor";
@@ -77,6 +79,29 @@ export function setHierarchyObjectVisible(
   return executeSceneCommand(draft.data);
 }
 
+export function setHierarchyObjectLocked(
+  objectId: string,
+  locked: boolean,
+): CoreResult<SceneDocument> {
+  const draft = createSetLockedCommand(currentDocument(), objectId, locked);
+  if (!draft.ok) {
+    return draft;
+  }
+  return executeSceneCommand(draft.data);
+}
+
+export function toggleHierarchyObjectLocked(
+  objectId: string,
+): CoreResult<SceneDocument> {
+  const object = currentDocument().objects[objectId];
+  if (object === undefined) {
+    return coreErr([
+      { path: `objects.${objectId}`, message: "Unknown object id" },
+    ]);
+  }
+  return setHierarchyObjectLocked(objectId, object.locked !== true);
+}
+
 export function toggleHierarchyObjectVisible(
   objectId: string,
 ): CoreResult<SceneDocument> {
@@ -122,7 +147,11 @@ export function groupHierarchyObjects(
   if (!draft.ok) {
     return draft;
   }
-  return executeSceneCommand(draft.data);
+  const result = executeSceneCommand(draft.data);
+  if (result.ok) {
+    useSelectionStore.getState().select({ kind: "object", id: group.id });
+  }
+  return result;
 }
 
 export function reparentHierarchyObject(

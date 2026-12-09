@@ -432,6 +432,23 @@ export function createSetVisibleCommand(
   });
 }
 
+export function createSetLockedCommand(
+  document: SceneDocument,
+  objectId: string,
+  locked: boolean,
+): CoreResult<CommandDraft> {
+  const object = document.objects[objectId];
+  if (object === undefined) {
+    return fail(`objects.${objectId}`, "Unknown object id");
+  }
+  return coreOk({
+    type: "setLocked",
+    objectId,
+    before: object.locked === true,
+    after: locked,
+  });
+}
+
 export function createSetGeometryCommand(
   document: SceneDocument,
   objectId: string,

@@ -174,6 +174,12 @@ function writeCommand(
         command.objectId,
         direction === "do" ? command.after : command.before,
       );
+    case "setLocked":
+      return writeLocked(
+        document,
+        command.objectId,
+        direction === "do" ? command.after : command.before,
+      );
     case "setGeometry":
       return writeGeometry(
         document,
@@ -531,6 +537,25 @@ function writeVisible(
     return existing;
   }
   document.objects[objectId] = { ...existing.data, visible };
+  return coreOk(document);
+}
+
+function writeLocked(
+  document: SceneDocument,
+  objectId: string,
+  locked: boolean,
+): CoreResult<SceneDocument> {
+  const existing = requireObject(document, objectId);
+  if (!existing.ok) {
+    return existing;
+  }
+  if (locked) {
+    document.objects[objectId] = { ...existing.data, locked: true };
+  } else {
+    const next = { ...existing.data };
+    delete next.locked;
+    document.objects[objectId] = next;
+  }
   return coreOk(document);
 }
 

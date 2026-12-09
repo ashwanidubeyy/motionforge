@@ -140,6 +140,7 @@ const sceneObjectBaseFields = {
   parentId: z.string().min(1).nullable(),
   transform: transformSchema,
   visible: z.boolean(),
+  locked: z.boolean().optional(),
 };
 
 export const meshObjectSchema = z.strictObject({

@@ -166,6 +166,13 @@ export type SetVisibleCommand = Stamped & {
   after: boolean;
 };
 
+export type SetLockedCommand = Stamped & {
+  type: "setLocked";
+  objectId: string;
+  before: boolean;
+  after: boolean;
+};
+
 export type SetGeometryCommand = Stamped & {
   type: "setGeometry";
   objectId: string;
@@ -277,6 +284,7 @@ export type EditorCommand =
   | SetCameraCommand
   | SetParentCommand
   | SetVisibleCommand
+  | SetLockedCommand
   | SetGeometryCommand
   | SetLightCommand
   | SetBackgroundCommand

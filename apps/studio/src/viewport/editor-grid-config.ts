@@ -1,0 +1,1 @@
+export const EDITOR_GRID_CELL_SIZE = 0.5;

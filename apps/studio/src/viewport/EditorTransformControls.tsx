@@ -39,6 +39,7 @@ import {
   refreshSelectionOutline,
 } from "./selection-outline-registry";
 import { sanitizeObject3DTransformForDrag } from "./transform-drag-sanitize";
+import { objectIsLocked } from "../scene/object-lock";
 
 function modeToControlsMode(
   mode: TransformGizmoMode,
@@ -307,6 +308,14 @@ export function EditorTransformControls() {
 
       transformControls.setMode(modeToControlsMode(mode));
       if (selectedObjectId === null) {
+        transformControls.detach();
+        clearAttachmentRefs();
+        invalidate();
+        return;
+      }
+      const documentObject =
+        useSceneStore.getState().document.objects[selectedObjectId];
+      if (documentObject !== undefined && objectIsLocked(documentObject)) {
         transformControls.detach();
         clearAttachmentRefs();
         invalidate();

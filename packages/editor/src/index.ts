@@ -17,6 +17,7 @@ export type {
   SetParentCommand,
   SetTransformCommand,
   SetVisibleCommand,
+  SetLockedCommand,
   UpdatedAtSpan,
 } from "./command-types.js";
 export {
@@ -37,6 +38,7 @@ export {
   createSetParentCommand,
   createSetTransformCommand,
   createSetVisibleCommand,
+  createSetLockedCommand,
 } from "./create-command.js";
 export {
   createDuplicateObjectsCommand,

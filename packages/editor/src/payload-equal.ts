@@ -29,6 +29,8 @@ export function commandTargetKey(command: EditorCommand): string | null {
       return `setParent:${command.objectId}`;
     case "setVisible":
       return `setVisible:${command.objectId}`;
+    case "setLocked":
+      return `setLocked:${command.objectId}`;
     case "setGeometry":
       return `setGeometry:${command.objectId}`;
     case "setLight":
@@ -103,6 +105,8 @@ export function isNoOp(command: EditorCommand): boolean {
         samePayload(command.rootIdsBefore, command.rootIdsAfter)
       );
     case "setVisible":
+      return command.before === command.after;
+    case "setLocked":
       return command.before === command.after;
     case "setGeometry":
       return samePayload(command.before, command.after);
@@ -236,6 +240,18 @@ export function coalesceCommands(
       };
     case "setVisible":
       if (next.type !== "setVisible") {
+        return null;
+      }
+      return {
+        ...previous,
+        after: next.after,
+        updatedAt: {
+          before: previous.updatedAt.before,
+          after: next.updatedAt.after,
+        },
+      };
+    case "setLocked":
+      if (next.type !== "setLocked") {
         return null;
       }
       return {

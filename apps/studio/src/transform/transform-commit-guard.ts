@@ -29,7 +29,10 @@ import {
   type CommitTransformResult,
 } from "../actions/commit-transform";
 import { setGizmoPointerActive } from "../viewport/gizmo-pointer-guard";
+import { EDITOR_GRID_CELL_SIZE } from "../viewport/editor-grid-config";
 import { applyLocalTransformToObject3D } from "../viewport/object-transform-io";
+import { snapVec3ToGrid } from "./snap-transform";
+import { objectIsLocked } from "../scene/object-lock";
 
 export type TransformCommitGuardResult =
   | { kind: "applied" }
@@ -95,16 +98,39 @@ function executeTransformWithOptionalClipSync(params: {
   return commitSceneTransaction();
 }
 
+function proposedTransformAfterSnap(proposed: Transform): Transform {
+  const { transformMode, snapToGrid } = useViewportStore.getState();
+  if (!snapToGrid || transformMode !== "translate") {
+    return proposed;
+  }
+  return {
+    ...proposed,
+    position: snapVec3ToGrid(proposed.position, EDITOR_GRID_CELL_SIZE),
+  };
+}
+
 export function handleTransformDragEnd(params: {
   document: SceneDocument;
   objectId: string;
   object3D: Object3D;
   proposed: Transform;
 }): TransformCommitGuardResult {
+  const sourceObject = params.document.objects[params.objectId];
+  if (sourceObject !== undefined && objectIsLocked(sourceObject)) {
+    const revertTransform = documentTransformForObject(
+      params.document,
+      params.objectId,
+    );
+    if (revertTransform !== null) {
+      applyLocalTransformToObject3D(params.object3D, revertTransform);
+    }
+    return { kind: "no-change" };
+  }
+  const proposed = proposedTransformAfterSnap(params.proposed);
   const commitResult: CommitTransformResult = commitTransform(
     params.document,
     params.objectId,
-    params.proposed,
+    proposed,
   );
   if (commitResult.kind === "no-change") {
     return { kind: "no-change" };

@@ -52,7 +52,7 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 4. [x] Object grouping and ungrouping (`0041` / M2 group + ungroup)
 5. [x] Parent-child object relationships
 6. [ ] Object alignment and distribution
-7. [ ] Snap to grid
+7. [x] Snap to grid (`0042`)
 8. [ ] Snap to other objects
 9. [ ] Pivot point controls
 10. [x] Local and world transform modes (`0041`)
@@ -95,7 +95,7 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 35. [~] Improved hierarchy — collections **remaining**
 36. [ ] Object collections
 37. [~] Multi-object selection
-38. [~] Lock and hide objects — lock **remaining**
+38. [x] Lock and hide objects (`0042` lock; hide from M2)
 39. [x] Object visibility controls
 40. [~] Improved transform gizmos
 

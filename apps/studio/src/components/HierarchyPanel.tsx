@@ -5,6 +5,7 @@ import {
   groupHierarchyObjects,
   renameHierarchyObject,
   reparentHierarchyObject,
+  toggleHierarchyObjectLocked,
   toggleHierarchyObjectVisible,
   ungroupHierarchyObject,
 } from "../actions/hierarchy-edits";
@@ -75,12 +76,35 @@ function HierarchyRowActions({
     toggleHierarchyObjectVisible(objectId);
   };
 
+  const handleLock = (): void => {
+    toggleHierarchyObjectLocked(objectId);
+  };
+
   const handleReparent = (): void => {
     useHierarchyUiStore.getState().beginReparent(objectId);
   };
 
   return (
     <span className="ml-auto flex shrink-0 gap-0.5 pl-1">
+      <HintedButton
+        type="button"
+        className="rounded px-1 text-xs text-editor-muted hover:bg-editor-chrome hover:text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+        aria-label={
+          object.locked === true
+            ? UI.hierarchy.unlock(name)
+            : UI.hierarchy.lock(name)
+        }
+        aria-pressed={object.locked === true}
+        hint={UI.tips.hierarchy.lock}
+        onClick={(event) => {
+          event.stopPropagation();
+          handleLock();
+        }}
+      >
+        {object.locked === true
+          ? UI.hierarchy.glyphs.locked
+          : UI.hierarchy.glyphs.unlocked}
+      </HintedButton>
       <HintedButton
         type="button"
         className="rounded px-1 text-xs text-editor-muted hover:bg-editor-chrome hover:text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
@@ -209,6 +233,12 @@ function HierarchyRow({
               ({UI.hierarchy.hiddenSuffix})
             </span>
           )}
+          {object.locked === true ? (
+            <span className="text-editor-muted">
+              {" "}
+              ({UI.hierarchy.lockedSuffix})
+            </span>
+          ) : null}
         </button>
         <HierarchyRowActions
           document={document}

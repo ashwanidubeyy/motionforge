@@ -26,6 +26,7 @@ import {
   transformAxisHint,
 } from "../../inspector/field-hints";
 import { useHintProps } from "../../hooks/use-hint-props";
+import { objectIsLocked } from "../../scene/object-lock";
 import { InspectorNumberField } from "./InspectorNumberField";
 import { InspectorSection } from "./InspectorSection";
 
@@ -55,11 +56,14 @@ function patchTransformComponent(
 function TransformFields({
   objectId,
   transform,
+  objectLocked,
 }: {
   objectId: string;
   transform: Transform;
+  objectLocked: boolean;
 }) {
-  const transformLocked = usePlaybackStore((state) => state.mode !== "editing");
+  const playbackLocked = usePlaybackStore((state) => state.mode !== "editing");
+  const transformLocked = playbackLocked || objectLocked;
   const commitAxis = useCallback(
     (field: Vec3Field, axis: Axis, documentValue: number, next: number) => {
       const value = field === "rotation" ? degreesToRadians(next) : next;
@@ -319,7 +323,11 @@ export function InspectorObjectPanel({
         <p className="text-sm text-editor-text" {...nameHint}>
           {object.name}
         </p>
-        <TransformFields objectId={objectId} transform={object.transform} />
+        <TransformFields
+          objectId={objectId}
+          transform={object.transform}
+          objectLocked={objectIsLocked(object)}
+        />
       </InspectorSection>
       {object.type === "mesh" ? (
         <InspectorSection title={UI.inspector.geometrySection}>
