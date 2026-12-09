@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 6 in progress** — through `0047` mesh edit double-sided preview (`0041`–`0046`). **M5.6** / **M4.8** open. Roadmap in `decisions/0017`; checklist in `README.md`.
+**Release MVP v1.0** (`decisions/0018`) — gates in `README.md`. **M6** in progress through `0047`; **M4.8** / **M5.6** open. Full roadmap `decisions/0017`; **M10–14** post-MVP.
 
 ## Milestone 5 checklist
 
@@ -22,9 +22,9 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. Owner: mesh edit **double-sided** preview on holes; vertex move + collections smoke.
-2. Next M6: vertex **drag** gizmo, edge/face select, or custom primitives.
-3. **M5.6** / **M4.8** when ready.
+1. MVP **M6**: extrude, delete geometry, vertex drag gizmo (`0049` edge/face select done).
+2. MVP **M7**: texture upload, opacity, HDRI/shadows in Studio.
+3. MVP **M5** Studio GLB workflow + **M5.6** / **M4.8** acceptance.
 
 ## Latest session
 
@@ -34,6 +34,8 @@ Last updated: 2026-12-09
 
 | Doc | Topic |
 | --- | --- |
+| `0049` | M6 mesh edit edge/face selection |
+| `0048` | Release MVP v1.0 README gates |
 | `0047` | M6 mesh edit double-sided preview |
 | `0046` | M6 vertex move + object collections |
 | `0045` | M6 viewport multi-select + mesh edit slice |

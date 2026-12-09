@@ -79,6 +79,9 @@ export function applyMeshEditVertexNudge(
   if (!edit.active || edit.objectId === null) {
     return;
   }
+  if (edit.selectionMode !== "vertex") {
+    return;
+  }
   if (edit.selectedVertexIndices.length === 0) {
     return;
   }

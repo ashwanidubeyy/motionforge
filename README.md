@@ -9,38 +9,93 @@ A **self-hosted**, browser-based 3D editor and runtime for building interactive 
 | **MotionForge React** (`packages/react`) | `MotionCanvas` / `MotionForgeScene` for embedding scenes in React apps |
 | **MotionForge Exporter** (`packages/exporter`) | Bundles scenes into standalone web folders or zips (Studio UI + CLI) |
 
-**Current status:** Milestones **1–5** are implemented in code (see `docs/ai/PROJECT_STATE.md`). **M4.8** and **M5.6** owner acceptance are still open. Milestones **6–14** are planned in `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`.
+**Current status:** Milestones **1–5** are implemented in code (see `docs/ai/PROJECT_STATE.md`). **Release MVP v1.0** scope is in `docs/ai/decisions/0018-release-mvp-v1-scope.md` with gates below. **M4.8** and **M5.6** owner acceptance are still open. Milestones **6–14** detail lives in `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`; **M10–14** are **post-MVP**.
+
+## Release MVP (v1.0)
+
+**Goal:** Users can build **release-quality 3D scenes** in Studio—imported or edited meshes, PBR materials with textures, environment lighting, animation and interactions—and ship via **Export bundle**, CLI, or `@motionforge/react`. No cloud accounts, hosted publishing, marketplace, or AI required for v1.0.
+
+**Strategy:** Finish MVP gates milestone by milestone; return later for non-MVP roadmap items (booleans, modifiers, M10–14, advanced timeline, cloth/fluid, etc.).
+
+### MVP milestone checklist
+
+| Gate | Milestone | MVP status |
+| --- | --- | --- |
+| [x] | **M1** Foundation | Complete |
+| [x] | **M2** Professional editor | Complete |
+| [x] | **M3** Animation | Complete |
+| [ ] | **M4** Interactions, physics baseline, effects | Code done — **M4.8** owner acceptance |
+| [ ] | **M5** Runtime, React, export | **M5.6** acceptance + Studio **GLB** workflow |
+| [ ] | **M6** Modeling essentials | Object tools mostly done — geometry MVP subset below |
+| [ ] | **M7** Lookdev essentials | Textures, opacity, HDRI, shadows, tone mapping |
+| [~] | **M8** Animation & interaction polish | Ship current baseline; timeline/editor polish post-MVP |
+| [~] | **M9** Physics & VFX | Optional for v1.0 — current bloom / gravity / burst enough |
+| [ ] | **M10–M14** Cloud, publishing, marketplace, AI, enterprise | **Post-MVP** — add incrementally after first release |
+
+### M6 MVP subset (geometry & objects)
+
+Required for v1.0 (full M6 booleans/modifiers are **not** MVP):
+
+- [x] Roadmap **§A** object creation (items 1, 3–10) and **§E** scene management (35–39)
+- [~] **§B** 11 Edit mode, 12 vertex select, 15 move geometry (`0045`–`0047`)
+- [x] **§B** 13 edge select, 14 face select (`0049`)
+- [ ] **§B** 16 extrude faces, 22 delete geometry, 23 mesh normals after edit
+- [ ] **§B** Studio **GLB** import/replace aligned with M5 model path (`0039`)
+
+### M7 MVP subset (materials & lighting)
+
+- [~] PBR fields in inspector (base, metal, roughness, emissive)
+- [ ] 5 opacity / transparency **(MVP)**
+- [ ] 7 normal maps — Studio assign **(MVP)** (runtime/GLB partial today)
+- [ ] 13–14 texture upload and assignment in Studio **(MVP)**
+- [ ] 26–27 HDRI / environment in Studio **(MVP)**
+- [ ] 29 shadow controls **(MVP)**
+- [ ] 32 improved tone mapping default **(MVP)**
+
+---
 
 ## Product roadmap (Milestones 1–14)
 
-Legend: `[x]` **Done** · `[~]` **In progress** (partial foundation) · `[ ]` **Remaining**
+Legend: `[x]` **Done** · `[~]` **In progress** (partial foundation) · `[ ]` **Remaining** · **(MVP)** required for Release v1.0 (`decisions/0018`)
 
 _Status reflects the repo as of the latest implementation docs (`docs/ai/implementations/`)._
 
 ### Milestone 1 – Foundation
 
+**MVP gate:** [x] Required for v1.0 — complete
+
 - [x] Monorepo, schema, viewport, primitives (sphere/cube/plane), selection, transforms, serialize/load, standalone runtime harness
 
 ### Milestone 2 – Professional editor
+
+**MVP gate:** [x] Required for v1.0 — complete
 
 - [x] Hierarchy, inspector, extended primitives (cylinder, torus), materials, lights, cameras, commands, undo/redo, autosave, toolbar creation
 
 ### Milestone 3 – Animation
 
+**MVP gate:** [x] Required for v1.0 — complete
+
 - [x] Clips, tracks, keyframes, timeline, playback, easing, Studio/runtime parity (`0033`, `0034`)
 
 ### Milestone 4 – Interactions, physics baseline, effects
 
+**MVP gate:** [ ] Required for v1.0 — close **M4.8** owner acceptance
+
 - [x] Schema v4, interaction registry, pointer/click/scroll triggers, Rapier physics fields, particle burst, bloom, interactions panel, preview mode (`0035`)
-- [ ] **M4.8** owner browser acceptance checklist
+- [ ] **M4.8** owner browser acceptance checklist **(MVP)**
 
 ### Milestone 5 – Runtime, React, export
 
+**MVP gate:** [ ] Required for v1.0 — **M5.6** + Studio GLB workflow **(MVP)**
+
 - [x] `createMotionForgeApp`, `@motionforge/react`, `@motionforge/exporter`, standalone web zip, Studio export UI (`0036`, `0037`)
-- [~] **GLB models** — runtime load + export + examples; Studio model authoring UI still thin (`0039`)
-- [ ] **M5.6** owner acceptance (standalone + React example in browser)
+- [~] **GLB models** — runtime load + export + examples; Studio model authoring UI still thin (`0039`) **(MVP)**
+- [ ] **M5.6** owner acceptance (standalone + React example in browser) **(MVP)**
 
 ### Milestone 6 – Advanced 3D creation & geometry (high priority)
+
+**MVP gate:** [ ] Required for v1.0 — essentials only (not booleans/modifiers); see **M6 MVP subset** above
 
 **Goal:** In-editor creation beyond basic primitives; lightweight modeling (not Blender/CAD).
 
@@ -59,19 +114,19 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 **B. Geometry editing**
 
-11. [~] Edit Mode for mesh objects (`0045` + `0046` vertex select/move)
-12. [x] Vertex selection (`0045`)
-13. [ ] Edge selection
-14. [ ] Face selection
-15. [~] Move, rotate, and scale selected geometry (`0046` move vertices via arrows)
-16. [ ] Extrude faces
+11. [~] Edit Mode for mesh objects (`0045` + `0046` vertex select/move) **(MVP)**
+12. [x] Vertex selection (`0045`) **(MVP)**
+13. [x] Edge selection (`0049`)
+14. [x] Face selection (`0049`)
+15. [~] Move, rotate, and scale selected geometry (`0046` move vertices via arrows) **(MVP)**
+16. [ ] Extrude faces **(MVP)**
 17. [ ] Inset faces
 18. [ ] Bevel edges
 19. [ ] Loop cuts
 20. [ ] Subdivision surface modifier
 21. [ ] Merge vertices
-22. [ ] Delete selected geometry
-23. [ ] Mesh smoothing and normals
+22. [ ] Delete selected geometry **(MVP)**
+23. [ ] Mesh smoothing and normals **(MVP)**
 
 **C. Boolean operations**
 
@@ -101,15 +156,17 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 ### Milestone 7 – Professional materials, textures & lighting
 
+**MVP gate:** [ ] Required for v1.0 — see **M7 MVP subset** above
+
 **A. Materials**
 
 1. [~] PBR material system
 2. [x] Base color
 3. [x] Metallic
 4. [x] Roughness
-5. [ ] Opacity and transparency
+5. [ ] Opacity and transparency **(MVP)**
 6. [x] Emissive materials
-7. [~] Normal maps (GLB/schema; Studio assign **remaining**)
+7. [~] Normal maps (GLB/schema; Studio assign **remaining**) **(MVP)**
 8. [ ] Bump maps
 9. [ ] Displacement maps
 10. [ ] Clearcoat
@@ -118,8 +175,8 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 **B. Texture management**
 
-13. [ ] Upload image textures
-14. [ ] Drag-and-drop texture assignment
+13. [ ] Upload image textures **(MVP)**
+14. [ ] Drag-and-drop texture assignment **(MVP)**
 15. [ ] Texture mapping
 16. [ ] UV controls
 17. [ ] Texture repeat and offset
@@ -134,16 +191,16 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 23. [x] Spotlights
 24. [ ] Area lights
 25. [x] Ambient lighting
-26. [~] HDRI environment lighting (schema partial)
-27. [~] Environment maps (schema partial)
+26. [~] HDRI environment lighting (schema partial) **(MVP)**
+27. [~] Environment maps (schema partial) **(MVP)**
 28. [ ] Realistic reflections
-29. [~] Shadow controls
+29. [~] Shadow controls **(MVP)**
 30. [ ] Shadow softness
 31. [x] Light intensity and color controls
 
 **D. Rendering**
 
-32. [ ] Improved tone mapping
+32. [ ] Improved tone mapping **(MVP)**
 33. [ ] Ambient occlusion
 34. [x] Bloom
 35. [ ] Depth of field
@@ -152,6 +209,8 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 38. [ ] Performance and quality settings
 
 ### Milestone 8 – Advanced animation & interaction
+
+**MVP gate:** [~] Baseline from M3–M4 ships in v1.0; remaining items post-MVP
 
 **A. Timeline improvements**
 
@@ -220,6 +279,8 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 ### Milestone 9 – Physics, particles & advanced VFX
 
+**MVP gate:** [~] Optional for v1.0 — no new blockers; polish later
+
 **A. Physics**
 
 1. [x] Gravity
@@ -264,6 +325,8 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 ### Milestone 10 – Cloud backend, accounts & projects
 
+**MVP gate:** [ ] Post-MVP — after Release v1.0
+
 **A. Authentication:** 1. [ ] Registration 2. [ ] Login/logout 3. [ ] Email verification 4. [ ] Forgot password 5. [ ] Google auth 6. [ ] Profile 7. [ ] Account settings 8. [ ] Session management  
 
 **B. Project management:** 9. [ ] Create 10. [ ] Rename 11. [ ] Duplicate 12. [ ] Delete 13. [ ] Cloud scene storage 14. [ ] Automatic cloud saving 15. [ ] Thumbnails 16. [ ] Search 17. [ ] Categories 18. [ ] Recent projects  
@@ -276,17 +339,25 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 ### Milestone 11 – Cloud publishing & embedding
 
+**MVP gate:** [ ] Post-MVP — self-hosted export covers v1.0 (`0036`)
+
 **A. Publishing:** 1–7 [ ] · **B. Embedding:** 8. [ ] Iframe 9. [ ] JS SDK 10. [x] React component (`@motionforge/react`) 11. [ ] Next.js kit 12. [~] Responsive embedding 13. [ ] Fullscreen 14. [~] Custom dimensions 15. [ ] Loading/fallback 16. [ ] Embed configs · **C. Hosting:** 17–23 [ ] · **D. Analytics:** 24–28 [ ] · [x] Self-hosted export zip (`0036`)
 
 ### Milestone 12 – Template marketplace
+
+**MVP gate:** [ ] Post-MVP
 
 **A. Website** 1–12 [ ] · **B. Purchasing** 13–20 [ ] · **C. Import to Studio** 21–30 [ ] · **D. Creator system** 31–40 [ ] · **E. Categories** — table in `decisions/0017`
 
 ### Milestone 13 – AI creation assistant
 
+**MVP gate:** [ ] Post-MVP
+
 1. [ ] Text-to-scene 2. [ ] AI object creation 3. [ ] Text-to-3D 4. [ ] Material suggestions 5. [ ] Lighting suggestions 6. [ ] Camera positioning 7. [ ] Animation generation 8. [ ] Scroll animation generation 9. [ ] Interaction generation 10. [ ] Scene optimization 11. [ ] Asset recommendations 12. [ ] Template recommendations 13. [ ] NL scene editing 14. [ ] Error detection  
 
 ### Milestone 14 – Team collaboration & enterprise
+
+**MVP gate:** [ ] Post-MVP
 
 1. [ ] Team workspaces 2. [ ] Invites 3. [ ] Viewer/editor roles 4. [ ] Project sharing 5. [ ] Real-time collaboration 6. [ ] Comments 7. [ ] Client preview links 8. [ ] Shared team assets 9. [ ] Version comparison 10. [ ] Activity logs 11. [ ] Organization management 12. [ ] Subscriptions 13. [ ] Enterprise SSO 14. [ ] Docker self-host 15. [ ] Security/audit logs  
 
@@ -376,7 +447,7 @@ Studio’s dev server must be started with the `studio` package script (it wires
 - **Run** the runtime harness to load JSON in a bare Three.js page
 - **Run** unit tests across packages
 
-Not available yet: cloud accounts/projects, hosted publishing, in-editor mesh modeling, texture upload UI, marketplace, AI assistant. See **Product roadmap** above for the full checklist.
+Not in **Release MVP v1.0** yet: full in-editor mesh tooling (extrude/face edit), texture upload UI, HDRI authoring, cloud accounts, hosted publishing, marketplace, AI assistant. See **Release MVP (v1.0)** and **Product roadmap** above.
 
 ---
 

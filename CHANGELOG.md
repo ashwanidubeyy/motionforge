@@ -9,11 +9,13 @@
 - **Milestone 6 (viewport multi-select and mesh edit)** — Cmd/Ctrl+click in viewport; Tab mesh edit with vertex pick overlay (`implementations/0045-viewport-multiselect-mesh-edit.md`).
 - **Milestone 6 (vertex move and collections)** — Buffer mesh geometry, bake on mesh edit enter, arrow nudge vertices; collections commands + hierarchy/inspector UI (`implementations/0046-mesh-vertex-move-collections.md`).
 - **Milestone 6 (mesh edit preview)** — Double-sided viewport material while mesh edit is active (`implementations/0047-mesh-edit-double-sided-preview.md`).
+- **Milestone 6 (mesh edit edge/face)** — Vertex / Edge / Face submodes with viewport picking and overlays (`implementations/0049-mesh-edit-edge-face-selection.md`).
 
 ### Planning and docs
 
+- **Release MVP v1.0** — Scope in `docs/ai/decisions/0018-release-mvp-v1-scope.md`; milestone gates, M6/M7 subsets, and **(MVP)** tags in `README.md` (`implementations/0048-release-mvp-readme-checklist.md`).
 - **Product roadmap (M6–M14)** — Feature lists in `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`; `MASTER_PROMPT.md` §14 updated; per-item `[x]` / `[~]` / `[ ]` checklist in `README.md` (`implementations/0040-roadmap-milestones-6-14-docs.md`).
-- **PROJECT_STATE** — Points at roadmap **0017**; next work after M4.8 / M5.6 owner sign-off is Milestone 6.
+- **PROJECT_STATE** — MVP gates and next M6/M7 work tracked in `README.md`.
 
 ### GLB / GLTF asset pipeline
 

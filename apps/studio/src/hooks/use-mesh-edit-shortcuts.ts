@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { canEnterMeshEdit, toggleMeshEditMode } from "../actions/mesh-edit";
+import type { MeshEditSelectionMode } from "../mesh-edit/mesh-edit-topology";
 import { useMeshEditStore } from "../stores/mesh-edit-store";
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -11,13 +12,25 @@ function isEditableTarget(target: EventTarget | null): boolean {
   );
 }
 
+const modeByDigit: Record<string, MeshEditSelectionMode> = {
+  "1": "vertex",
+  "2": "edge",
+  "3": "face",
+};
+
 export function useMeshEditShortcuts(): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (event.key !== "Tab") {
+      if (isEditableTarget(event.target)) {
         return;
       }
-      if (isEditableTarget(event.target)) {
+      const mode = modeByDigit[event.key];
+      if (mode !== undefined && useMeshEditStore.getState().active) {
+        event.preventDefault();
+        useMeshEditStore.getState().setSelectionMode(mode);
+        return;
+      }
+      if (event.key !== "Tab") {
         return;
       }
       if (!useMeshEditStore.getState().active && !canEnterMeshEdit()) {

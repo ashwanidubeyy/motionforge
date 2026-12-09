@@ -49,7 +49,13 @@ export const UI = {
       transformArrows:
         "Arrow keys nudge the selection: Move / Rotate / Scale follow the toolbar mode. XZ on arrows; hold Alt with Up/Down for Y. Diagonals use two arrows together. Shift = larger move step.",
       meshEdit:
-        "Edit mesh vertices on the selected mesh (Tab). Surfaces draw double-sided while editing. Cmd/Ctrl+click vertices to multi-select. Arrow keys nudge selected vertices in Move mode. Object gizmo is hidden while editing.",
+        "Edit mesh geometry on the selected mesh (Tab). Surfaces draw double-sided while editing. Use Vertex, Edge, or Face mode. Cmd/Ctrl+click to multi-select. Arrow keys nudge selected vertices in Vertex mode + Move. Object gizmo is hidden while editing.",
+      meshEditVertex:
+        "Select vertices (shortcut 1). Cmd/Ctrl+click to add or remove.",
+      meshEditEdge:
+        "Select edges (shortcut 2). Click near an edge in the viewport.",
+      meshEditFace:
+        "Select faces (shortcut 3). Click a triangle on the mesh surface.",
       viewportMultiSelect:
         "Cmd/Ctrl+click objects in the viewport to add or remove them from the selection (same as hierarchy).",
     },
@@ -311,10 +317,27 @@ export const UI = {
     pivotOrigin: "Origin",
     pivotCenter: "Center",
     meshEditSection: "Mesh edit",
-    meshEditVertexMode:
-      "Vertex selection. Mesh draws double-sided here only. Arrow keys move selected vertices in toolbar Move mode.",
-    meshEditSelectionCount: (count: number) =>
-      `${count} vertex${count === 1 ? "" : "es"} selected`,
+    meshEditModeLabel: (mode: "vertex" | "edge" | "face") => {
+      if (mode === "edge") {
+        return "Edge selection. Click near an edge in the viewport.";
+      }
+      if (mode === "face") {
+        return "Face selection. Click a triangle on the mesh.";
+      }
+      return "Vertex selection. Arrow keys move selected vertices in toolbar Move mode.";
+    },
+    meshEditSelectionCount: (
+      mode: "vertex" | "edge" | "face",
+      count: number,
+    ) => {
+      if (mode === "edge") {
+        return `${count} edge${count === 1 ? "" : "s"} selected`;
+      }
+      if (mode === "face") {
+        return `${count} face${count === 1 ? "" : "s"} selected`;
+      }
+      return `${count} vertex${count === 1 ? "" : "es"} selected`;
+    },
     geometrySection: "Geometry",
     materialSection: "Material",
     lightSection: "Light",
@@ -430,6 +453,10 @@ export const UI = {
     interactionPreview: "Interaction preview",
     editMode: "Edit mode",
     meshEdit: "Mesh edit",
+    meshEditSubmodes: "Mesh edit selection mode",
+    meshEditVertex: "Vertex",
+    meshEditEdge: "Edge",
+    meshEditFace: "Face",
     transformModes: "Transform modes",
     translate: "Move",
     rotate: "Rotate",
