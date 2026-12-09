@@ -128,6 +128,14 @@ function writeCommand(
       return direction === "do"
         ? applyGroup(document, command)
         : undoGroup(document, command);
+    case "ungroupObjects":
+      return direction === "do"
+        ? applyUngroup(document, command)
+        : undoUngroup(document, command);
+    case "duplicateObjects":
+      return direction === "do"
+        ? applyDuplicate(document, command)
+        : undoDuplicate(document, command);
     case "setMaterial":
       return command.kind === "assign"
         ? writeMaterialAssignment(
@@ -354,6 +362,66 @@ function undoGroup(
     };
   }
   delete document.objects[command.group.id];
+  document.rootIds = [...command.rootIdsBefore];
+  return coreOk(document);
+}
+
+function applyUngroup(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "ungroupObjects" }>,
+): CoreResult<SceneDocument> {
+  for (const child of command.children) {
+    const existing = document.objects[child.id];
+    if (existing === undefined) {
+      return issue(`objects.${child.id}`, "Unknown object id");
+    }
+    document.objects[child.id] = {
+      ...existing,
+      parentId: child.parentIdAfter,
+    };
+  }
+  delete document.objects[command.groupId];
+  document.rootIds = [...command.rootIdsAfter];
+  return coreOk(document);
+}
+
+function undoUngroup(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "ungroupObjects" }>,
+): CoreResult<SceneDocument> {
+  document.objects[command.groupId] = clone(command.group);
+  for (const child of command.children) {
+    const existing = document.objects[child.id];
+    if (existing === undefined) {
+      return issue(`objects.${child.id}`, "Unknown object id");
+    }
+    document.objects[child.id] = {
+      ...existing,
+      parentId: child.parentIdBefore,
+    };
+  }
+  document.rootIds = [...command.rootIdsBefore];
+  return coreOk(document);
+}
+
+function applyDuplicate(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "duplicateObjects" }>,
+): CoreResult<SceneDocument> {
+  for (const object of command.objects) {
+    document.objects[object.id] = clone(object);
+  }
+  document.rootIds = [...command.rootIdsAfter];
+  return coreOk(document);
+}
+
+function undoDuplicate(
+  document: SceneDocument,
+  command: Extract<EditorCommand, { type: "duplicateObjects" }>,
+): CoreResult<SceneDocument> {
+  for (const object of command.objects) {
+    delete document.objects[object.id];
+  }
   document.rootIds = [...command.rootIdsBefore];
   return coreOk(document);
 }

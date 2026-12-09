@@ -33,6 +33,13 @@ export function defaultTransformForPrimitive(kind: PrimitiveKind): Transform {
       scale: IDENTITY_SCALE,
     };
   }
+  if (kind === "cone" || kind === "capsule") {
+    return {
+      position: { x: 0, y: 0.5, z: 0 },
+      rotation: ZERO_ROTATION,
+      scale: IDENTITY_SCALE,
+    };
+  }
   return {
     position: { x: 0, y: 0, z: 0 },
     rotation: { x: -Math.PI / 2, y: 0, z: 0 },

@@ -5,6 +5,8 @@ export type {
   EditorCommand,
   GroupMemberParent,
   GroupObjectsCommand,
+  UngroupObjectsCommand,
+  DuplicateObjectsCommand,
   RenameCommand,
   SetBackgroundCommand,
   SetCameraCommand,
@@ -36,6 +38,10 @@ export {
   createSetTransformCommand,
   createSetVisibleCommand,
 } from "./create-command.js";
+export {
+  createDuplicateObjectsCommand,
+  createUngroupObjectsCommand,
+} from "./create-hierarchy-command.js";
 export {
   createAddKeyframeCommand,
   createAddTrackCommand,

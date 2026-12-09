@@ -6,7 +6,9 @@ import {
   renameHierarchyObject,
   reparentHierarchyObject,
   toggleHierarchyObjectVisible,
+  ungroupHierarchyObject,
 } from "../actions/hierarchy-edits";
+import { duplicateHierarchyObjects } from "../actions/duplicate-objects";
 import { UI } from "../constants/ui";
 import { useHintProps } from "../hooks/use-hint-props";
 import { HintedButton } from "./HintedButton";
@@ -350,6 +352,12 @@ function HierarchyToolbar() {
     )
     .map((item) => item.id);
   const canGroup = validSelection.length >= 2;
+  const canDuplicate = validSelection.length >= 1;
+  const singleSelectionId =
+    validSelection.length === 1 ? validSelection[0] : undefined;
+  const canUngroup =
+    singleSelectionId !== undefined &&
+    document.objects[singleSelectionId]?.type === "group";
 
   const pendingName =
     pendingSourceId !== null
@@ -358,6 +366,16 @@ function HierarchyToolbar() {
 
   const handleGroup = (): void => {
     groupHierarchyObjects(validSelection);
+  };
+
+  const handleDuplicate = (): void => {
+    duplicateHierarchyObjects(validSelection);
+  };
+
+  const handleUngroup = (): void => {
+    if (singleSelectionId !== undefined) {
+      ungroupHierarchyObject(singleSelectionId);
+    }
   };
 
   const handleMoveToRoot = (): void => {
@@ -382,6 +400,24 @@ function HierarchyToolbar() {
           onClick={handleGroup}
         >
           {UI.hierarchy.groupSelection}
+        </HintedButton>
+        <HintedButton
+          type="button"
+          className="rounded bg-editor-chrome px-2 py-1 text-xs text-editor-text enabled:hover:bg-editor-chrome/80 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+          disabled={!canUngroup}
+          hint={UI.tips.hierarchy.ungroupSelection}
+          onClick={handleUngroup}
+        >
+          {UI.hierarchy.ungroupSelection}
+        </HintedButton>
+        <HintedButton
+          type="button"
+          className="rounded bg-editor-chrome px-2 py-1 text-xs text-editor-text enabled:hover:bg-editor-chrome/80 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+          disabled={!canDuplicate}
+          hint={UI.tips.hierarchy.duplicateSelection}
+          onClick={handleDuplicate}
+        >
+          {UI.hierarchy.duplicateSelection}
         </HintedButton>
         {pendingSourceId !== null ? (
           <>

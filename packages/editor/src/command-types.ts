@@ -94,6 +94,28 @@ export type GroupObjectsCommand = Stamped & {
   rootIdsAfter: string[];
 };
 
+export type UngroupChildParent = {
+  id: string;
+  parentIdBefore: string;
+  parentIdAfter: string | null;
+};
+
+export type UngroupObjectsCommand = Stamped & {
+  type: "ungroupObjects";
+  groupId: string;
+  group: GroupObject;
+  children: UngroupChildParent[];
+  rootIdsBefore: string[];
+  rootIdsAfter: string[];
+};
+
+export type DuplicateObjectsCommand = Stamped & {
+  type: "duplicateObjects";
+  objects: SceneObject[];
+  rootIdsBefore: string[];
+  rootIdsAfter: string[];
+};
+
 export type SetMaterialCommand = Stamped &
   (
     | {
@@ -248,6 +270,8 @@ export type EditorCommand =
   | SetTransformCommand
   | RenameCommand
   | GroupObjectsCommand
+  | UngroupObjectsCommand
+  | DuplicateObjectsCommand
   | SetMaterialCommand
   | AddMaterialAndAssignCommand
   | SetCameraCommand

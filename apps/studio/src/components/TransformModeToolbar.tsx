@@ -4,6 +4,7 @@ import { useSelectionStore } from "../stores/selection-store";
 import {
   useViewportStore,
   type TransformGizmoMode,
+  type TransformGizmoSpace,
 } from "../stores/viewport-store";
 
 function modeHint(mode: TransformGizmoMode): string {
@@ -50,9 +51,46 @@ function ModeButton({
   );
 }
 
+function SpaceButton({
+  space,
+  label,
+  pressed,
+  onPress,
+}: {
+  space: TransformGizmoSpace;
+  label: string;
+  pressed: boolean;
+  onPress: (space: TransformGizmoSpace) => void;
+}) {
+  const hint =
+    space === "world"
+      ? UI.tips.toolbar.transformSpaceWorld
+      : UI.tips.toolbar.transformSpaceLocal;
+  return (
+    <HintedButton
+      type="button"
+      className={`rounded-md border px-3 py-1.5 text-xs font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus ${
+        pressed
+          ? "border-editor-selection bg-editor-panel text-editor-text"
+          : "border-editor-border bg-editor-chrome text-editor-text hover:border-editor-focus"
+      }`}
+      aria-pressed={pressed}
+      aria-label={label}
+      hint={hint}
+      onClick={() => {
+        onPress(space);
+      }}
+    >
+      {label}
+    </HintedButton>
+  );
+}
+
 export function TransformModeToolbar() {
   const transformMode = useViewportStore((state) => state.transformMode);
+  const transformSpace = useViewportStore((state) => state.transformSpace);
   const setTransformMode = useViewportStore((state) => state.setTransformMode);
+  const setTransformSpace = useViewportStore((state) => state.setTransformSpace);
   const selectionKind = useSelectionStore((state) => state.selection?.kind);
   const rotateDisabled =
     selectionKind === "light" || selectionKind === "camera";
@@ -83,6 +121,22 @@ export function TransformModeToolbar() {
         pressed={transformMode === "scale"}
         disabled={scaleDisabled}
         onPress={setTransformMode}
+      />
+      <span
+        className="mx-0.5 w-px self-stretch bg-editor-border"
+        aria-hidden
+      />
+      <SpaceButton
+        space="world"
+        label={UI.toolbar.spaceWorld}
+        pressed={transformSpace === "world"}
+        onPress={setTransformSpace}
+      />
+      <SpaceButton
+        space="local"
+        label={UI.toolbar.spaceLocal}
+        pressed={transformSpace === "local"}
+        onPress={setTransformSpace}
       />
     </div>
   );

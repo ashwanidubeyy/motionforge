@@ -148,6 +148,20 @@ function geometryFieldLabels(
         { key: "radialSegments", label: UI.inspector.geometry.radialSegments },
         { key: "tubularSegments", label: UI.inspector.geometry.tubularSegments },
       ];
+    case "cone":
+      return [
+        { key: "radius", label: UI.inspector.geometry.radius },
+        { key: "height", label: UI.inspector.geometry.height },
+        { key: "radialSegments", label: UI.inspector.geometry.radialSegments },
+        { key: "heightSegments", label: UI.inspector.geometry.heightSegments },
+      ];
+    case "capsule":
+      return [
+        { key: "radius", label: UI.inspector.geometry.radius },
+        { key: "length", label: UI.inspector.geometry.length },
+        { key: "capSegments", label: UI.inspector.geometry.capSegments },
+        { key: "radialSegments", label: UI.inspector.geometry.radialSegments },
+      ];
     default: {
       const unreachable: never = geometry;
       void unreachable;
@@ -211,6 +225,34 @@ function patchGeometryField(
       ) {
         const rounded =
           key === "radialSegments" || key === "tubularSegments"
+            ? Math.round(value)
+            : value;
+        return { ...geometry, [key]: rounded };
+      }
+      return geometry;
+    case "cone":
+      if (
+        key === "radius" ||
+        key === "height" ||
+        key === "radialSegments" ||
+        key === "heightSegments"
+      ) {
+        const rounded =
+          key === "radialSegments" || key === "heightSegments"
+            ? Math.round(value)
+            : value;
+        return { ...geometry, [key]: rounded };
+      }
+      return geometry;
+    case "capsule":
+      if (
+        key === "radius" ||
+        key === "length" ||
+        key === "capSegments" ||
+        key === "radialSegments"
+      ) {
+        const rounded =
+          key === "capSegments" || key === "radialSegments"
             ? Math.round(value)
             : value;
         return { ...geometry, [key]: rounded };

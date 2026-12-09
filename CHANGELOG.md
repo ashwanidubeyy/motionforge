@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Milestone 6 (object creation)** — Cone/capsule primitives, hierarchy duplicate/ungroup commands, World/Local transform gizmo (`implementations/0041-milestone-6-object-creation.md`).
+
 ### Planning and docs
 
 - **Product roadmap (M6–M14)** — Feature lists in `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`; `MASTER_PROMPT.md` §14 updated; per-item `[x]` / `[~]` / `[ ]` checklist in `README.md` (`implementations/0040-roadmap-milestones-6-14-docs.md`).

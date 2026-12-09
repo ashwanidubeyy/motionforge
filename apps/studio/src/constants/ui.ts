@@ -28,6 +28,8 @@ export const UI = {
       addPlane: "Insert a ground plane at the scene origin.",
       addCylinder: "Insert a cylinder mesh at the scene origin.",
       addTorus: "Insert a torus mesh at the scene origin.",
+      addCone: "Insert a cone mesh at the scene origin.",
+      addCapsule: "Insert a capsule mesh at the scene origin.",
       addPointLight: "Add an omnidirectional light you can move in the hierarchy.",
       addSpotLight: "Add a spotlight with position and cone angle.",
       interactionPreview:
@@ -36,6 +38,10 @@ export const UI = {
       translate: "Move the selected object with the viewport gizmo (G).",
       rotate: "Rotate the selected object with the viewport gizmo (R).",
       scale: "Scale the selected object with the viewport gizmo (S).",
+      transformSpaceWorld:
+        "Move, rotate, and scale along world axes (viewport gizmo).",
+      transformSpaceLocal:
+        "Move, rotate, and scale along the object's local axes.",
     },
     hierarchy: {
       visibility: "Vis — Show or hide this object in the edit viewport.",
@@ -46,6 +52,9 @@ export const UI = {
       selectLight: "Select this light to edit color and intensity.",
       selectCamera: "Select this camera to edit lens and view.",
       groupSelection: "Group the selected objects under a new empty parent.",
+      ungroupSelection: "Ungroup: children keep local transforms; empty group is removed.",
+      duplicateSelection:
+        "Duplicate the selection (subtrees included) with a slight offset.",
       moveToRoot: "Finish reparent by placing the object at scene root.",
       cancelReparent: "Cancel reparent mode.",
     },
@@ -74,6 +83,8 @@ export const UI = {
         heightSegments: "Vertical subdivisions on a cylinder (integer).",
         tube: "Torus tube thickness.",
         tubularSegments: "Torus segments along the ring (integer).",
+        length: "Capsule cylinder length between end caps.",
+        capSegments: "Capsule hemisphere subdivisions (integer).",
       },
       material: {
         assign: "Which material asset this mesh uses (shared or unique).",
@@ -329,6 +340,8 @@ export const UI = {
       height: "Height",
       depth: "Depth",
       radius: "Radius",
+      length: "Length",
+      capSegments: "Cap segments",
       radiusTop: "Radius top",
       radiusBottom: "Radius bottom",
       radialSegments: "Radial segments",
@@ -362,6 +375,8 @@ export const UI = {
     addPlane: "Add Plane",
     addCylinder: "Add Cylinder",
     addTorus: "Add Torus",
+    addCone: "Add Cone",
+    addCapsule: "Add Capsule",
     addPointLight: "Add Point Light",
     addSpotLight: "Add Spot Light",
     interactionPreview: "Interaction preview",
@@ -370,6 +385,9 @@ export const UI = {
     translate: "Move",
     rotate: "Rotate",
     scale: "Scale",
+    spaceWorld: "World",
+    spaceLocal: "Local",
+    transformSpace: "Transform space",
   },
   transform: {
     invalidCommit:
@@ -389,6 +407,8 @@ export const UI = {
     rowLabel: (name: string, kind: string) => `${name}, ${kind}`,
     toolbarLabel: "Hierarchy actions",
     groupSelection: "Group selection",
+    ungroupSelection: "Ungroup",
+    duplicateSelection: "Duplicate",
     moveToRoot: "Move to scene root",
     cancelReparent: "Cancel reparent",
     reparentHint: (name: string) =>

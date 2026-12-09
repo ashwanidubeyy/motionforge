@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 5 implementation recorded** (`implementations/0036-milestone-5-runtime-react-export.md`). Owner sign-off for M5.6 not yet recorded. **GLB/GLTF asset pipeline** recorded in `0039`. **Product roadmap M6–M14** accepted in `decisions/0017-product-roadmap-milestones-6-14.md`; checklist in root `README.md`.
+**Milestone 6 in progress** — first slice recorded in `implementations/0041-milestone-6-object-creation.md` (cone/capsule, duplicate, ungroup, world/local gizmo). **M5.6** and **M4.8** owner acceptance still open. **GLB/GLTF** in `0039`. Roadmap detail in `decisions/0017`; checklist in `README.md`.
 
 ## Milestone 5 checklist
 
@@ -22,17 +22,19 @@ Last updated: 2026-12-09
 
 ## Next step
 
-1. Owner: **M5.6** manual — unzip export and `npx serve`; confirm a scene with `type: "model"` + `assetManifest` `.glb` in Studio and `MotionCanvas`.
-2. When M5.6 and **M4.8** are signed off, start **Milestone 6** per `decisions/0017` (first subtask TBD with owner).
+1. Owner: browser pass on **0041** (cone/capsule, duplicate, ungroup, World/Local gizmo).
+2. Owner: **M5.6** / **M4.8** when ready.
+3. Next M6 subtask: edit mode / snap / lock (per README priority).
 
 ## Latest session
 
-`sessions/2026-12-09-s05.md`
+`sessions/2026-12-09-s06.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0041` | M6 object creation slice |
 | `0017` | Product roadmap milestones 6–14 |
 | `0040` | Roadmap docs synced to README |
 | `0039` | GLB/GLTF models, material maps, export |

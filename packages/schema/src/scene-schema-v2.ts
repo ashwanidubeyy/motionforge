@@ -60,12 +60,30 @@ const torusGeometrySchema = z.strictObject({
   tubularSegments: intAtLeast(3),
 });
 
+const coneGeometrySchema = z.strictObject({
+  type: z.literal("cone"),
+  radius: positiveFiniteNumberSchema,
+  height: positiveFiniteNumberSchema,
+  radialSegments: intAtLeast(3),
+  heightSegments: intAtLeast(1),
+});
+
+const capsuleGeometrySchema = z.strictObject({
+  type: z.literal("capsule"),
+  radius: positiveFiniteNumberSchema,
+  length: positiveFiniteNumberSchema,
+  capSegments: intAtLeast(1),
+  radialSegments: intAtLeast(3),
+});
+
 export const meshGeometrySchema = z.discriminatedUnion("type", [
   boxGeometrySchema,
   sphereGeometrySchema,
   planeGeometrySchema,
   cylinderGeometrySchema,
   torusGeometrySchema,
+  coneGeometrySchema,
+  capsuleGeometrySchema,
 ]);
 
 export type MeshGeometry = z.infer<typeof meshGeometrySchema>;

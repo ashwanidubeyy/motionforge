@@ -9,6 +9,7 @@ import {
   createRenameCommand,
   createSetParentCommand,
   createSetVisibleCommand,
+  createUngroupObjectsCommand,
 } from "@motionforge/editor";
 import type { GroupObject, SceneDocument } from "@motionforge/schema";
 import { useSceneStore } from "../stores/scene-store";
@@ -86,6 +87,16 @@ export function toggleHierarchyObjectVisible(
     ]);
   }
   return setHierarchyObjectVisible(objectId, !object.visible);
+}
+
+export function ungroupHierarchyObject(
+  groupId: string,
+): CoreResult<SceneDocument> {
+  const draft = createUngroupObjectsCommand(currentDocument(), groupId);
+  if (!draft.ok) {
+    return draft;
+  }
+  return executeSceneCommand(draft.data);
 }
 
 export function groupHierarchyObjects(

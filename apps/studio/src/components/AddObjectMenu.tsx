@@ -57,6 +57,20 @@ export function AddObjectMenu() {
         }}
       />
       <ToolbarDropdownItem
+        label={UI.toolbar.addCone}
+        hint={UI.tips.toolbar.addCone}
+        onSelect={() => {
+          addPrimitive("cone");
+        }}
+      />
+      <ToolbarDropdownItem
+        label={UI.toolbar.addCapsule}
+        hint={UI.tips.toolbar.addCapsule}
+        onSelect={() => {
+          addPrimitive("capsule");
+        }}
+      />
+      <ToolbarDropdownItem
         label={UI.toolbar.addPointLight}
         hint={UI.tips.toolbar.addPointLight}
         onSelect={() => {

@@ -339,7 +339,11 @@ export function EditorTransformControls() {
     });
 
     const unsubscribeMode = useViewportStore.subscribe((state, prev) => {
-      if (state.transformMode !== prev.transformMode) {
+      if (
+        state.transformMode !== prev.transformMode ||
+        state.transformSpace !== prev.transformSpace
+      ) {
+        transformControls.setSpace(state.transformSpace);
         syncAttachment();
       }
     });
@@ -357,6 +361,8 @@ export function EditorTransformControls() {
       }
       syncAttachment();
     });
+
+    transformControls.setSpace(useViewportStore.getState().transformSpace);
 
     registerSceneAttachmentSync(syncAttachment);
     registerTransformControlsDetach(() => {

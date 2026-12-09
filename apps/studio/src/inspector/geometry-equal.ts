@@ -40,6 +40,22 @@ export function meshGeometryEqual(
         left.radialSegments === right.radialSegments &&
         left.tubularSegments === right.tubularSegments
       );
+    case "cone":
+      return (
+        right.type === "cone" &&
+        left.radius === right.radius &&
+        left.height === right.height &&
+        left.radialSegments === right.radialSegments &&
+        left.heightSegments === right.heightSegments
+      );
+    case "capsule":
+      return (
+        right.type === "capsule" &&
+        left.radius === right.radius &&
+        left.length === right.length &&
+        left.capSegments === right.capSegments &&
+        left.radialSegments === right.radialSegments
+      );
     default: {
       const unreachable: never = left;
       return unreachable === right;

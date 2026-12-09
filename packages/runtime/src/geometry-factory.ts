@@ -1,6 +1,8 @@
 import type { MeshGeometry } from "@motionforge/schema";
 import {
   BoxGeometry,
+  CapsuleGeometry,
+  ConeGeometry,
   CylinderGeometry,
   PlaneGeometry,
   SphereGeometry,
@@ -49,6 +51,26 @@ export class GeometryFactory {
           geometry.tube,
           geometry.radialSegments,
           geometry.tubularSegments,
+        ),
+      );
+    }
+    if (geometry.type === "cone") {
+      return this.resources.trackGeometry(
+        new ConeGeometry(
+          geometry.radius,
+          geometry.height,
+          geometry.radialSegments,
+          geometry.heightSegments,
+        ),
+      );
+    }
+    if (geometry.type === "capsule") {
+      return this.resources.trackGeometry(
+        new CapsuleGeometry(
+          geometry.radius,
+          geometry.length,
+          geometry.capSegments,
+          geometry.radialSegments,
         ),
       );
     }

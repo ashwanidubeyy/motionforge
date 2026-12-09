@@ -23,7 +23,9 @@ export type PrimitiveKind =
   | "cube"
   | "plane"
   | "cylinder"
-  | "torus";
+  | "torus"
+  | "cone"
+  | "capsule";
 
 export type ToolbarLightKind = "point" | "spot";
 
@@ -69,6 +71,24 @@ function geometryForKind(kind: PrimitiveKind): MeshGeometry {
       tube: 0.2,
       radialSegments: 8,
       tubularSegments: 24,
+    };
+  }
+  if (kind === "cone") {
+    return {
+      type: "cone",
+      radius: 0.5,
+      height: 1,
+      radialSegments: 16,
+      heightSegments: 1,
+    };
+  }
+  if (kind === "capsule") {
+    return {
+      type: "capsule",
+      radius: 0.25,
+      length: 0.5,
+      capSegments: 4,
+      radialSegments: 8,
     };
   }
   return { type: "plane", width: 10, height: 10 };

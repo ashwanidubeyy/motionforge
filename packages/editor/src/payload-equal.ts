@@ -10,6 +10,8 @@ export function commandTargetKey(command: EditorCommand): string | null {
     case "addObject":
     case "deleteObject":
     case "groupObjects":
+    case "ungroupObjects":
+    case "duplicateObjects":
       return null;
     case "setTransform":
       return `setTransform:${command.objectId}`;
@@ -77,6 +79,8 @@ export function isNoOp(command: EditorCommand): boolean {
     case "addObject":
     case "deleteObject":
     case "groupObjects":
+    case "ungroupObjects":
+    case "duplicateObjects":
       return false;
     case "setTransform":
       return samePayload(command.before, command.after);

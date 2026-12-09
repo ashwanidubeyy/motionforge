@@ -5,6 +5,8 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BufferGeometry,
+  CapsuleGeometry,
+  ConeGeometry,
   CylinderGeometry,
   Group,
   Mesh,
@@ -123,6 +125,60 @@ function documentWithGroupChild(): SceneDocument {
 describe("cylinder, torus, and groups", () => {
   beforeEach(() => {
     vi.restoreAllMocks();
+  });
+
+  it("builds cone and capsule geometry from document fields", () => {
+    const base = createEmptyScene({ name: "cone-capsule" });
+    const document: SceneDocument = {
+      ...base,
+      objects: {
+        "mesh-cone": {
+          id: "mesh-cone",
+          name: "Cone",
+          type: "mesh",
+          parentId: null,
+          visible: true,
+          materialId: DEFAULT_MATERIAL_ID,
+          geometry: {
+            type: "cone",
+            radius: 0.5,
+            height: 1,
+            radialSegments: 12,
+            heightSegments: 1,
+          },
+          transform: meshTransform(),
+        },
+        "mesh-capsule": {
+          id: "mesh-capsule",
+          name: "Capsule",
+          type: "mesh",
+          parentId: null,
+          visible: true,
+          materialId: DEFAULT_MATERIAL_ID,
+          geometry: {
+            type: "capsule",
+            radius: 0.2,
+            length: 0.6,
+            capSegments: 4,
+            radialSegments: 8,
+          },
+          transform: meshTransform(),
+        },
+      },
+      rootIds: ["mesh-cone", "mesh-capsule"],
+    };
+    const built = buildScene(document);
+    expect(built.ok).toBe(true);
+    if (!built.ok) {
+      return;
+    }
+    const cone = built.data.getObject("mesh-cone");
+    const capsule = built.data.getObject("mesh-capsule");
+    if (!(cone instanceof Mesh) || !(capsule instanceof Mesh)) {
+      throw new Error("expected meshes");
+    }
+    expect(cone.geometry).toBeInstanceOf(ConeGeometry);
+    expect(capsule.geometry).toBeInstanceOf(CapsuleGeometry);
   });
 
   it("builds cylinder and torus geometry from document fields", () => {

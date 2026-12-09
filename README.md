@@ -46,16 +46,16 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 
 **A. Object creation**
 
-1. [~] Cube, sphere, cylinder, torus, plane — cone and capsule **remaining**
+1. [x] Cube, sphere, cylinder, torus, plane, cone, capsule (`0041`)
 2. [ ] Custom primitive creation
-3. [ ] Duplicate objects
-4. [~] Object grouping — ungroup **remaining**
+3. [x] Duplicate objects (`0041`)
+4. [x] Object grouping and ungrouping (`0041` / M2 group + ungroup)
 5. [x] Parent-child object relationships
 6. [ ] Object alignment and distribution
 7. [ ] Snap to grid
 8. [ ] Snap to other objects
 9. [ ] Pivot point controls
-10. [ ] Local and world transform modes
+10. [x] Local and world transform modes (`0041`)
 
 **B. Geometry editing**
 
