@@ -11,7 +11,11 @@ import {
   standardMaterialSchema,
 } from "./scene-schema-v2.js";
 import { sceneSettingsV4Schema } from "./scene-settings-v4.js";
-import { isoDateTimeStringSchema, transformSchema } from "./primitives.js";
+import {
+  isoDateTimeStringSchema,
+  transformSchema,
+  vec3Schema,
+} from "./primitives.js";
 
 export const SCHEMA_VERSION = 4 as const;
 
@@ -141,6 +145,7 @@ const sceneObjectBaseFields = {
   transform: transformSchema,
   visible: z.boolean(),
   locked: z.boolean().optional(),
+  pivotOffset: vec3Schema.optional(),
 };
 
 export const meshObjectSchema = z.strictObject({

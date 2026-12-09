@@ -13,6 +13,7 @@ export function commandTargetKey(command: EditorCommand): string | null {
     case "ungroupObjects":
     case "duplicateObjects":
     case "applyObjectTransforms":
+    case "setPivotOffset":
       return null;
     case "setTransform":
       return `setTransform:${command.objectId}`;
@@ -85,6 +86,7 @@ export function isNoOp(command: EditorCommand): boolean {
     case "ungroupObjects":
     case "duplicateObjects":
     case "applyObjectTransforms":
+    case "setPivotOffset":
       return false;
     case "setTransform":
       return samePayload(command.before, command.after);

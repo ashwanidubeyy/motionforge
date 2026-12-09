@@ -8,6 +8,7 @@ import type {
   SceneObject,
   StandardMaterial,
   Transform,
+  Vec3,
 } from "@motionforge/schema";
 import {
   animationIdTaken,
@@ -446,6 +447,64 @@ export function createSetLockedCommand(
     objectId,
     before: object.locked === true,
     after: locked,
+  });
+}
+
+function readPivotOffset(object: SceneObject): Vec3 | null {
+  if (object.pivotOffset === undefined) {
+    return null;
+  }
+  return {
+    x: object.pivotOffset.x,
+    y: object.pivotOffset.y,
+    z: object.pivotOffset.z,
+  };
+}
+
+function normalizePivotOffset(
+  offset: Vec3 | null,
+): Vec3 | null {
+  if (offset === null) {
+    return null;
+  }
+  if (offset.x === 0 && offset.y === 0 && offset.z === 0) {
+    return null;
+  }
+  return {
+    x: offset.x,
+    y: offset.y,
+    z: offset.z,
+  };
+}
+
+export function createSetPivotOffsetCommand(
+  document: SceneDocument,
+  objectId: string,
+  after: Vec3 | null,
+): CoreResult<CommandDraft> {
+  const object = document.objects[objectId];
+  if (object === undefined) {
+    return fail(`objects.${objectId}`, "Unknown object id");
+  }
+  const normalizedAfter = normalizePivotOffset(after);
+  const before = readPivotOffset(object);
+  if (
+    before !== null &&
+    normalizedAfter !== null &&
+    before.x === normalizedAfter.x &&
+    before.y === normalizedAfter.y &&
+    before.z === normalizedAfter.z
+  ) {
+    return fail(`objects.${objectId}.pivotOffset`, "Pivot unchanged");
+  }
+  if (before === null && normalizedAfter === null) {
+    return fail(`objects.${objectId}.pivotOffset`, "Pivot unchanged");
+  }
+  return coreOk({
+    type: "setPivotOffset",
+    objectId,
+    before: before === null ? null : clone(before),
+    after: normalizedAfter === null ? null : clone(normalizedAfter),
   });
 }
 

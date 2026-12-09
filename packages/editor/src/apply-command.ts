@@ -8,6 +8,7 @@ import {
   type SceneObject,
   type StandardMaterial,
   type Transform,
+  type Vec3,
 } from "@motionforge/schema";
 import { applyAnimationCommand } from "./animation-apply-command.js";
 import { applyM4Command } from "./m4-apply-command.js";
@@ -182,6 +183,12 @@ function writeCommand(
       );
     case "applyObjectTransforms":
       return applyObjectTransforms(document, command, direction);
+    case "setPivotOffset":
+      return writePivotOffset(
+        document,
+        command.objectId,
+        direction === "do" ? command.after : command.before,
+      );
     case "setGeometry":
       return writeGeometry(
         document,
@@ -557,6 +564,28 @@ function applyObjectTransforms(
     document.objects[change.objectId] = {
       ...existing.data,
       transform: clone(transform),
+    };
+  }
+  return coreOk(document);
+}
+
+function writePivotOffset(
+  document: SceneDocument,
+  objectId: string,
+  offset: Vec3 | null,
+): CoreResult<SceneDocument> {
+  const existing = requireObject(document, objectId);
+  if (!existing.ok) {
+    return existing;
+  }
+  if (offset === null) {
+    const next = { ...existing.data };
+    delete next.pivotOffset;
+    document.objects[objectId] = next;
+  } else {
+    document.objects[objectId] = {
+      ...existing.data,
+      pivotOffset: clone(offset),
     };
   }
   return coreOk(document);

@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useGizmoModeShortcuts } from "../hooks/use-gizmo-mode-shortcuts";
+import { useTransformArrowShortcuts } from "../hooks/use-transform-arrow-shortcuts";
 import { useHistoryShortcuts } from "../hooks/use-history-shortcuts";
 import { useUnsavedBeforeUnload } from "../hooks/use-unsaved-beforeunload";
 import { useSelectionEscape } from "../hooks/use-selection-escape";
@@ -21,6 +22,7 @@ export function EditorShell() {
   const { resizeLeft, resizeRight } = usePanelLayout();
   useSelectionEscape();
   useGizmoModeShortcuts();
+  useTransformArrowShortcuts();
   useHistoryShortcuts();
   useUnsavedBeforeUnload();
 

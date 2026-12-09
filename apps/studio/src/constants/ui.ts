@@ -44,6 +44,10 @@ export const UI = {
         "Move, rotate, and scale along the object's local axes.",
       snapToGrid:
         "While Move is active, snap translation to the editor grid (0.5 unit cells) on release.",
+      snapToObjects:
+        "While Move is active, snap each world axis to another object's origin within 0.5 units on release.",
+      transformArrows:
+        "Arrow keys nudge the selection: Move / Rotate / Scale follow the toolbar mode. XZ on arrows; hold Alt with Up/Down for Y. Diagonals use two arrows together. Shift = larger move step.",
     },
     hierarchy: {
       visibility: "Vis — Show or hide this object in the edit viewport.",
@@ -89,6 +93,12 @@ export const UI = {
         scaleX: "Scale factor on X (1 = default size).",
         scaleY: "Scale factor on Y (1 = default size).",
         scaleZ: "Scale factor on Z (1 = default size).",
+      },
+      pivot: {
+        origin:
+          "Place the move gizmo at the object origin (stored pivot offset cleared).",
+        center:
+          "Place the move gizmo at the mesh bounding-box center (local space).",
       },
       geometry: {
         width: "Mesh width in scene units.",
@@ -287,6 +297,9 @@ export const UI = {
     missingLight: "The selected light is no longer in the scene.",
     missingCamera: "The selected camera is no longer in the scene.",
     transformSection: "Transform",
+    pivotSection: "Pivot",
+    pivotOrigin: "Origin",
+    pivotCenter: "Center",
     geometrySection: "Geometry",
     materialSection: "Material",
     lightSection: "Light",
@@ -407,6 +420,7 @@ export const UI = {
     spaceLocal: "Local",
     transformSpace: "Transform space",
     snapToGrid: "Snap",
+    snapToObjects: "Snap obj",
   },
   transform: {
     invalidCommit:

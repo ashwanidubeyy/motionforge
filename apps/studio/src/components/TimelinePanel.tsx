@@ -433,6 +433,7 @@ export function TimelinePanel() {
                   aria-valuemax={duration}
                   aria-valuenow={Math.min(playheadSeconds, duration)}
                   title={scrubHint}
+                  data-motionforge-timeline-scrub
                   tabIndex={mode === "playing" ? -1 : 0}
                   onPointerDown={(event) => {
                     if (mode === "playing") {

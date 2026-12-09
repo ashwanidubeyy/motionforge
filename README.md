@@ -53,8 +53,8 @@ _Status reflects the repo as of the latest implementation docs (`docs/ai/impleme
 5. [x] Parent-child object relationships
 6. [x] Object alignment and distribution (`0043`)
 7. [x] Snap to grid (`0042`)
-8. [ ] Snap to other objects
-9. [ ] Pivot point controls
+8. [x] Snap to other objects (`0044`)
+9. [x] Pivot point controls (`0044`)
 10. [x] Local and world transform modes (`0041`)
 
 **B. Geometry editing**

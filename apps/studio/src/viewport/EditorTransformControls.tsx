@@ -1,6 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
-import type { Euler, Vector3 } from "three";
+import type { Euler, Object3D, Vector3 } from "three";
+import { Object3D as Object3DCtor, Vector3 as Vector3Ctor } from "three";
 import type { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { TransformControls } from "three/examples/jsm/controls/TransformControls.js";
 import {
@@ -40,6 +41,12 @@ import {
 } from "./selection-outline-registry";
 import { sanitizeObject3DTransformForDrag } from "./transform-drag-sanitize";
 import { objectIsLocked } from "../scene/object-lock";
+import {
+  applyPivotProxyTranslationToObject,
+  objectHasPivotOffset,
+  pivotOffsetVector,
+  syncPivotProxyWithObject,
+} from "./pivot-transform";
 
 function modeToControlsMode(
   mode: TransformGizmoMode,
@@ -60,6 +67,9 @@ export function EditorTransformControls() {
   const lightBaselineIntensityRef = useRef<number>(1);
   const lightGizmoModeRef = useRef<"translate" | "scale" | null>(null);
   const isDraggingRef = useRef(false);
+  const pivotProxyRef = useRef<Object3D | null>(null);
+  const pivotLocalRef = useRef<Vector3>(new Vector3Ctor());
+  const pivotGizmoActiveRef = useRef(false);
 
   const clearAttachmentRefs = (): void => {
     attachedObjectIdRef.current = null;
@@ -82,6 +92,10 @@ export function EditorTransformControls() {
   useEffect(() => {
     const transformControls = new TransformControls(camera, gl.domElement);
     const gizmoRoot = transformControls.getHelper();
+    const pivotProxy = new Object3DCtor();
+    pivotProxy.name = "editorPivotProxy";
+    scene.add(pivotProxy);
+    pivotProxyRef.current = pivotProxy;
     controlsRef.current = transformControls;
     scene.add(gizmoRoot);
 
@@ -163,16 +177,18 @@ export function EditorTransformControls() {
       if (objectId === null) {
         return;
       }
-      const proposed = readLocalTransformFromObject3D(attached);
+      const sceneObject =
+        getActiveSceneHandle()?.objectMap.get(objectId) ?? attached;
+      const proposed = readLocalTransformFromObject3D(sceneObject);
       const guardResult = handleTransformDragEnd({
         document: useSceneStore.getState().document,
         objectId,
-        object3D: attached,
+        object3D: sceneObject,
         proposed,
       });
       if (guardResult.kind === "reverted") {
         useViewportFeedbackStore.getState().showMessage(guardResult.message);
-        sanitizeObject3DTransformForDrag(attached);
+        sanitizeObject3DTransformForDrag(sceneObject);
         rebuildSelectionOutline();
       }
       invalidate();
@@ -216,6 +232,20 @@ export function EditorTransformControls() {
       if (attached !== null && isDraggingRef.current) {
         if (attachedLightIdRef.current !== null) {
           lockLightHelperDuringDrag(attached);
+        } else if (pivotGizmoActiveRef.current) {
+          const objectId = attachedObjectIdRef.current;
+          const sceneObject =
+            objectId === null
+              ? undefined
+              : getActiveSceneHandle()?.objectMap.get(objectId);
+          if (sceneObject !== undefined && pivotProxyRef.current !== null) {
+            applyPivotProxyTranslationToObject(
+              sceneObject,
+              pivotLocalRef.current,
+              pivotProxyRef.current,
+            );
+            sanitizeObject3DTransformForDrag(sceneObject);
+          }
         } else {
           sanitizeObject3DTransformForDrag(attached);
         }
@@ -325,8 +355,49 @@ export function EditorTransformControls() {
       if (object === undefined) {
         transformControls.detach();
         clearAttachmentRefs();
+        pivotGizmoActiveRef.current = false;
         invalidate();
         return;
+      }
+      const usePivotGizmo =
+        documentObject !== undefined &&
+        mode === "translate" &&
+        objectHasPivotOffset(documentObject);
+      const pivotProxy = pivotProxyRef.current;
+      if (usePivotGizmo && pivotProxy !== null) {
+        pivotGizmoActiveRef.current = true;
+        pivotLocalRef.current = pivotOffsetVector(documentObject);
+        if (pivotProxy.parent !== object.parent) {
+          if (pivotProxy.parent !== null) {
+            pivotProxy.parent.remove(pivotProxy);
+          }
+          if (object.parent !== null) {
+            object.parent.add(pivotProxy);
+          } else {
+            scene.add(pivotProxy);
+          }
+        }
+        syncPivotProxyWithObject(
+          object,
+          pivotLocalRef.current,
+          pivotProxy,
+        );
+        const needsAttach =
+          attachedObjectIdRef.current !== selectedObjectId ||
+          transformControls.object !== pivotProxy;
+        if (needsAttach) {
+          transformControls.attach(pivotProxy);
+          attachedObjectIdRef.current = selectedObjectId;
+          attachedLightIdRef.current = null;
+          lightHelperRotationRef.current = null;
+          lightHelperScaleRef.current = null;
+        }
+        invalidate();
+        return;
+      }
+      pivotGizmoActiveRef.current = false;
+      if (transformControls.object === pivotProxy) {
+        transformControls.detach();
       }
       const needsAttach =
         attachedObjectIdRef.current !== selectedObjectId ||
@@ -368,6 +439,25 @@ export function EditorTransformControls() {
       if (positionedLightIdOfSelection(useSelectionStore.getState().selection)) {
         return;
       }
+      const selectedId = objectIdOfSelection(
+        useSelectionStore.getState().selection,
+      );
+      if (selectedId !== null) {
+        const prevObject = prev.document.objects[selectedId];
+        const nextObject = state.document.objects[selectedId];
+        if (prevObject !== undefined && nextObject !== undefined) {
+          const prevPivot = prevObject.pivotOffset;
+          const nextPivot = nextObject.pivotOffset;
+          if (
+            prevPivot?.x !== nextPivot?.x ||
+            prevPivot?.y !== nextPivot?.y ||
+            prevPivot?.z !== nextPivot?.z
+          ) {
+            syncAttachment();
+            return;
+          }
+        }
+      }
       syncAttachment();
     });
 
@@ -396,6 +486,12 @@ export function EditorTransformControls() {
       transformControls.removeEventListener("mouseUp", onMouseUp);
       transformControls.detach();
       scene.remove(gizmoRoot);
+      if (pivotProxy.parent !== null) {
+        pivotProxy.parent.remove(pivotProxy);
+      }
+      scene.remove(pivotProxy);
+      pivotProxyRef.current = null;
+      pivotGizmoActiveRef.current = false;
       transformControls.dispose();
       controlsRef.current = null;
       clearAttachmentRefs();

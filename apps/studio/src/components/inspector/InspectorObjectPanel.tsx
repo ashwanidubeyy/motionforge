@@ -28,6 +28,7 @@ import {
 import { useHintProps } from "../../hooks/use-hint-props";
 import { objectIsLocked } from "../../scene/object-lock";
 import { InspectorNumberField } from "./InspectorNumberField";
+import { InspectorPivotSection } from "./InspectorPivotSection";
 import { InspectorSection } from "./InspectorSection";
 
 type Vec3Field = "position" | "rotation" | "scale";
@@ -329,6 +330,12 @@ export function InspectorObjectPanel({
           objectLocked={objectIsLocked(object)}
         />
       </InspectorSection>
+      {object.type === "mesh" ? (
+        <InspectorPivotSection
+          objectId={objectId}
+          objectLocked={objectIsLocked(object)}
+        />
+      ) : null}
       {object.type === "mesh" ? (
         <InspectorSection title={UI.inspector.geometrySection}>
           <GeometryFields objectId={objectId} geometry={object.geometry} />

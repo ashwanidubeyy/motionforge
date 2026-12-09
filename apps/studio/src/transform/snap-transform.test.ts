@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { snapScalarToGrid, snapVec3ToGrid } from "./snap-transform";
+import {
+  snapScalarToGrid,
+  snapScalarToNearestWithinThreshold,
+  snapVec3ToGrid,
+} from "./snap-transform";
 
 describe("snapVec3ToGrid", () => {
   it("rounds each axis to the nearest cell multiple", () => {
@@ -12,5 +16,10 @@ describe("snapVec3ToGrid", () => {
 
   it("returns the value when cell size is invalid", () => {
     expect(snapScalarToGrid(1.25, 0)).toBe(1.25);
+  });
+
+  it("picks the closest target within threshold", () => {
+    expect(snapScalarToNearestWithinThreshold(1.9, [0, 2, 5], 0.5)).toBe(2);
+    expect(snapScalarToNearestWithinThreshold(1.9, [0, 2, 5], 0.05)).toBe(1.9);
   });
 });

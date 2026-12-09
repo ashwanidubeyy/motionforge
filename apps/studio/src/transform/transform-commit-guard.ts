@@ -9,6 +9,7 @@ import type {
   TransformTrackProperty,
 } from "@motionforge/schema";
 import type { Object3D } from "three";
+import { Vector3 } from "three";
 import { UI } from "../constants/ui";
 import {
   beginSceneTransaction,
@@ -31,7 +32,10 @@ import {
 import { setGizmoPointerActive } from "../viewport/gizmo-pointer-guard";
 import { EDITOR_GRID_CELL_SIZE } from "../viewport/editor-grid-config";
 import { applyLocalTransformToObject3D } from "../viewport/object-transform-io";
+import { getActiveSceneHandle } from "../viewport/scene-bridge-registry";
+import { localTransformWithWorldPosition, readWorldPosition } from "../alignment/world-transform";
 import { snapVec3ToGrid } from "./snap-transform";
+import { snapWorldVec3ToObjectOrigins } from "./snap-objects";
 import { objectIsLocked } from "../scene/object-lock";
 
 export type TransformCommitGuardResult =
@@ -98,15 +102,43 @@ function executeTransformWithOptionalClipSync(params: {
   return commitSceneTransaction();
 }
 
-function proposedTransformAfterSnap(proposed: Transform): Transform {
-  const { transformMode, snapToGrid } = useViewportStore.getState();
-  if (!snapToGrid || transformMode !== "translate") {
-    return proposed;
+function proposedTransformAfterSnap(params: {
+  document: SceneDocument;
+  objectId: string;
+  object3D: Object3D;
+  proposed: Transform;
+}): Transform {
+  const { transformMode, snapToGrid, snapToObjects } =
+    useViewportStore.getState();
+  if (transformMode !== "translate") {
+    return params.proposed;
   }
-  return {
-    ...proposed,
-    position: snapVec3ToGrid(proposed.position, EDITOR_GRID_CELL_SIZE),
+  const worldPosition = readWorldPosition(params.object3D);
+  let snapped = {
+    x: worldPosition.x,
+    y: worldPosition.y,
+    z: worldPosition.z,
   };
+  if (snapToGrid) {
+    snapped = snapVec3ToGrid(snapped, EDITOR_GRID_CELL_SIZE);
+  }
+  if (snapToObjects) {
+    const handle = getActiveSceneHandle();
+    if (handle !== null) {
+      snapped = snapWorldVec3ToObjectOrigins({
+        worldPosition: snapped,
+        objectId: params.objectId,
+        document: params.document,
+        objectMap: handle.objectMap,
+        threshold: EDITOR_GRID_CELL_SIZE,
+      });
+    }
+  }
+  if (!snapToGrid && !snapToObjects) {
+    return params.proposed;
+  }
+  const targetWorld = new Vector3(snapped.x, snapped.y, snapped.z);
+  return localTransformWithWorldPosition(params.object3D, targetWorld);
 }
 
 export function handleTransformDragEnd(params: {
@@ -126,7 +158,7 @@ export function handleTransformDragEnd(params: {
     }
     return { kind: "no-change" };
   }
-  const proposed = proposedTransformAfterSnap(params.proposed);
+  const proposed = proposedTransformAfterSnap(params);
   const commitResult: CommitTransformResult = commitTransform(
     params.document,
     params.objectId,

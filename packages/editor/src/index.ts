@@ -20,6 +20,7 @@ export type {
   SetLockedCommand,
   ObjectTransformChange,
   ApplyObjectTransformsCommand,
+  SetPivotOffsetCommand,
   UpdatedAtSpan,
 } from "./command-types.js";
 export {
@@ -41,6 +42,7 @@ export {
   createSetTransformCommand,
   createSetVisibleCommand,
   createSetLockedCommand,
+  createSetPivotOffsetCommand,
 } from "./create-command.js";
 export {
   createDuplicateObjectsCommand,

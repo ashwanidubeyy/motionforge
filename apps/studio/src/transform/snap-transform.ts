@@ -15,3 +15,26 @@ export function snapVec3ToGrid(vector: Vec3, cellSize: number): Vec3 {
     z: snapScalarToGrid(vector.z, cellSize),
   };
 }
+
+export function snapScalarToNearestWithinThreshold(
+  value: number,
+  targets: number[],
+  threshold: number,
+): number {
+  if (threshold <= 0 || targets.length === 0) {
+    return value;
+  }
+  let best: number | null = null;
+  let bestDistance = threshold;
+  for (const target of targets) {
+    const distance = Math.abs(target - value);
+    if (distance > threshold) {
+      continue;
+    }
+    if (best === null || distance < bestDistance) {
+      best = target;
+      bestDistance = distance;
+    }
+  }
+  return best === null ? value : best;
+}

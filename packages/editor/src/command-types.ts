@@ -10,6 +10,7 @@ import type {
   SceneObject,
   StandardMaterial,
   Transform,
+  Vec3,
 } from "@motionforge/schema";
 import type { RemovedAnimationTrack } from "./animation-entity.js";
 
@@ -184,6 +185,13 @@ export type ApplyObjectTransformsCommand = Stamped & {
   changes: ObjectTransformChange[];
 };
 
+export type SetPivotOffsetCommand = Stamped & {
+  type: "setPivotOffset";
+  objectId: string;
+  before: Vec3 | null;
+  after: Vec3 | null;
+};
+
 export type SetGeometryCommand = Stamped & {
   type: "setGeometry";
   objectId: string;
@@ -297,6 +305,7 @@ export type EditorCommand =
   | SetVisibleCommand
   | SetLockedCommand
   | ApplyObjectTransformsCommand
+  | SetPivotOffsetCommand
   | SetGeometryCommand
   | SetLightCommand
   | SetBackgroundCommand

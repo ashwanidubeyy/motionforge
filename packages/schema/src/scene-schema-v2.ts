@@ -116,6 +116,7 @@ const sceneObjectBaseSchema = {
   transform: transformSchema,
   visible: z.boolean(),
   locked: z.boolean().optional(),
+  pivotOffset: vec3Schema.optional(),
 };
 
 export const meshObjectSchema = z.strictObject({

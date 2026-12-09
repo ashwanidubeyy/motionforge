@@ -93,6 +93,10 @@ export function TransformModeToolbar() {
   const setTransformSpace = useViewportStore((state) => state.setTransformSpace);
   const snapToGrid = useViewportStore((state) => state.snapToGrid);
   const toggleSnapToGrid = useViewportStore((state) => state.toggleSnapToGrid);
+  const snapToObjects = useViewportStore((state) => state.snapToObjects);
+  const toggleSnapToObjects = useViewportStore(
+    (state) => state.toggleSnapToObjects,
+  );
   const selectionKind = useSelectionStore((state) => state.selection?.kind);
   const rotateDisabled =
     selectionKind === "light" || selectionKind === "camera";
@@ -159,6 +163,22 @@ export function TransformModeToolbar() {
         }}
       >
         {UI.toolbar.snapToGrid}
+      </HintedButton>
+      <HintedButton
+        type="button"
+        className={`rounded-md border px-3 py-1.5 text-xs font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus ${
+          snapToObjects
+            ? "border-editor-selection bg-editor-panel text-editor-text"
+            : "border-editor-border bg-editor-chrome text-editor-text hover:border-editor-focus"
+        }`}
+        aria-pressed={snapToObjects}
+        aria-label={UI.toolbar.snapToObjects}
+        hint={UI.tips.toolbar.snapToObjects}
+        onClick={() => {
+          toggleSnapToObjects();
+        }}
+      >
+        {UI.toolbar.snapToObjects}
       </HintedButton>
     </div>
   );

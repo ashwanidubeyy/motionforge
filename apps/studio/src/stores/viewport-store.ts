@@ -13,11 +13,14 @@ export type ViewportStoreState = {
   transformMode: TransformGizmoMode;
   transformSpace: TransformGizmoSpace;
   snapToGrid: boolean;
+  snapToObjects: boolean;
   viewportMode: ViewportMode;
   setTransformMode: (mode: TransformGizmoMode) => void;
   setTransformSpace: (space: TransformGizmoSpace) => void;
   setSnapToGrid: (enabled: boolean) => void;
   toggleSnapToGrid: () => void;
+  setSnapToObjects: (enabled: boolean) => void;
+  toggleSnapToObjects: () => void;
   setViewportMode: (mode: ViewportMode) => void;
 };
 
@@ -25,6 +28,7 @@ export const useViewportStore = create<ViewportStoreState>((set) => ({
   transformMode: "translate",
   transformSpace: "world",
   snapToGrid: false,
+  snapToObjects: false,
   viewportMode: "edit",
   setTransformMode: (mode) => {
     set({ transformMode: mode });
@@ -37,6 +41,12 @@ export const useViewportStore = create<ViewportStoreState>((set) => ({
   },
   toggleSnapToGrid: () => {
     set((state) => ({ snapToGrid: !state.snapToGrid }));
+  },
+  setSnapToObjects: (enabled) => {
+    set({ snapToObjects: enabled });
+  },
+  toggleSnapToObjects: () => {
+    set((state) => ({ snapToObjects: !state.snapToObjects }));
   },
   setViewportMode: (mode) => {
     set({ viewportMode: mode });
