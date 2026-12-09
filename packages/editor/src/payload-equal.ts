@@ -19,6 +19,8 @@ export function commandTargetKey(command: EditorCommand): string | null {
       return command.kind === "assign"
         ? `setMaterial:assign:${command.objectId}`
         : `setMaterial:fields:${command.materialId}`;
+    case "addMaterialAndAssign":
+      return `addMaterialAndAssign:${command.objectId}`;
     case "setCamera":
       return `setCamera:${command.cameraId}`;
     case "setParent":
@@ -31,6 +33,8 @@ export function commandTargetKey(command: EditorCommand): string | null {
       return `setLight:${command.lightId}`;
     case "setBackground":
       return "setBackground";
+    case "setSceneName":
+      return "setSceneName";
     case "createClip":
     case "deleteClip":
     case "addTrack":
@@ -82,6 +86,8 @@ export function isNoOp(command: EditorCommand): boolean {
       return command.kind === "assign"
         ? command.before === command.after
         : samePayload(command.before, command.after);
+    case "addMaterialAndAssign":
+      return false;
     case "setCamera":
       return (
         command.activeCameraIdBefore === command.activeCameraIdAfter &&
@@ -99,6 +105,8 @@ export function isNoOp(command: EditorCommand): boolean {
     case "setLight":
       return samePayload(command.before, command.after);
     case "setBackground":
+      return command.before === command.after;
+    case "setSceneName":
       return command.before === command.after;
     case "createClip":
     case "deleteClip":
@@ -270,6 +278,11 @@ export function coalesceCommands(
           after: next.updatedAt.after,
         },
       };
+    case "setSceneName":
+      if (next.type !== "setSceneName") {
+        return null;
+      }
+      return { ...previous, after: next.after };
     case "renameClip":
       if (next.type !== "renameClip") {
         return null;

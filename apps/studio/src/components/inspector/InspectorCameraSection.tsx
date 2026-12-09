@@ -6,6 +6,7 @@ import {
 import { UI } from "../../constants/ui";
 import { formatInspectorNumber, parseInspectorNumber } from "../../inspector/angle-units";
 import { useSceneStore } from "../../stores/scene-store";
+import { HintedButton } from "../HintedButton";
 import { InspectorNumberField } from "./InspectorNumberField";
 import { InspectorSection } from "./InspectorSection";
 import { InspectorVec3Fields } from "./InspectorVec3Fields";
@@ -67,27 +68,26 @@ export function InspectorCameraSection({ cameraId }: { cameraId: string }) {
   };
 
   return (
-    <div
-      className="min-h-0 flex-1 overflow-auto"
-      aria-label={UI.inspector.cameraPanelLabel}
-    >
+    <div aria-label={UI.inspector.cameraPanelLabel}>
       <InspectorSection title={UI.inspector.cameraSection}>
         <p className="text-sm text-editor-text">{camera.id}</p>
         {isActive ? (
           <p className="text-xs text-editor-muted">{UI.inspector.cameraActive}</p>
         ) : (
-          <button
+          <HintedButton
             type="button"
             className="w-fit rounded bg-editor-chrome px-2 py-1 text-xs text-editor-text hover:bg-editor-chrome/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+            hint={UI.tips.inspector.camera.setActive}
             onClick={() => {
               commitInspectorActiveCamera(cameraId);
             }}
           >
             {UI.inspector.setActiveCamera}
-          </button>
+          </HintedButton>
         )}
         <InspectorNumberField
           label={UI.inspector.camera.fov}
+          hint={UI.tips.inspector.camera.fov}
           documentValue={camera.fov}
           formatDocumentValue={formatInspectorNumber}
           parseInput={parseInspectorNumber}
@@ -98,6 +98,7 @@ export function InspectorCameraSection({ cameraId }: { cameraId: string }) {
         />
         <InspectorNumberField
           label={UI.inspector.camera.near}
+          hint={UI.tips.inspector.camera.near}
           documentValue={camera.near}
           formatDocumentValue={formatInspectorNumber}
           parseInput={parseInspectorNumber}
@@ -108,6 +109,7 @@ export function InspectorCameraSection({ cameraId }: { cameraId: string }) {
         />
         <InspectorNumberField
           label={UI.inspector.camera.far}
+          hint={UI.tips.inspector.camera.far}
           documentValue={camera.far}
           formatDocumentValue={formatInspectorNumber}
           parseInput={parseInspectorNumber}
@@ -118,11 +120,13 @@ export function InspectorCameraSection({ cameraId }: { cameraId: string }) {
         />
         <InspectorVec3Fields
           title={UI.inspector.camera.position}
+          vec3Group="cameraPosition"
           values={camera.position}
           onCommitAxis={patchPosition}
         />
         <InspectorVec3Fields
           title={UI.inspector.camera.target}
+          vec3Group="cameraTarget"
           values={camera.target}
           onCommitAxis={patchTarget}
         />

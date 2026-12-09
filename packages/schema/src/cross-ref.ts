@@ -3,12 +3,17 @@ import { collectInteractionCrossReferenceIssues } from "./interaction-cross-ref.
 import type { SceneAnimations } from "./animation-schema.js";
 import type { SceneEffects } from "./effects-schema.js";
 import type { SceneInteractions } from "./interaction-schema.js";
-import type { SceneDocumentV2, SceneObject } from "./scene-schema-v2.js";
+import type { SceneDocumentV2 } from "./scene-schema-v2.js";
+import type { SceneObject } from "./scene-schema.js";
 import type { SceneSettingsV4 } from "./scene-settings-v4.js";
 
-export type CrossRefSceneDocument = Omit<SceneDocumentV2, "schemaVersion" | "settings"> & {
+export type CrossRefSceneDocument = Omit<
+  SceneDocumentV2,
+  "schemaVersion" | "settings" | "objects"
+> & {
   schemaVersion: 2 | 3 | 4;
   settings: SceneDocumentV2["settings"] | SceneSettingsV4;
+  objects: Record<string, SceneObject>;
   animations?: SceneAnimations;
   interactions?: SceneInteractions;
   effects?: SceneEffects;
@@ -84,6 +89,34 @@ export function collectCrossReferenceIssues(
         });
       }
     }
+    if (objectEntry.type === "model") {
+      const assetIds = new Set(document.assetManifest.map((entry) => entry.id));
+      if (!assetIds.has(objectEntry.assetId)) {
+        issues.push({
+          path: `objects.${objectId}.assetId`,
+          message: `Unknown asset "${objectEntry.assetId}"`,
+        });
+      }
+      if (
+        objectEntry.materialId !== undefined &&
+        !(objectEntry.materialId in document.materials)
+      ) {
+        issues.push({
+          path: `objects.${objectId}.materialId`,
+          message: `Unknown material "${objectEntry.materialId}"`,
+        });
+      }
+      for (const [index, override] of (
+        objectEntry.materialOverrides ?? []
+      ).entries()) {
+        if (!(override.materialId in document.materials)) {
+          issues.push({
+            path: `objects.${objectId}.materialOverrides.${String(index)}.materialId`,
+            message: `Unknown material "${override.materialId}"`,
+          });
+        }
+      }
+    }
   }
 
   const materialIds = Object.keys(document.materials);
@@ -106,6 +139,22 @@ export function collectCrossReferenceIssues(
         path: `materials.${materialKey}.id`,
         message: "Material id field must match its record key",
       });
+    }
+    const assetIds = new Set(document.assetManifest.map((entry) => entry.id));
+    const materialMapFields = [
+      "mapAssetId",
+      "roughnessMapAssetId",
+      "metalnessMapAssetId",
+      "normalMapAssetId",
+    ] as const;
+    for (const field of materialMapFields) {
+      const assetId = material[field];
+      if (assetId !== undefined && !assetIds.has(assetId)) {
+        issues.push({
+          path: `materials.${materialKey}.${field}`,
+          message: `Unknown asset "${assetId}"`,
+        });
+      }
     }
   }
 

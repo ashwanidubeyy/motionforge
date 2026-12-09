@@ -4,9 +4,11 @@ import {
   commitSceneTransaction,
   rollbackSceneTransaction,
 } from "../../actions/scene-command-executor";
+import { useHintProps } from "../../hooks/use-hint-props";
 
 type InspectorRangeFieldProps = {
   label: string;
+  hint?: string;
   documentValue: number;
   min: number;
   max: number;
@@ -17,6 +19,7 @@ type InspectorRangeFieldProps = {
 
 export function InspectorRangeField({
   label,
+  hint,
   documentValue,
   min,
   max,
@@ -25,6 +28,7 @@ export function InspectorRangeField({
   onApply,
 }: InspectorRangeFieldProps) {
   const inputId = useId();
+  const hintProps = useHintProps(hint);
   const draggingRef = useRef(false);
   const [preview, setPreview] = useState<number | null>(null);
 
@@ -67,8 +71,11 @@ export function InspectorRangeField({
     <label
       htmlFor={inputId}
       className="grid grid-cols-[minmax(0,5rem)_1fr] items-center gap-2 text-xs"
+      {...hintProps}
     >
-      <span className="truncate text-editor-muted">{label}</span>
+      <span className="truncate text-editor-muted" {...hintProps}>
+        {label}
+      </span>
       <input
         id={inputId}
         type="range"
@@ -76,6 +83,7 @@ export function InspectorRangeField({
         max={max}
         step={step}
         className="w-full accent-editor-focus"
+        {...hintProps}
         value={preview ?? documentValue}
         onPointerDown={startDrag}
         onPointerUp={finishDrag}

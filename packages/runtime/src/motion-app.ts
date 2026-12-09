@@ -6,6 +6,11 @@ import { WebGLRenderer } from "three";
 import { buildScene } from "./scene-manager.js";
 import type { SceneHandle } from "./scene-handle.js";
 import {
+  resolveSceneDocumentBaseUrl,
+  SceneAssetHydrationController,
+} from "./scene-asset-hydrator.js";
+import { RuntimeSceneHandle } from "./scene-handle.js";
+import {
   advanceAppClipPlayback,
   createAppClipPlaybackPort,
   createEmptyAppClipPlaybackState,
@@ -92,6 +97,7 @@ export function createMotionForgeApp(
   let rafId = 0;
   let lastJson: string | null = null;
   let pendingRestoreCanvas: HTMLCanvasElement | null = null;
+  let assetHydration: SceneAssetHydrationController | null = null;
 
   const playbackState = createEmptyAppClipPlaybackState();
   const playbackDeps = {
@@ -185,6 +191,8 @@ export function createMotionForgeApp(
   };
 
   const teardownScene = (): void => {
+    assetHydration?.cancel();
+    assetHydration = null;
     disposeExtensions();
     playbackState.activeClipId = null;
     playbackState.playing = false;
@@ -401,6 +409,22 @@ export function createMotionForgeApp(
     playbackState.playing = false;
     playbackState.timeSeconds = 0;
     await ensureExtensions();
+    if (handle instanceof RuntimeSceneHandle) {
+      assetHydration?.cancel();
+      assetHydration = new SceneAssetHydrationController();
+      const hydration = assetHydration;
+      const hydrated = await hydration.hydrate(document, handle, {
+        baseUrl: resolveSceneDocumentBaseUrl(document),
+      });
+      if (handle !== built.data) {
+        return false;
+      }
+      if (!hydrated.ok) {
+        reportError(hydrated.errors);
+        teardownScene();
+        return false;
+      }
+    }
     attachOrbitControls();
     updateViewportSize();
     requestRender();

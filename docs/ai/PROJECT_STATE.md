@@ -4,7 +4,7 @@ Last updated: 2026-12-09
 
 ## Current milestone
 
-**Milestone 5 implementation recorded** (`implementations/0036-milestone-5-runtime-react-export.md`). Owner sign-off for M5.6 not yet recorded.
+**Milestone 5 implementation recorded** (`implementations/0036-milestone-5-runtime-react-export.md`). Owner sign-off for M5.6 not yet recorded. **GLB/GLTF asset pipeline** recorded in `0039`. **Product roadmap M6–M14** accepted in `decisions/0017-product-roadmap-milestones-6-14.md`; checklist in root `README.md`.
 
 ## Milestone 5 checklist
 
@@ -22,16 +22,20 @@ Last updated: 2026-12-09
 
 ## Next step
 
-Owner: M5.6 manual — unzip export and `npx serve`; `pnpm --filter @motionforge/example-react-minimal dev` for `MotionCanvas`. Optional: `pnpm --filter @motionforge/exporter build:standalone` before export for production-grade bootstrap chunk. Studio **Export bundle** dev route fixed in `0037` (restart dev after pull).
+1. Owner: **M5.6** manual — unzip export and `npx serve`; confirm a scene with `type: "model"` + `assetManifest` `.glb` in Studio and `MotionCanvas`.
+2. When M5.6 and **M4.8** are signed off, start **Milestone 6** per `decisions/0017` (first subtask TBD with owner).
 
 ## Latest session
 
-`sessions/2026-12-09-s04.md`
+`sessions/2026-12-09-s05.md`
 
 ## Index (recent)
 
 | Doc | Topic |
 | --- | --- |
+| `0017` | Product roadmap milestones 6–14 |
+| `0040` | Roadmap docs synced to README |
+| `0039` | GLB/GLTF models, material maps, export |
 | `0038` | Kestrel S1 schema v4 product scene |
 | `0037` | Studio export `POST /motionforge/export` Vite route |
 | `0036` | M5 runtime app, react, exporter, Studio export |

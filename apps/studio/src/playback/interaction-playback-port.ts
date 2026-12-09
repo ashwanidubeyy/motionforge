@@ -1,4 +1,7 @@
-import type { ClipPlaybackPort } from "@motionforge/runtime";
+import {
+  restartPlayheadIfAtEnd,
+  type ClipPlaybackPort,
+} from "@motionforge/runtime";
 import { sampleClip } from "@motionforge/animation";
 import { applyEvaluatedPose, restoreRestPose } from "@motionforge/runtime";
 import { usePlaybackStore } from "../stores/playback-store";
@@ -39,6 +42,14 @@ function applyClipTime(clipId: string, timeSeconds: number): void {
 
 export const studioInteractionPlaybackPort: ClipPlaybackPort = {
   playClip: (clipId) => {
+    const clip = useSceneStore.getState().document.animations.clips[clipId];
+    const duration = clip?.duration ?? 0;
+    const loop = clip?.loop === "repeat" ? "repeat" : "none";
+    let playhead = useTimelineStore.getState().playheadSeconds;
+    playhead = restartPlayheadIfAtEnd(playhead, duration, loop);
+    useTimelineStore.getState().setPlayheadSeconds(playhead);
+    updatePlayheadDom(playhead, duration);
+    setPlaybackLoopTime(playhead);
     usePlaybackStore.getState().setActiveClipId(clipId);
     usePlaybackStore.getState().setMode("playing");
     startPlaybackLoop();

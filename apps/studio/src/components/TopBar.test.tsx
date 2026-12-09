@@ -23,7 +23,7 @@ beforeEach(() => {
 describe("TopBar", () => {
   it("renders metadata.name as plain text without HTML injection", () => {
     render(<TopBar />);
-    expect(screen.getByLabelText(UI.topBar.projectNameLabel)).toHaveTextContent(
+    expect(screen.getByLabelText(UI.topBar.projectNameLabel)).toHaveValue(
       hostileName,
     );
     expect(document.querySelector("img")).toBeNull();

@@ -5,11 +5,16 @@ import {
   deleteClipFromUi,
   deleteKeyframeFromUi,
   findEmptyClip,
+  renameClipFromUi,
   setClipDurationFromUi,
   setClipLoopFromUi,
 } from "../actions/animation-edits";
 import { formatSceneErrors } from "../actions/format-scene-errors";
 import { UI } from "../constants/ui";
+import { useHintProps } from "../hooks/use-hint-props";
+import { useInstructionHint } from "../hooks/use-instruction-hint";
+import { HintedButton } from "./HintedButton";
+import { InspectorHelpTip } from "./inspector/InspectorHelpTip";
 import {
   pauseTransport,
   playTransport,
@@ -21,6 +26,8 @@ import {
   unregisterPlayheadDom,
 } from "../playback/playhead-dom";
 import { clipOptionLabel } from "./timeline/clip-option-label";
+import { playheadRatio } from "./timeline/playhead-ratio";
+import { playheadSecondsFromTrackPointer } from "./timeline/timeline-track-scrub";
 import { TimelinePlayhead } from "./timeline/TimelinePlayhead";
 import { ensureActiveClipValid } from "../playback/sync-active-clip";
 import { updatePlayheadDom } from "../playback/playhead-dom";
@@ -37,6 +44,7 @@ type ClipDurationInputProps = {
   clipId: string;
   duration: number;
   disabled: boolean;
+  hint?: string;
   onCommit: (next: number) => void;
 };
 
@@ -44,15 +52,18 @@ function ClipDurationInput({
   clipId,
   duration,
   disabled,
+  hint,
   onCommit,
 }: ClipDurationInputProps) {
   const [draft, setDraft] = useState(() => String(duration));
+  const hintProps = useHintProps(hint);
   return (
     <input
       type="number"
       min={0.01}
       step={0.1}
       className="w-20 rounded border border-editor-border bg-editor-chrome px-1 py-0.5"
+      {...hintProps}
       value={draft}
       disabled={disabled}
       onChange={(event) => {
@@ -88,6 +99,7 @@ export function TimelinePanel() {
 
   const playheadLabelRef = useRef<HTMLSpanElement>(null);
   const playheadMarkerRef = useRef<HTMLDivElement>(null);
+  const timelineTrackScrubRef = useRef<HTMLDivElement>(null);
 
   const clip =
     activeClipId === null
@@ -123,11 +135,35 @@ export function TimelinePanel() {
   }, [document.animations.clipOrder, document]);
 
   useEffect(() => {
-    if (mode === "playing") {
-      return;
-    }
     updatePlayheadDom(playheadSeconds, duration);
-  }, [mode, playheadSeconds, duration]);
+  }, [playheadSeconds, duration]);
+
+  const playheadRatioValue = playheadRatio(playheadSeconds, duration);
+
+  const scrubFromPointer = useCallback(
+    (clientX: number): void => {
+      const track = timelineTrackScrubRef.current;
+      if (track === null) {
+        return;
+      }
+      scrubTo(
+        playheadSecondsFromTrackPointer(track, clientX, duration),
+      );
+    },
+    [duration],
+  );
+
+  const clipSelectHint = useInstructionHint(UI.tips.timeline.clipSelect);
+  const clipNameHint = useInstructionHint(UI.tips.timeline.clipName);
+  const playbackSpeedHint = useInstructionHint(UI.tips.timeline.playbackSpeed);
+  const durationHint = useInstructionHint(UI.tips.timeline.duration);
+  const loopHint = useInstructionHint(UI.tips.timeline.loop);
+  const scrubHint = useInstructionHint(UI.tips.timeline.scrubber);
+  const keyframeDiamondHint = useInstructionHint(UI.tips.timeline.keyframeDiamond);
+  const duplicateClipTitle =
+    hasDuplicateClipNames && clipSelectHint !== undefined
+      ? UI.timeline.duplicateClipNamesHint
+      : clipSelectHint;
 
   const showTimelineError = useCallback((message: string) => {
     useViewportFeedbackStore.getState().showMessage(message);
@@ -202,14 +238,11 @@ export function TimelinePanel() {
     >
       <div className="flex items-center gap-2 border-b border-editor-border px-3 py-1 text-xs">
         <span className="text-editor-muted">{UI.timeline.panelTitle}</span>
+        <InspectorHelpTip text={UI.help.timeline} />
         <select
-          className="min-w-28 rounded border border-editor-border bg-editor-chrome px-2 py-1"
+          className="max-w-32 rounded border border-editor-border bg-editor-chrome px-2 py-1"
           value={activeClipId ?? ""}
-          title={
-            hasDuplicateClipNames
-              ? UI.timeline.duplicateClipNamesHint
-              : undefined
-          }
+          title={duplicateClipTitle}
           onChange={(event) => {
             usePlaybackStore
               .getState()
@@ -227,56 +260,89 @@ export function TimelinePanel() {
             ))
           )}
         </select>
-        <button
+        {clip !== undefined ? (
+          <input
+            type="text"
+            className="min-w-24 max-w-40 rounded border border-editor-border bg-editor-chrome px-2 py-1"
+            defaultValue={clip.name}
+            key={`${clip.id}:${clip.name}`}
+            aria-label={UI.timeline.clipName}
+            title={clipNameHint}
+            disabled={!canEditTimeline}
+            onBlur={(event) => {
+              const result = renameClipFromUi(
+                useSceneStore.getState().document,
+                clip.id,
+                event.target.value,
+              );
+              if (!result.ok) {
+                showTimelineError(formatSceneErrors(result.errors));
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") {
+                event.currentTarget.blur();
+              }
+            }}
+          />
+        ) : null}
+        <HintedButton
           type="button"
           className="rounded border border-editor-border px-2 py-1 hover:bg-editor-chrome"
+          hint={UI.tips.timeline.createClip}
           onClick={handleCreateClip}
         >
           {UI.timeline.createClip}
-        </button>
-        <button
+        </HintedButton>
+        <HintedButton
           type="button"
           className="rounded border border-editor-border px-2 py-1 hover:bg-editor-chrome disabled:opacity-40"
           disabled={activeClipId === null || !canEditTimeline}
+          hint={UI.tips.timeline.deleteClip}
           onClick={handleDeleteClip}
         >
           {UI.timeline.deleteClip}
-        </button>
-        <button
+        </HintedButton>
+        <HintedButton
           type="button"
           className="rounded border border-editor-border px-2 py-1 hover:bg-editor-chrome disabled:opacity-40"
           disabled={
             activeClipId === null || selectionId === null || !canEditTimeline
           }
+          hint={UI.tips.timeline.addKeyframe}
           onClick={handleAddKeyframe}
         >
           {UI.timeline.addKeyframe}
-        </button>
+        </HintedButton>
         <div className="ml-auto flex items-center gap-1">
-          <button
+          <HintedButton
             type="button"
             className="rounded border border-editor-border px-2 py-1 disabled:opacity-40"
             disabled={!canPlay}
+            hint={UI.tips.timeline.play}
             onClick={handlePlay}
           >
             {UI.timeline.play}
-          </button>
-          <button
+          </HintedButton>
+          <HintedButton
             type="button"
             className="rounded border border-editor-border px-2 py-1"
+            hint={UI.tips.timeline.pause}
             onClick={pauseTransport}
           >
             {UI.timeline.pause}
-          </button>
-          <button
+          </HintedButton>
+          <HintedButton
             type="button"
             className="rounded border border-editor-border px-2 py-1"
+            hint={UI.tips.timeline.stop}
             onClick={stopTransport}
           >
             {UI.timeline.stop}
-          </button>
+          </HintedButton>
           <select
             className="rounded border border-editor-border bg-editor-chrome px-2 py-1"
+            title={playbackSpeedHint}
             value={String(speed)}
             onChange={(event) => {
               usePlaybackStore.getState().setSpeed(Number(event.target.value));
@@ -288,7 +354,7 @@ export function TimelinePanel() {
             <option value="2">2×</option>
           </select>
           <span ref={playheadLabelRef} className="tabular-nums text-editor-muted">
-            {mode === "playing" ? null : `${playheadSeconds.toFixed(2)}s`}
+            {playheadSeconds.toFixed(2)}s
           </span>
         </div>
       </div>
@@ -304,6 +370,7 @@ export function TimelinePanel() {
                   key={`${clip.id}:${String(clip.duration)}`}
                   clipId={clip.id}
                   duration={clip.duration}
+                  hint={durationHint}
                   disabled={!canEditTimeline}
                   onCommit={(next) => {
                     if (!canEditTimeline) {
@@ -324,6 +391,7 @@ export function TimelinePanel() {
                 {UI.timeline.loop}
                 <select
                   className="rounded border border-editor-border bg-editor-chrome px-1 py-0.5"
+                  title={loopHint}
                   value={clip.loop}
                   disabled={!canEditTimeline}
                   onChange={(event) => {
@@ -345,65 +413,110 @@ export function TimelinePanel() {
               </label>
             </div>
             <div className="relative">
-              <div className="pl-40">
-                <TimelinePlayhead ref={playheadMarkerRef} />
-                <div className="relative h-6 border-b border-editor-border">
-                  <input
-                    type="range"
-                    min={0}
-                    max={duration}
-                    step={0.01}
-                    value={Math.min(playheadSeconds, duration)}
-                    className="absolute inset-0 z-10 w-full cursor-pointer opacity-0"
-                    disabled={mode === "playing"}
-                    onChange={(event) => {
-                      scrubTo(Number(event.target.value));
-                    }}
-                  />
-                </div>
-                {Object.values(clip.tracks).length === 0 ? (
-                  <p className="py-1 text-editor-muted">
-                    {UI.timeline.noTracksHint}
-                  </p>
-                ) : null}
-                {Object.values(clip.tracks).map((track) => (
-                  <div key={track.id} className="flex items-center gap-2 py-0.5">
-                    <span className="w-40 shrink-0 truncate text-editor-muted">
-                      {document.objects[track.targetId]?.name ?? track.targetId}{" "}
-                      · {track.property}
-                    </span>
-                    <div className="relative h-5 min-w-0 flex-1 rounded bg-editor-chrome">
-                      {track.keyframes.map((keyframe) => {
-                        const left =
-                          duration > 0 ? (keyframe.time / duration) * 100 : 0;
-                        return (
-                          <button
-                            key={keyframe.id}
-                            type="button"
-                            title={UI.timeline.keyframeAt(keyframe.time)}
-                            className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-editor-focus bg-editor-selection"
-                            style={{ left: `${String(left)}%` }}
-                            disabled={!canEditTimeline}
-                            onClick={() => {
-                              const result = deleteKeyframeFromUi({
-                                document: useSceneStore.getState().document,
-                                clipId: clip.id,
-                                trackId: track.id,
-                                keyframeId: keyframe.id,
-                              });
-                              if (!result.ok) {
-                                showTimelineError(
-                                  formatSceneErrors(result.errors),
-                                );
-                              }
-                            }}
-                          />
-                        );
-                      })}
-                    </div>
-                  </div>
-                ))}
+              <div
+                className="pointer-events-none absolute bottom-0 left-[calc(10rem+0.5rem)] right-0 top-0 z-20"
+                aria-hidden
+              >
+                <TimelinePlayhead
+                  ref={playheadMarkerRef}
+                  style={{ left: `${String(playheadRatioValue * 100)}%` }}
+                />
               </div>
+              <div className="flex items-stretch gap-2">
+                <span className="w-40 shrink-0" aria-hidden />
+                <div
+                  ref={timelineTrackScrubRef}
+                  className="relative h-6 min-w-0 flex-1 cursor-pointer touch-none border-b border-editor-border"
+                  role="slider"
+                  aria-label={UI.timeline.panelTitle}
+                  aria-valuemin={0}
+                  aria-valuemax={duration}
+                  aria-valuenow={Math.min(playheadSeconds, duration)}
+                  title={scrubHint}
+                  tabIndex={mode === "playing" ? -1 : 0}
+                  onPointerDown={(event) => {
+                    if (mode === "playing") {
+                      return;
+                    }
+                    event.preventDefault();
+                    event.currentTarget.setPointerCapture(event.pointerId);
+                    scrubFromPointer(event.clientX);
+                  }}
+                  onPointerMove={(event) => {
+                    if (mode === "playing") {
+                      return;
+                    }
+                    if (!event.currentTarget.hasPointerCapture(event.pointerId)) {
+                      return;
+                    }
+                    scrubFromPointer(event.clientX);
+                  }}
+                  onKeyDown={(event) => {
+                    if (mode === "playing" || duration <= 0) {
+                      return;
+                    }
+                    const step = event.shiftKey ? 0.1 : 0.01;
+                    if (event.key === "ArrowLeft") {
+                      event.preventDefault();
+                      scrubTo(playheadSeconds - step);
+                    } else if (event.key === "ArrowRight") {
+                      event.preventDefault();
+                      scrubTo(playheadSeconds + step);
+                    } else if (event.key === "Home") {
+                      event.preventDefault();
+                      scrubTo(0);
+                    } else if (event.key === "End") {
+                      event.preventDefault();
+                      scrubTo(duration);
+                    }
+                  }}
+                />
+              </div>
+              {Object.values(clip.tracks).length === 0 ? (
+                <p className="py-1 text-editor-muted">
+                  {UI.timeline.noTracksHint}
+                </p>
+              ) : null}
+              {Object.values(clip.tracks).map((track) => (
+                <div key={track.id} className="flex items-center gap-2 py-0.5">
+                  <span className="w-40 shrink-0 truncate text-editor-muted">
+                    {document.objects[track.targetId]?.name ?? track.targetId}{" "}
+                    · {track.property}
+                  </span>
+                  <div className="relative h-5 min-w-0 flex-1 rounded bg-editor-chrome">
+                    {track.keyframes.map((keyframe) => {
+                      const left =
+                        duration > 0 ? (keyframe.time / duration) * 100 : 0;
+                      return (
+                        <button
+                          key={keyframe.id}
+                          type="button"
+                          title={
+                            keyframeDiamondHint ??
+                            UI.timeline.keyframeAt(keyframe.time)
+                          }
+                          className="absolute top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-editor-focus bg-editor-selection"
+                          style={{ left: `${String(left)}%` }}
+                          disabled={!canEditTimeline}
+                          onClick={() => {
+                            const result = deleteKeyframeFromUi({
+                              document: useSceneStore.getState().document,
+                              clipId: clip.id,
+                              trackId: track.id,
+                              keyframeId: keyframe.id,
+                            });
+                            if (!result.ok) {
+                              showTimelineError(
+                                formatSceneErrors(result.errors),
+                              );
+                            }
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
             {hasDuplicateClipNames ? (
               <p className="text-editor-muted">{UI.timeline.duplicateClipNamesHint}</p>

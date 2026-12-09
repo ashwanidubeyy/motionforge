@@ -2,6 +2,7 @@ import type {
   GroupObject,
   MeshGeometry,
   MeshObject,
+  ModelObject,
   PerspectiveCamera as PerspectiveCameraData,
   SceneLight,
   SceneObject,
@@ -17,7 +18,10 @@ import {
   type Object3D,
   type PerspectiveCamera,
   type Scene,
+  type Texture,
 } from "three";
+import { disposeObject3DDeep } from "./dispose-object3d.js";
+import { applyModelMaterials } from "./model-material-apply.js";
 import type { CameraManager } from "./camera-manager.js";
 import type { LightingManager } from "./lighting-manager.js";
 import {
@@ -91,6 +95,8 @@ export class RuntimeSceneHandle implements SceneHandle {
 
   private readonly disposeHooks: Array<() => void> = [];
 
+  private readonly trackedTextures = new Set<Texture>();
+
   constructor(
     scene: Scene,
     cameraManager: CameraManager,
@@ -143,6 +149,18 @@ export class RuntimeSceneHandle implements SceneHandle {
       const group = this.objectFactory.createGroup(documentObject);
       this.objects.set(documentObject.id, group);
       this.attachToParent(documentObject.id, documentObject.parentId, group);
+      return;
+    }
+    if (documentObject.type === "model") {
+      const placeholder = this.objectFactory.createModelPlaceholder(
+        documentObject,
+      );
+      this.objects.set(documentObject.id, placeholder);
+      this.attachToParent(
+        documentObject.id,
+        documentObject.parentId,
+        placeholder,
+      );
       return;
     }
     const mesh = this.objectFactory.createMesh(
@@ -405,6 +423,10 @@ export class RuntimeSceneHandle implements SceneHandle {
     this.rootIds.length = 0;
     this.lightingManager?.dispose();
     this.materialRegistry.disposeAll();
+    for (const texture of this.trackedTextures) {
+      texture.dispose();
+    }
+    this.trackedTextures.clear();
     this.resources.dispose();
   }
 
@@ -421,6 +443,48 @@ export class RuntimeSceneHandle implements SceneHandle {
     object.userData.motionforgeId = documentObject.id;
     this.objects.set(documentObject.id, object);
     this.attachToParent(documentObject.id, documentObject.parentId, object);
+  }
+
+  linkModel(documentObject: ModelObject, object: Object3D): void {
+    object.userData.motionforgeId = documentObject.id;
+    this.objects.set(documentObject.id, object);
+    this.attachToParent(documentObject.id, documentObject.parentId, object);
+  }
+
+  getMaterialRegistry(): MaterialRegistry {
+    return this.materialRegistry;
+  }
+
+  trackTexture(texture: Texture): void {
+    this.trackedTextures.add(texture);
+  }
+
+  mountLoadedModel(documentObject: ModelObject, loadedRoot: Object3D): void {
+    if (this.disposed) {
+      return;
+    }
+    const placeholder = this.objects.get(documentObject.id);
+    if (placeholder === undefined) {
+      return;
+    }
+    loadedRoot.name = documentObject.name;
+    loadedRoot.visible = documentObject.visible;
+    loadedRoot.userData.motionforgeId = documentObject.id;
+    delete loadedRoot.userData.motionforgeModelPending;
+    applyTransformToObject3D(loadedRoot, documentObject.transform);
+    applyModelMaterials(loadedRoot, documentObject, this.materialRegistry);
+    const attachedChildren = [...placeholder.children];
+    const parent = placeholder.parent;
+    placeholder.removeFromParent();
+    if (parent !== null) {
+      parent.add(loadedRoot);
+    } else {
+      this.scene.add(loadedRoot);
+    }
+    for (const child of attachedChildren) {
+      loadedRoot.add(child);
+    }
+    this.objects.set(documentObject.id, loadedRoot);
   }
 
   private requireObject(id: string): Object3D {
@@ -450,6 +514,16 @@ export class RuntimeSceneHandle implements SceneHandle {
         this.materialRegistry.release(materialId);
       }
       this.resources.releaseMeshGeometry(object as RuntimeMesh);
+    } else if (object.userData.motionforgeModelPending !== true) {
+      object.traverse((node) => {
+        if (node instanceof Mesh) {
+          const materialId = readMeshMaterialId(node);
+          if (materialId !== undefined) {
+            this.materialRegistry.release(materialId);
+          }
+        }
+      });
+      disposeObject3DDeep(object);
     }
     this.objects.delete(id);
     const rootIndex = this.rootIds.indexOf(id);

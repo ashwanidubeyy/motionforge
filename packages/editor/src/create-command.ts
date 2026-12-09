@@ -301,6 +301,32 @@ export function createSetMaterialAssignmentCommand(
   });
 }
 
+export function createAddMaterialAndAssignCommand(
+  document: SceneDocument,
+  objectId: string,
+  material: StandardMaterial,
+): CoreResult<CommandDraft> {
+  const object = document.objects[objectId];
+  if (object === undefined) {
+    return fail(`objects.${objectId}`, "Unknown object id");
+  }
+  if (object.type !== "mesh") {
+    return fail(`objects.${objectId}`, "Groups have no material");
+  }
+  if (document.materials[material.id] !== undefined) {
+    return fail(`materials.${material.id}`, "Material id already exists");
+  }
+  if (material.id.length === 0) {
+    return fail("materials.id", "Material id cannot be empty");
+  }
+  return coreOk({
+    type: "addMaterialAndAssign",
+    objectId,
+    beforeMaterialId: object.materialId,
+    material: clone(material),
+  });
+}
+
 export function createSetMaterialFieldsCommand(
   document: SceneDocument,
   after: StandardMaterial,
@@ -450,5 +476,23 @@ export function createSetBackgroundCommand(
     type: "setBackground",
     before: document.settings.backgroundColor,
     after: color,
+  });
+}
+
+export function createSetSceneNameCommand(
+  document: SceneDocument,
+  name: string,
+): CoreResult<CommandDraft> {
+  const trimmed = name.trim();
+  if (trimmed.length === 0) {
+    return fail("metadata.name", "Scene name cannot be empty");
+  }
+  if (trimmed === document.metadata.name) {
+    return fail("metadata.name", "Scene name unchanged");
+  }
+  return coreOk({
+    type: "setSceneName",
+    before: document.metadata.name,
+    after: trimmed,
   });
 }

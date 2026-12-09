@@ -58,6 +58,22 @@ describe("schema v4", () => {
     expect(validated.data.animations.clipOrder.length).toBeGreaterThan(0);
   });
 
+  it("validates the duck-model GLB example scene", () => {
+    const fixturePath = join(
+      __dirname,
+      "../../../../examples/duck-model/scene.v4.json",
+    );
+    const json = readFileSync(fixturePath, "utf8");
+    const validated = validateSceneDocument(JSON.parse(json) as unknown);
+    if (!validated.ok) {
+      throw new Error(JSON.stringify(validated.errors, null, 2));
+    }
+    expect(validated.data.objects["obj-duck"]?.type).toBe("model");
+    expect(validated.data.assetManifest[0]?.uri).toContain("Duck.glb");
+    const deserialized = deserializeScene(json);
+    expect(deserialized.ok).toBe(true);
+  });
+
   it("validates the kestrel pod product showcase", () => {
     const fixturePath = join(
       __dirname,
@@ -89,6 +105,57 @@ describe("schema v4", () => {
     ).toBe("led-halo-ring");
     const deserialized = deserializeScene(json);
     expect(deserialized.ok).toBe(true);
+  });
+
+  it("accepts model objects and material texture asset references", () => {
+    const document = createEmptyScene({ name: "model-scene" });
+    document.assetManifest = [
+      {
+        id: "ship-model",
+        uri: "assets/ship.glb",
+        kind: "model",
+      },
+      {
+        id: "albedo",
+        uri: "assets/albedo.png",
+        kind: "image",
+      },
+    ];
+    const materialId = Object.keys(document.materials)[0];
+    if (materialId === undefined) {
+      throw new Error("expected default material");
+    }
+    const baseMaterial = document.materials[materialId];
+    if (baseMaterial === undefined) {
+      throw new Error("expected default material");
+    }
+    document.materials[materialId] = {
+      ...baseMaterial,
+      mapAssetId: "albedo",
+    };
+    const defaultTransform = {
+      position: { x: 0, y: 0, z: 0 },
+      rotation: { x: 0, y: 0, z: 0 },
+      scale: { x: 1, y: 1, z: 1 },
+    };
+    document.objects = {
+      ship: {
+        id: "ship",
+        name: "Ship",
+        type: "model",
+        parentId: null,
+        visible: true,
+        transform: defaultTransform,
+        assetId: "ship-model",
+        materialId,
+      },
+    };
+    document.rootIds = ["ship"];
+    const validated = validateSceneDocument(document);
+    if (!validated.ok) {
+      throw new Error(JSON.stringify(validated.errors, null, 2));
+    }
+    expect(validated.data.objects.ship?.type).toBe("model");
   });
 
   it("deserializes v3 json through core migration", () => {

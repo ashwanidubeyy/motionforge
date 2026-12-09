@@ -21,6 +21,7 @@ import { hexColorsMatchDocument, normalizeHexColor } from "../inspector/hex-colo
 import { meshGeometryEqual } from "../inspector/geometry-equal";
 import { useSceneStore } from "../stores/scene-store";
 import { commitTransform } from "./commit-transform";
+import { ensureUniqueMaterialForMesh } from "./material-unique-for-mesh";
 import { executeSceneCommand } from "./scene-command-executor";
 
 function currentDocument(): SceneDocument {
@@ -157,27 +158,34 @@ export function commitInspectorMaterialAssignment(
 }
 
 export function commitInspectorMaterialFields(
+  objectId: string,
   material: StandardMaterial,
 ): CoreResult<SceneDocument> {
+  const unique = ensureUniqueMaterialForMesh(objectId);
+  if (!unique.ok) {
+    return unique;
+  }
+  const materialId = unique.data;
   const document = currentDocument();
-  const existing = document.materials[material.id];
+  const existing = document.materials[materialId];
   if (existing === undefined) {
     return coreErr([
-      { path: `materials.${material.id}`, message: "Unknown material id" },
+      { path: `materials.${materialId}`, message: "Unknown material id" },
     ]);
   }
-  if (materialsEqual(existing, material)) {
+  const nextMaterial: StandardMaterial = { ...material, id: materialId };
+  if (materialsEqual(existing, nextMaterial)) {
     return coreOk(document);
   }
   const trial: SceneDocument = {
     ...document,
-    materials: { ...document.materials, [material.id]: material },
+    materials: { ...document.materials, [materialId]: nextMaterial },
   };
   const valid = validateTrialDocument(trial);
   if (!valid.ok) {
     return valid;
   }
-  const draft = createSetMaterialFieldsCommand(document, material);
+  const draft = createSetMaterialFieldsCommand(document, nextMaterial);
   if (!draft.ok) {
     return coreErr(draft.errors);
   }

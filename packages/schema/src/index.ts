@@ -7,12 +7,21 @@ export type {
   GroupObject,
   MeshGeometry,
   MeshObject,
+  ModelMaterialOverride,
+  ModelObject,
   PerspectiveCamera,
   SceneDocument,
   SceneLight,
   SceneObject,
   StandardMaterial,
 } from "./scene-schema.js";
+export type { AssetManifestKind } from "./scene-schema-v2.js";
+export {
+  findAssetManifestEntry,
+  inferAssetKindFromUri,
+  isModelAssetUri,
+  resolveAssetManifestUri,
+} from "./asset-manifest.js";
 export {
   INTERACTION_ACTION_KINDS,
   INTERACTION_TRIGGER_KINDS,

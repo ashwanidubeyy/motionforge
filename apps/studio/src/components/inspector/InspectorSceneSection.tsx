@@ -15,6 +15,8 @@ export function InspectorSceneSection() {
     <InspectorSection title={UI.inspector.sceneSection}>
       <InspectorHexField
         label={UI.inspector.scene.background}
+        hint={UI.tips.inspector.scene.background}
+        pickerHint={UI.tips.inspector.material.colorPicker}
         documentValue={backgroundColor}
         transactionLabel="scene-background"
         onCommitText={(hex) => {

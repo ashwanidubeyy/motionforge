@@ -12,7 +12,10 @@ import {
 import { applyAnimationCommand } from "./animation-apply-command.js";
 import { applyM4Command } from "./m4-apply-command.js";
 import { removeTracksFromDocument, restoreTracksOnDocument } from "./animation-entity.js";
-import type { EditorCommand } from "./command-types.js";
+import type {
+  AddMaterialAndAssignCommand,
+  EditorCommand,
+} from "./command-types.js";
 
 export type ApplyDirection = "do" | "undo";
 
@@ -137,6 +140,10 @@ function writeCommand(
             command.materialId,
             direction === "do" ? command.after : command.before,
           );
+    case "addMaterialAndAssign":
+      return direction === "do"
+        ? writeAddMaterialAndAssign(document, command)
+        : undoAddMaterialAndAssign(document, command);
     case "setCamera":
       return writeCamera(
         document,
@@ -177,6 +184,13 @@ function writeCommand(
         backgroundColor: direction === "do" ? command.after : command.before,
       };
       return coreOk(document);
+    case "setSceneName":
+      document.metadata = {
+        ...document.metadata,
+        name: direction === "do" ? command.after : command.before,
+        updatedAt: new Date().toISOString(),
+      };
+      return commit(document);
     case "createClip":
     case "deleteClip":
     case "renameClip":
@@ -341,6 +355,44 @@ function undoGroup(
   }
   delete document.objects[command.group.id];
   document.rootIds = [...command.rootIdsBefore];
+  return coreOk(document);
+}
+
+function writeAddMaterialAndAssign(
+  document: SceneDocument,
+  command: AddMaterialAndAssignCommand,
+): CoreResult<SceneDocument> {
+  const existing = requireObject(document, command.objectId);
+  if (!existing.ok) {
+    return existing;
+  }
+  if (existing.data.type !== "mesh") {
+    return issue(`objects.${command.objectId}`, "Groups have no material");
+  }
+  document.materials[command.material.id] = clone(command.material);
+  document.objects[command.objectId] = {
+    ...existing.data,
+    materialId: command.material.id,
+  };
+  return coreOk(document);
+}
+
+function undoAddMaterialAndAssign(
+  document: SceneDocument,
+  command: AddMaterialAndAssignCommand,
+): CoreResult<SceneDocument> {
+  const existing = requireObject(document, command.objectId);
+  if (!existing.ok) {
+    return existing;
+  }
+  if (existing.data.type !== "mesh") {
+    return issue(`objects.${command.objectId}`, "Groups have no material");
+  }
+  document.objects[command.objectId] = {
+    ...existing.data,
+    materialId: command.beforeMaterialId,
+  };
+  delete document.materials[command.material.id];
   return coreOk(document);
 }
 

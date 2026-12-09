@@ -3,9 +3,171 @@ export const UI = {
   topBar: {
     projectNameLabel: "Project name",
     unsavedChanges: "Unsaved changes",
+    instructionsOn: "Tips on",
+    instructionsOff: "Tips off",
+  },
+  tips: {
+    topBar: {
+      projectName:
+        "Scene title saved in the JSON. Appears in export and browser tab when hosted.",
+      instructionsToggle:
+        "Show or hide hover tips on every control (Vis, Del, X/Y/Z fields, timeline, etc.) and (i) help icons.",
+      sceneMenu: "Download, export, open, or reset the scene document.",
+    },
+    sceneFiles: {
+      downloadJson: "Save the current scene as a JSON file on your computer.",
+      exportBundle:
+        "Build a standalone folder with scene JSON, assets, and a small runtime player.",
+      openJson: "Replace the editor contents from a scene JSON file.",
+      newScene: "Discard the current document and start from the default empty scene.",
+    },
+    toolbar: {
+      addMenu: "Add a primitive mesh or a point/spot light to the scene.",
+      addSphere: "Insert a sphere mesh at the scene origin.",
+      addCube: "Insert a box mesh at the scene origin.",
+      addPlane: "Insert a ground plane at the scene origin.",
+      addCylinder: "Insert a cylinder mesh at the scene origin.",
+      addTorus: "Insert a torus mesh at the scene origin.",
+      addPointLight: "Add an omnidirectional light you can move in the hierarchy.",
+      addSpotLight: "Add a spotlight with position and cone angle.",
+      interactionPreview:
+        "Run interaction rules, physics, and bloom like the exported player.",
+      editMode: "Return to editing layout, keyframes, and inspector values.",
+      translate: "Move the selected object with the viewport gizmo (G).",
+      rotate: "Rotate the selected object with the viewport gizmo (R).",
+      scale: "Scale the selected object with the viewport gizmo (S).",
+    },
+    hierarchy: {
+      visibility: "Vis — Show or hide this object in the edit viewport.",
+      rename: "Ren — Rename; updates hierarchy and export.",
+      reparent: "Par — Pick a new parent in the tree or use Move to scene root.",
+      delete: "Del — Remove from the scene (undo with Ctrl+Z / Cmd+Z).",
+      selectRow: "Select this object for the inspector and viewport gizmo.",
+      selectLight: "Select this light to edit color and intensity.",
+      selectCamera: "Select this camera to edit lens and view.",
+      groupSelection: "Group the selected objects under a new empty parent.",
+      moveToRoot: "Finish reparent by placing the object at scene root.",
+      cancelReparent: "Cancel reparent mode.",
+    },
+    inspector: {
+      objectName: "Display name in hierarchy and exported scene JSON.",
+      geometryType: "Primitive shape for this mesh (read-only type label).",
+      transform: {
+        positionX: "Position X in world units (right is positive).",
+        positionY: "Position Y in world units (up is positive).",
+        positionZ: "Position Z in world units (toward camera default is positive).",
+        rotationX: "Rotation around X in degrees (pitch).",
+        rotationY: "Rotation around Y in degrees (yaw).",
+        rotationZ: "Rotation around Z in degrees (roll).",
+        scaleX: "Scale factor on X (1 = default size).",
+        scaleY: "Scale factor on Y (1 = default size).",
+        scaleZ: "Scale factor on Z (1 = default size).",
+      },
+      geometry: {
+        width: "Mesh width in scene units.",
+        height: "Mesh height in scene units.",
+        depth: "Mesh depth in scene units (box).",
+        radius: "Sphere or torus outer radius.",
+        radiusTop: "Cylinder top radius.",
+        radiusBottom: "Cylinder bottom radius.",
+        radialSegments: "Smoothness around the circumference (integer).",
+        heightSegments: "Vertical subdivisions on a cylinder (integer).",
+        tube: "Torus tube thickness.",
+        tubularSegments: "Torus segments along the ring (integer).",
+      },
+      material: {
+        assign: "Which material asset this mesh uses (shared or unique).",
+        color: "Diffuse base color (#RRGGBB).",
+        colorPicker: "Pick a diffuse color with the system color dialog.",
+        emissive: "Emissive color added on top of lighting.",
+        emissiveIntensity: "Brightness multiplier for emissive color.",
+        roughness: "0 = mirror-like, 1 = fully rough.",
+        metalness: "0 = dielectric, 1 = metal.",
+      },
+      light: {
+        color: "Light color tint (#RRGGBB).",
+        intensity: "Brightness multiplier for this light.",
+        distance: "Point/spot falloff distance (0 = no limit).",
+        decay: "How quickly light fades with distance.",
+        angleDegrees: "Spot cone outer angle in degrees.",
+        penumbra: "Spot edge softness between 0 and 1.",
+      },
+      vec3: {
+        lightPositionX: "Light position X in world units.",
+        lightPositionY: "Light position Y (height).",
+        lightPositionZ: "Light position Z in world units.",
+        lightTargetX: "Spot/directional target X (look-at point).",
+        lightTargetY: "Spot/directional target Y.",
+        lightTargetZ: "Spot/directional target Z.",
+        cameraPositionX: "Camera position X in world units.",
+        cameraPositionY: "Camera position Y (height).",
+        cameraPositionZ: "Camera position Z in world units.",
+        cameraTargetX: "Camera look-at target X.",
+        cameraTargetY: "Camera look-at target Y.",
+        cameraTargetZ: "Camera look-at target Z.",
+        gravityX: "Gravity acceleration on X.",
+        gravityY: "Gravity acceleration on Y (negative pulls down).",
+        gravityZ: "Gravity acceleration on Z.",
+      },
+      camera: {
+        fov: "Vertical field of view in degrees (perspective).",
+        near: "Nearest distance drawn (small, > 0).",
+        far: "Farthest distance drawn.",
+        setActive: "Use this camera for viewport framing and export.",
+      },
+      scene: {
+        background: "Clear color behind the 3D scene (#RRGGBB).",
+      },
+      physics: {
+        bodyType:
+          "Rigid body: none, fixed, dynamic, or kinematic (preview only).",
+        collider: "Collision shape used in interaction preview physics.",
+        simulation:
+          "Enable Rapier physics simulation in interaction preview.",
+        gravity: "Scene gravity acceleration (negative Y is common).",
+      },
+      bloom: {
+        enabled: "Glow on bright pixels in interaction preview.",
+        strength: "Bloom intensity multiplier.",
+        threshold: "Brightness required before bloom contributes.",
+        radius: "Blur spread of the bloom effect.",
+      },
+    },
+    interactions: {
+      addRule: "Create a click, scroll, or load rule that runs actions in preview.",
+      deleteRule: "Remove this interaction rule from the document.",
+      ruleEnabled: "When checked, this rule runs in interaction preview.",
+      ruleName: "Label for this rule in the interactions list.",
+    },
+    timeline: {
+      clipSelect: "Switch which animation clip you are editing or previewing.",
+      clipName: "Rename the active clip (shown in the list and export).",
+      createClip: "Add another animation clip to this scene.",
+      deleteClip: "Remove the active clip and its tracks (keeps at least one).",
+      addKeyframe:
+        "Store the selected object's transform at the playhead on position, rotation, and scale tracks.",
+      play: "Preview the active clip from the playhead in the viewport.",
+      pause: "Pause preview and keep objects at the current frame.",
+      stop: "Leave preview and restore objects to their rest pose.",
+      playbackSpeed: "Slow down or speed up clip preview playback.",
+      duration: "Clip length in seconds for playback and keyframe range.",
+      loop: "Once stops at the end; Repeat loops during preview.",
+      keyframeDiamond: "Click to delete this keyframe at the shown time.",
+      scrubber: "Drag to move the playhead and preview the clip pose.",
+    },
+    layout: {
+      resizeLeftPanel:
+        "Drag to change width of the hierarchy and interactions column.",
+      resizeRightPanel: "Drag to change width of the inspector column.",
+    },
+  },
+  layout: {
+    resizeLeftPanel: "Resize hierarchy panel",
+    resizeRightPanel: "Resize inspector panel",
   },
   sceneFiles: {
     toolbarLabel: "Scene file",
+    menuLabel: "Scene",
     downloadJson: "Download JSON",
     exportBundle: "Export bundle",
     exportInProgress: "Exporting standalone bundle…",
@@ -21,7 +183,26 @@ export const UI = {
     timeline: "Timeline",
     interactions: "Interactions",
   },
+  help: {
+    icon: "i",
+    showTip: "What is this?",
+    scenePhysics:
+      "Rapier simulation runs only in Interaction preview (not Edit mode). Affects mesh objects with a rigid body in the Inspector. Imported models (GLB) and groups without colliders are not simulated yet.",
+    bloom:
+      "Glow on bright pixels. Visible only in Interaction preview when bloom is enabled here. Does not affect the Edit-mode viewport or timeline scrub.",
+    rigidBody:
+      "Optional per mesh. Requires scene Physics enabled and Interaction preview. Box/sphere colliders only; mesh collider uses an axis-aligned bounding box.",
+    interactions:
+      "Rules run only in Interaction preview. Click the duck (not empty space). playClip restarts from the beginning when the clip already finished.",
+    interactionPreview:
+      "Test clicks, scroll, physics, and bloom as in export. Edit mode is for layout, keyframes, and inspector edits.",
+    timeline:
+      "Keyframes animate selected objects in the active clip. Playback here is for authoring; use Interaction preview to test click rules.",
+    animationClip:
+      "Loop Once stops at the end; click play again or use a click rule to replay from the start.",
+  },
   interactions: {
+    panelTitle: "Interaction rules",
     addRule: "Add interaction rule",
     empty: "No interaction rules yet.",
     defaultRuleName: "New rule",
@@ -53,6 +234,7 @@ export const UI = {
     empty: "Create a clip to author keyframes.",
     duration: "Duration (s)",
     loop: "Loop",
+    clipName: "Clip name",
     loopNone: "Once",
     loopRepeat: "Repeat",
     keyframeAt: (time: number) => `Keyframe at ${time.toFixed(2)}s`,
@@ -81,7 +263,8 @@ export const UI = {
     lightSection: "Light",
     cameraSection: "Camera",
     sceneSection: "Scene",
-    sharedMaterialHint: "Edits apply to every mesh using this material.",
+    sharedMaterialHint:
+      "Meshes can share one material (for example Default). Edits here apply only to the selected object—a private copy is created automatically when needed.",
     materialAssignment: "Material",
     setActiveCamera: "Set as active camera",
     cameraActive: "Active render camera",
@@ -169,9 +352,11 @@ export const UI = {
       "WebGL context was lost. Restore it in DevTools or reload the page.",
     patchFailed:
       "The viewport could not apply that edit and rebuilt the scene. See the console for the reason.",
+    assetLoadFailed: "Some scene assets failed to load:",
   },
   toolbar: {
     ariaLabel: "Add objects",
+    addMenu: "Add…",
     addSphere: "Add Sphere",
     addCube: "Add Cube",
     addPlane: "Add Plane",

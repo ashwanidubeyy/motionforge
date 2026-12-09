@@ -749,15 +749,35 @@ MILESTONE 5:
 Independent runtime, React package, asset bundling, React export and standalone web export.
 
 MILESTONE 6:
-Backend, authentication, PostgreSQL, projects, scenes, versions, asset storage and publishing.
+Advanced 3D creation and geometry (primitives, grouping, edit mode, booleans, modifiers, scene management).
 
 MILESTONE 7:
-Reusable effect library, templates, documentation and AI integration.
+Professional materials, textures, lighting, and rendering.
 
 MILESTONE 8:
-Performance, compatibility, security, accessibility, deployment and production testing.
+Advanced animation, scroll-driven motion, interactions, and camera system.
 
-Never skip foundational milestones.
+MILESTONE 9:
+Physics, particles, and advanced visual effects.
+
+MILESTONE 10:
+Cloud backend, accounts, and project management.
+
+MILESTONE 11:
+Cloud publishing and website embedding.
+
+MILESTONE 12:
+Template marketplace and digital products.
+
+MILESTONE 13:
+AI-powered 3D creation assistant.
+
+MILESTONE 14:
+Team collaboration and enterprise.
+
+Full feature lists and scope notes: `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`. Per-item delivery status: root `README.md` roadmap section.
+
+Never skip foundational milestones. Complete milestone N (including owner acceptance where defined) before starting N+1.
 
 ---
 

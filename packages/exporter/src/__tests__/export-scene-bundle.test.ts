@@ -1,6 +1,8 @@
 import { mkdtemp, mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createEmptyScene } from "@motionforge/schema";
 import { describe, expect, it } from "vitest";
 import { exportSceneBundle, exportStandaloneWeb } from "../../src/index.js";
@@ -64,6 +66,33 @@ describe("@motionforge/exporter", () => {
         path.join(outputDir, "chunks", "rapier_wasm3d_bg.wasm"),
       );
       expect(wasm.byteLength).toBeGreaterThan(0);
+    }
+  });
+
+  it("copies examples/Duck.glb into an export bundle", async () => {
+    const repoRoot = join(
+      dirname(fileURLToPath(import.meta.url)),
+      "../../../..",
+    );
+    const json = await readFile(
+      join(repoRoot, "examples/duck-model/scene.v4.json"),
+      "utf8",
+    );
+    const document = JSON.parse(json) as ReturnType<typeof createEmptyScene>;
+    const outputDir = await mkdtemp(path.join(os.tmpdir(), "mf-export-duck-"));
+    const result = await exportSceneBundle({
+      document,
+      outputDir,
+      projectRoot: repoRoot,
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      const sceneJson = await readFile(path.join(outputDir, "scene.json"), "utf8");
+      expect(sceneJson).toContain("./assets/asset-duck-glb-Duck.glb");
+      const exportedGlb = await readFile(
+        path.join(outputDir, "assets", "asset-duck-glb-Duck.glb"),
+      );
+      expect(exportedGlb.byteLength).toBeGreaterThan(1000);
     }
   });
 

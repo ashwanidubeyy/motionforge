@@ -2,6 +2,10 @@ export { buildScene, type BuildSceneOptions } from "./scene-manager.js";
 export type { BuildSceneError, BuildSceneResult } from "./build-results.js";
 export type { DocumentCameraState, SceneHandle } from "./scene-handle.js";
 export { applyEvaluatedPose, restoreRestPose } from "./clip-pose.js";
+export {
+  PLAYBACK_END_EPSILON,
+  restartPlayheadIfAtEnd,
+} from "./playback-restart.js";
 export type { ClipPlaybackPort } from "./clip-playback-port.js";
 export {
   InteractionRuntime,
@@ -25,3 +29,11 @@ export {
   type MotionForgeAppError,
   type MotionForgeRenderHost,
 } from "./motion-app.js";
+export {
+  hydrateSceneAssets,
+  hydrateSceneAssetsForHandle,
+  resolveSceneDocumentBaseUrl,
+  SceneAssetHydrationController,
+  type HydrateSceneAssetsOptions,
+  type HydrateSceneAssetsResult,
+} from "./scene-asset-hydrator.js";

@@ -11,31 +11,33 @@ export function collectAssetRefs(document: SceneDocument): CollectedAssetRef[] {
     byId.set(entry.id, entry.uri);
   }
   for (const material of Object.values(document.materials)) {
-    const maps = material as {
-      mapUri?: string;
-      roughnessMapUri?: string;
-      metalnessMapUri?: string;
-    };
-    if (typeof maps.mapUri === "string" && maps.mapUri.length > 0) {
-      byId.set(`material-map:${material.id}`, maps.mapUri);
+    const mapAssetId = material.mapAssetId;
+    if (mapAssetId !== undefined) {
+      const uri = byId.get(mapAssetId);
+      if (uri !== undefined) {
+        byId.set(mapAssetId, uri);
+      }
     }
-    if (
-      typeof maps.roughnessMapUri === "string" &&
-      maps.roughnessMapUri.length > 0
-    ) {
-      byId.set(
-        `material-roughness:${material.id}`,
-        maps.roughnessMapUri,
-      );
+    const roughnessMapAssetId = material.roughnessMapAssetId;
+    if (roughnessMapAssetId !== undefined) {
+      const uri = byId.get(roughnessMapAssetId);
+      if (uri !== undefined) {
+        byId.set(roughnessMapAssetId, uri);
+      }
     }
-    if (
-      typeof maps.metalnessMapUri === "string" &&
-      maps.metalnessMapUri.length > 0
-    ) {
-      byId.set(
-        `material-metalness:${material.id}`,
-        maps.metalnessMapUri,
-      );
+    const metalnessMapAssetId = material.metalnessMapAssetId;
+    if (metalnessMapAssetId !== undefined) {
+      const uri = byId.get(metalnessMapAssetId);
+      if (uri !== undefined) {
+        byId.set(metalnessMapAssetId, uri);
+      }
+    }
+    const normalMapAssetId = material.normalMapAssetId;
+    if (normalMapAssetId !== undefined) {
+      const uri = byId.get(normalMapAssetId);
+      if (uri !== undefined) {
+        byId.set(normalMapAssetId, uri);
+      }
     }
   }
   return [...byId.entries()].map(([id, uri]) => ({ id, uri }));

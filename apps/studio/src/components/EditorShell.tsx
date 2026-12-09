@@ -5,7 +5,9 @@ import { useUnsavedBeforeUnload } from "../hooks/use-unsaved-beforeunload";
 import { useSelectionEscape } from "../hooks/use-selection-escape";
 import { bindPlaybackDocumentSync } from "../playback/bind-playback-document-sync";
 import { bindSelectionDocumentSync } from "../selection/selection-document-sync";
+import { usePanelLayout } from "../hooks/use-panel-layout";
 import { UI } from "../constants/ui";
+import { PanelResizeHandle } from "./PanelResizeHandle";
 import { SidePanel } from "./SidePanel";
 import { TimelinePanel } from "./TimelinePanel";
 import { TopBar } from "./TopBar";
@@ -16,6 +18,7 @@ import { InspectorPanel } from "./InspectorPanel";
 import { AutosaveBanner } from "./AutosaveBanner";
 
 export function EditorShell() {
+  const { resizeLeft, resizeRight } = usePanelLayout();
   useSelectionEscape();
   useGizmoModeShortcuts();
   useHistoryShortcuts();
@@ -36,18 +39,22 @@ export function EditorShell() {
         <TopBar />
         <AutosaveBanner />
       </div>
-      <div className="grid min-h-0 grid-cols-[minmax(var(--panel-side-min),var(--panel-left-width))_1fr_minmax(var(--panel-side-min),var(--panel-right-width))]">
+      <div className="flex min-h-0 min-w-0 overflow-hidden">
         <SidePanel label={UI.panels.hierarchy} side="left">
-          <div className="flex min-h-0 flex-1 flex-col divide-y divide-editor-border">
-            <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col divide-y divide-editor-border overflow-hidden">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
               <HierarchyPanel />
             </div>
-            <div className="flex min-h-0 max-h-[40%] flex-col">
+            <div className="flex min-h-0 max-h-[40%] min-w-0 flex-col overflow-hidden">
               <InteractionsPanel />
             </div>
           </div>
         </SidePanel>
-        <CenterColumn />
+        <PanelResizeHandle side="left" onDrag={resizeLeft} />
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
+          <CenterColumn />
+        </div>
+        <PanelResizeHandle side="right" onDrag={resizeRight} />
         <SidePanel label={UI.panels.inspector} side="right">
           <InspectorPanel />
         </SidePanel>

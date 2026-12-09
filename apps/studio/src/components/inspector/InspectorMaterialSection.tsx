@@ -5,6 +5,7 @@ import {
   commitInspectorMaterialAssignment,
   commitInspectorMaterialFields,
 } from "../../actions/inspector-edits";
+import { ensureUniqueMaterialForMesh } from "../../actions/material-unique-for-mesh";
 import { applyInspectorCommand } from "../../actions/scene-command-executor";
 import { UI } from "../../constants/ui";
 import { formatInspectorNumber, parseInspectorNumber } from "../../inspector/angle-units";
@@ -46,19 +47,25 @@ export function InspectorMaterialSection({
   }
 
   const commitFields = (next: StandardMaterial) => {
-    commitInspectorMaterialFields(next);
+    commitInspectorMaterialFields(objectId, next);
   };
 
   const stepFields = (
     patch: (material: StandardMaterial) => StandardMaterial,
   ) => {
-    const current = useSceneStore.getState().document.materials[materialId];
+    const unique = ensureUniqueMaterialForMesh(objectId);
+    if (!unique.ok) {
+      return;
+    }
+    const resolvedMaterialId = unique.data;
+    const current =
+      useSceneStore.getState().document.materials[resolvedMaterialId];
     if (current === undefined) {
       return;
     }
     const draft = createSetMaterialFieldsCommand(
       useSceneStore.getState().document,
-      patch(current),
+      patch({ ...current, id: resolvedMaterialId }),
     );
     applyInspectorCommand(draft);
   };
@@ -68,6 +75,7 @@ export function InspectorMaterialSection({
       <p className="text-xs text-editor-muted">{UI.inspector.sharedMaterialHint}</p>
       <InspectorSelectField
         label={UI.inspector.materialAssignment}
+        hint={UI.tips.inspector.material.assign}
         documentValue={materialId}
         options={materialOptions}
         onCommit={(value) => {
@@ -77,6 +85,8 @@ export function InspectorMaterialSection({
       <p className="text-sm text-editor-text">{material.name}</p>
       <InspectorHexField
         label={UI.inspector.material.color}
+        hint={UI.tips.inspector.material.color}
+        pickerHint={UI.tips.inspector.material.colorPicker}
         documentValue={material.color}
         transactionLabel="material-color"
         onCommitText={(hex) => {
@@ -88,6 +98,8 @@ export function InspectorMaterialSection({
       />
       <InspectorHexField
         label={UI.inspector.material.emissive}
+        hint={UI.tips.inspector.material.emissive}
+        pickerHint={UI.tips.inspector.material.colorPicker}
         documentValue={material.emissive}
         transactionLabel="material-emissive"
         onCommitText={(hex) => {
@@ -99,6 +111,7 @@ export function InspectorMaterialSection({
       />
       <InspectorNumberField
         label={UI.inspector.material.emissiveIntensity}
+        hint={UI.tips.inspector.material.emissiveIntensity}
         documentValue={material.emissiveIntensity}
         formatDocumentValue={formatInspectorNumber}
         parseInput={parseInspectorNumber}
@@ -112,6 +125,7 @@ export function InspectorMaterialSection({
       />
       <InspectorRangeField
         label={UI.inspector.material.roughness}
+        hint={UI.tips.inspector.material.roughness}
         documentValue={material.roughness}
         min={0}
         max={1}
@@ -123,6 +137,7 @@ export function InspectorMaterialSection({
       />
       <InspectorRangeField
         label={UI.inspector.material.metalness}
+        hint={UI.tips.inspector.material.metalness}
         documentValue={material.metalness}
         min={0}
         max={1}

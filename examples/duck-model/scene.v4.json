@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 4,
+  "metadata": {
+    "id": "c3000000-0000-4000-8000-000000000001",
+    "name": "Duck model demo",
+    "createdAt": "2026-01-20T00:00:00.000Z",
+    "updatedAt": "2026-01-20T00:00:00.000Z"
+  },
+  "settings": {
+    "backgroundColor": "#1e2430"
+  },
+  "cameras": {
+    "cam-duck": {
+      "id": "cam-duck",
+      "type": "perspective",
+      "fov": 45,
+      "near": 0.1,
+      "far": 500,
+      "position": { "x": 2.5, "y": 1.4, "z": 3.5 },
+      "target": { "x": 0, "y": 0.6, "z": 0 }
+    }
+  },
+  "activeCameraId": "cam-duck",
+  "lights": {
+    "light-ambient": {
+      "id": "light-ambient",
+      "type": "ambient",
+      "color": "#ffffff",
+      "intensity": 0.45
+    },
+    "light-key": {
+      "id": "light-key",
+      "type": "directional",
+      "color": "#ffffff",
+      "intensity": 1.05,
+      "position": { "x": 5, "y": 8, "z": 4 },
+      "target": { "x": 0, "y": 0, "z": 0 }
+    }
+  },
+  "materials": {
+    "material-default": {
+      "id": "material-default",
+      "name": "Default",
+      "type": "standard",
+      "color": "#ffffff",
+      "emissive": "#000000",
+      "emissiveIntensity": 0,
+      "roughness": 0.5,
+      "metalness": 0
+    }
+  },
+  "objects": {
+    "obj-duck": {
+      "id": "obj-duck",
+      "name": "Duck",
+      "type": "model",
+      "parentId": null,
+      "visible": true,
+      "assetId": "asset-duck-glb",
+      "transform": {
+        "position": { "x": 0, "y": 0, "z": 0 },
+        "rotation": { "x": 0, "y": 0, "z": 0 },
+        "scale": { "x": 1, "y": 1, "z": 1 }
+      }
+    }
+  },
+  "rootIds": ["obj-duck"],
+  "assetManifest": [
+    {
+      "id": "asset-duck-glb",
+      "uri": "examples/Duck.glb",
+      "kind": "model"
+    }
+  ],
+  "animations": {
+    "clipOrder": [],
+    "clips": {}
+  },
+  "interactions": {
+    "ruleOrder": [],
+    "rules": {}
+  },
+  "physics": {
+    "enabled": false,
+    "gravity": { "x": 0, "y": -9.81, "z": 0 }
+  },
+  "effects": {
+    "particleSystems": {}
+  }
+}

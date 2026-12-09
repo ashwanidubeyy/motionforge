@@ -112,6 +112,13 @@ export type SetMaterialCommand = Stamped &
       }
   );
 
+export type AddMaterialAndAssignCommand = Stamped & {
+  type: "addMaterialAndAssign";
+  objectId: string;
+  beforeMaterialId: string;
+  material: StandardMaterial;
+};
+
 export type SetCameraCommand = Stamped & {
   type: "setCamera";
   cameraId: string;
@@ -153,6 +160,12 @@ export type SetLightCommand = Stamped & {
 
 export type SetBackgroundCommand = Stamped & {
   type: "setBackground";
+  before: string;
+  after: string;
+};
+
+export type SetSceneNameCommand = Stamped & {
+  type: "setSceneName";
   before: string;
   after: string;
 };
@@ -236,12 +249,14 @@ export type EditorCommand =
   | RenameCommand
   | GroupObjectsCommand
   | SetMaterialCommand
+  | AddMaterialAndAssignCommand
   | SetCameraCommand
   | SetParentCommand
   | SetVisibleCommand
   | SetGeometryCommand
   | SetLightCommand
   | SetBackgroundCommand
+  | SetSceneNameCommand
   | CreateClipCommand
   | DeleteClipCommand
   | RenameClipCommand

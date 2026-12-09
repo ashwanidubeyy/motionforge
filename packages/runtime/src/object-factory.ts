@@ -2,6 +2,7 @@ import type {
   GroupObject,
   MeshGeometry,
   MeshObject,
+  ModelObject,
 } from "@motionforge/schema";
 import { Group, Mesh } from "three";
 import type { BufferGeometry, Material } from "three";
@@ -33,6 +34,16 @@ export class ObjectFactory {
     group.name = documentObject.name;
     group.visible = documentObject.visible;
     group.userData.motionforgeId = documentObject.id;
+    applyTransformToObject3D(group, documentObject.transform);
+    return group;
+  }
+
+  createModelPlaceholder(documentObject: ModelObject): Group {
+    const group = new Group();
+    group.name = documentObject.name;
+    group.visible = documentObject.visible;
+    group.userData.motionforgeId = documentObject.id;
+    group.userData.motionforgeModelPending = true;
     applyTransformToObject3D(group, documentObject.transform);
     return group;
   }

@@ -1,4 +1,10 @@
-import { buildScene, type SceneHandle } from "@motionforge/runtime";
+import {
+  buildScene,
+  hydrateSceneAssetsForHandle,
+  resolveSceneDocumentBaseUrl,
+  SceneAssetHydrationController,
+  type SceneHandle,
+} from "@motionforge/runtime";
 import { type ThreeEvent, useThree } from "@react-three/fiber";
 import {
   useCallback,
@@ -10,15 +16,18 @@ import {
 } from "react";
 import { Color, type Scene } from "three";
 import type { SceneDocument } from "@motionforge/schema";
+import { formatSceneErrors } from "../actions/format-scene-errors";
 import { UI } from "../constants/ui";
 import { useSelectionStore } from "../stores/selection-store";
 import { useSceneStore } from "../stores/scene-store";
 import { useViewportFeedbackStore } from "../stores/viewport-feedback-store";
 import { findDocumentObjectId } from "./find-document-object-id";
 import { isGizmoPointerActive } from "./gizmo-pointer-guard";
-import { deferTransformPatchDuringClipPreview } from "../playback/defer-transform-patch-during-preview";
+import { clipPreviewSamplingEnabled } from "../playback/defer-transform-patch-during-preview";
 import { schedulePreviewClipAtPlayhead } from "../playback/schedule-preview";
 import { planDocumentSync } from "./scene-bridge-document-sync";
+import { operationsNeedAssetHydration } from "./scene-bridge-hydration";
+import { useHistoryStore } from "../stores/history-store";
 import { SceneHandleLifecycleOwner } from "./scene-handle-lifecycle";
 import { applyOperations } from "./scene-sync/apply-operations";
 import { syncSceneAttachments } from "./scene-attachment-sync";
@@ -67,6 +76,10 @@ export function SceneBridge() {
   const invalidateRef = useRef(invalidate);
   const rootSceneRef = useRef(rootScene);
   const lifecycle = useMemo(() => new SceneHandleLifecycleOwner(), []);
+  const assetHydration = useMemo(
+    () => new SceneAssetHydrationController(),
+    [],
+  );
 
   const [bridge, setBridge] = useState<BridgeState>(() =>
     buildBridgeState(useSceneStore.getState().document),
@@ -78,6 +91,28 @@ export function SceneBridge() {
   );
   const editorCameraEpochRef = useRef(
     useSceneStore.getState().editorCameraEpoch,
+  );
+
+  const runAssetHydration = useCallback(
+    (document: SceneDocument, handle: SceneHandle | null): void => {
+      if (handle === null) {
+        return;
+      }
+      assetHydration.cancel();
+      void hydrateSceneAssetsForHandle(document, handle, {
+        baseUrl: resolveSceneDocumentBaseUrl(document),
+      }).then((result) => {
+        if (!result.ok) {
+          useViewportFeedbackStore
+            .getState()
+            .showMessage(
+              `${UI.viewport.assetLoadFailed}\n\n${formatSceneErrors(result.errors)}`,
+            );
+        }
+        invalidateRef.current();
+      });
+    },
+    [assetHydration],
   );
 
   const commitRebuild = useCallback(
@@ -93,10 +128,11 @@ export function SceneBridge() {
       setBridge(rebuilt);
       if (rebuilt.handle !== null) {
         publishHandle(rebuilt.handle);
+        runAssetHydration(document, rebuilt.handle);
       }
       invalidateRef.current();
     },
-    [lifecycle],
+    [lifecycle, runAssetHydration],
   );
 
   const commitPatch = useCallback(
@@ -129,9 +165,12 @@ export function SceneBridge() {
         setBridge({ handle: nextHandle, scene: nextHandle.scene });
       }
       publishHandle(nextHandle);
+      if (operationsNeedAssetHydration(operations)) {
+        runAssetHydration(document, nextHandle);
+      }
       invalidateRef.current();
     },
-    [commitRebuild, lifecycle],
+    [commitRebuild, lifecycle, runAssetHydration],
   );
 
   useEffect(() => {
@@ -188,7 +227,9 @@ export function SceneBridge() {
 
       if (plan.kind === "advance-synced") {
         syncedDocumentRef.current = plan.syncedDocument;
-        if (deferTransformPatchDuringClipPreview()) {
+        const transactionOpen =
+          useHistoryStore.getState().history.transaction !== null;
+        if (clipPreviewSamplingEnabled() && !transactionOpen) {
           schedulePreviewClipAtPlayhead();
         }
         return;
@@ -205,7 +246,10 @@ export function SceneBridge() {
         return;
       }
 
-      const shouldResampleAfterPatch = deferTransformPatchDuringClipPreview();
+      const transactionOpen =
+        useHistoryStore.getState().history.transaction !== null;
+      const shouldResampleAfterPatch =
+        clipPreviewSamplingEnabled() && !transactionOpen;
       commitPatch(plan.document, plan.operations);
       if (shouldResampleAfterPatch) {
         schedulePreviewClipAtPlayhead();

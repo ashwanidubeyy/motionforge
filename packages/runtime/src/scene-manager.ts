@@ -104,6 +104,13 @@ export function buildScene(
     }
     if (documentObject.type === "group") {
       builtObjects.set(objectId, objectFactory.createGroup(documentObject));
+      continue;
+    }
+    if (documentObject.type === "model") {
+      builtObjects.set(
+        objectId,
+        objectFactory.createModelPlaceholder(documentObject),
+      );
     }
   }
 
@@ -119,6 +126,10 @@ export function buildScene(
     }
     if (documentObject.type === "group") {
       handle.linkGroup(documentObject, object3d);
+      continue;
+    }
+    if (documentObject.type === "model") {
+      handle.linkModel(documentObject, object3d);
     }
   }
 

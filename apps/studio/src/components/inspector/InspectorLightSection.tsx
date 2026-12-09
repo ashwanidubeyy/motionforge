@@ -65,13 +65,15 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto" aria-label={UI.inspector.lightPanelLabel}>
+    <div aria-label={UI.inspector.lightPanelLabel}>
       <InspectorSection title={UI.inspector.lightSection}>
         <p className="text-sm text-editor-text">
           {UI.inspector.lightTypeLabel(light.type)}
         </p>
         <InspectorHexField
           label={UI.inspector.light.color}
+          hint={UI.tips.inspector.light.color}
+          pickerHint={UI.tips.inspector.material.colorPicker}
           documentValue={light.color}
           transactionLabel="light-color"
           onCommitText={(hex) => {
@@ -91,6 +93,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
         />
         <InspectorRangeField
           label={UI.inspector.light.intensity}
+          hint={UI.tips.inspector.light.intensity}
           documentValue={light.intensity}
           min={0}
           max={20}
@@ -107,6 +110,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
         {"position" in light ? (
           <InspectorVec3Fields
             title={UI.inspector.light.position}
+            vec3Group="lightPosition"
             values={light.position}
             onCommitAxis={patchPosition}
           />
@@ -114,6 +118,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
         {"target" in light ? (
           <InspectorVec3Fields
             title={UI.inspector.light.target}
+            vec3Group="lightTarget"
             values={light.target}
             onCommitAxis={patchTarget}
           />
@@ -122,6 +127,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
           <>
             <InspectorNumberField
               label={UI.inspector.light.distance}
+              hint={UI.tips.inspector.light.distance}
               documentValue={light.distance}
               formatDocumentValue={formatInspectorNumber}
               parseInput={parseInspectorNumber}
@@ -139,6 +145,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
             />
             <InspectorNumberField
               label={UI.inspector.light.decay}
+              hint={UI.tips.inspector.light.decay}
               documentValue={light.decay}
               formatDocumentValue={formatInspectorNumber}
               parseInput={parseInspectorNumber}
@@ -160,6 +167,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
           <>
             <InspectorNumberField
               label={UI.inspector.light.angleDegrees}
+              hint={UI.tips.inspector.light.angleDegrees}
               documentValue={light.angle}
               formatDocumentValue={radiansToDisplayDegrees}
               parseInput={parseInspectorNumber}
@@ -177,6 +185,7 @@ export function InspectorLightSection({ lightId }: { lightId: string }) {
             />
             <InspectorRangeField
               label={UI.inspector.light.penumbra}
+              hint={UI.tips.inspector.light.penumbra}
               documentValue={light.penumbra}
               min={0}
               max={1}

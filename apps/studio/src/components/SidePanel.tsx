@@ -14,7 +14,7 @@ export function SidePanel({ label, side, children }: SidePanelProps) {
 
   return (
     <aside
-      className={`flex min-h-0 min-w-0 flex-col bg-editor-panel ${sideClass} ${
+      className={`flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-editor-panel ${sideClass} ${
         side === "left"
           ? "w-[var(--panel-left-width)]"
           : "w-[var(--panel-right-width)]"
@@ -24,7 +24,7 @@ export function SidePanel({ label, side, children }: SidePanelProps) {
       <div className="shrink-0 border-b border-editor-border px-3 py-2 text-xs font-medium uppercase tracking-wide text-editor-muted">
         {label}
       </div>
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {children}
       </div>
     </aside>

@@ -9,7 +9,286 @@ A **self-hosted**, browser-based 3D editor and runtime for building interactive 
 | **MotionForge React** (`packages/react`) | `MotionCanvas` / `MotionForgeScene` for embedding scenes in React apps |
 | **MotionForge Exporter** (`packages/exporter`) | Bundles scenes into standalone web folders or zips (Studio UI + CLI) |
 
-**Current status:** Milestones **1–5** are implemented in code (see `docs/ai/PROJECT_STATE.md`). Backend, effects library, and AI are **not** in this repo yet.
+**Current status:** Milestones **1–5** are implemented in code (see `docs/ai/PROJECT_STATE.md`). **M4.8** and **M5.6** owner acceptance are still open. Milestones **6–14** are planned in `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`.
+
+## Product roadmap (Milestones 1–14)
+
+Legend: `[x]` **Done** · `[~]` **In progress** (partial foundation) · `[ ]` **Remaining**
+
+_Status reflects the repo as of the latest implementation docs (`docs/ai/implementations/`)._
+
+### Milestone 1 – Foundation
+
+- [x] Monorepo, schema, viewport, primitives (sphere/cube/plane), selection, transforms, serialize/load, standalone runtime harness
+
+### Milestone 2 – Professional editor
+
+- [x] Hierarchy, inspector, extended primitives (cylinder, torus), materials, lights, cameras, commands, undo/redo, autosave, toolbar creation
+
+### Milestone 3 – Animation
+
+- [x] Clips, tracks, keyframes, timeline, playback, easing, Studio/runtime parity (`0033`, `0034`)
+
+### Milestone 4 – Interactions, physics baseline, effects
+
+- [x] Schema v4, interaction registry, pointer/click/scroll triggers, Rapier physics fields, particle burst, bloom, interactions panel, preview mode (`0035`)
+- [ ] **M4.8** owner browser acceptance checklist
+
+### Milestone 5 – Runtime, React, export
+
+- [x] `createMotionForgeApp`, `@motionforge/react`, `@motionforge/exporter`, standalone web zip, Studio export UI (`0036`, `0037`)
+- [~] **GLB models** — runtime load + export + examples; Studio model authoring UI still thin (`0039`)
+- [ ] **M5.6** owner acceptance (standalone + React example in browser)
+
+### Milestone 6 – Advanced 3D creation & geometry (high priority)
+
+**Goal:** In-editor creation beyond basic primitives; lightweight modeling (not Blender/CAD).
+
+**A. Object creation**
+
+1. [~] Cube, sphere, cylinder, torus, plane — cone and capsule **remaining**
+2. [ ] Custom primitive creation
+3. [ ] Duplicate objects
+4. [~] Object grouping — ungroup **remaining**
+5. [x] Parent-child object relationships
+6. [ ] Object alignment and distribution
+7. [ ] Snap to grid
+8. [ ] Snap to other objects
+9. [ ] Pivot point controls
+10. [ ] Local and world transform modes
+
+**B. Geometry editing**
+
+11. [ ] Edit Mode for mesh objects
+12. [ ] Vertex selection
+13. [ ] Edge selection
+14. [ ] Face selection
+15. [ ] Move, rotate, and scale selected geometry
+16. [ ] Extrude faces
+17. [ ] Inset faces
+18. [ ] Bevel edges
+19. [ ] Loop cuts
+20. [ ] Subdivision surface modifier
+21. [ ] Merge vertices
+22. [ ] Delete selected geometry
+23. [ ] Mesh smoothing and normals
+
+**C. Boolean operations**
+
+24. [ ] Boolean Union
+25. [ ] Boolean Difference
+26. [ ] Boolean Intersection
+27. [ ] Apply and undo Boolean operations
+28. [ ] Support multiple Boolean operands
+
+**D. Object modifiers**
+
+29. [ ] Bevel modifier
+30. [ ] Subdivision modifier
+31. [ ] Mirror modifier
+32. [ ] Solidify modifier
+33. [ ] Array modifier
+34. [ ] Modifier ordering and controls
+
+**E. Scene management**
+
+35. [~] Improved hierarchy — collections **remaining**
+36. [ ] Object collections
+37. [~] Multi-object selection
+38. [~] Lock and hide objects — lock **remaining**
+39. [x] Object visibility controls
+40. [~] Improved transform gizmos
+
+### Milestone 7 – Professional materials, textures & lighting
+
+**A. Materials**
+
+1. [~] PBR material system
+2. [x] Base color
+3. [x] Metallic
+4. [x] Roughness
+5. [ ] Opacity and transparency
+6. [x] Emissive materials
+7. [~] Normal maps (GLB/schema; Studio assign **remaining**)
+8. [ ] Bump maps
+9. [ ] Displacement maps
+10. [ ] Clearcoat
+11. [ ] Transmission and glass materials
+12. [ ] Material presets
+
+**B. Texture management**
+
+13. [ ] Upload image textures
+14. [ ] Drag-and-drop texture assignment
+15. [ ] Texture mapping
+16. [ ] UV controls
+17. [ ] Texture repeat and offset
+18. [ ] Texture rotation
+19. [ ] Texture preview
+20. [ ] Shared material library
+
+**C. Lighting**
+
+21. [x] Directional lights
+22. [x] Point lights
+23. [x] Spotlights
+24. [ ] Area lights
+25. [x] Ambient lighting
+26. [~] HDRI environment lighting (schema partial)
+27. [~] Environment maps (schema partial)
+28. [ ] Realistic reflections
+29. [~] Shadow controls
+30. [ ] Shadow softness
+31. [x] Light intensity and color controls
+
+**D. Rendering**
+
+32. [ ] Improved tone mapping
+33. [ ] Ambient occlusion
+34. [x] Bloom
+35. [ ] Depth of field
+36. [ ] Color grading
+37. [ ] Anti-aliasing
+38. [ ] Performance and quality settings
+
+### Milestone 8 – Advanced animation & interaction
+
+**A. Timeline improvements**
+
+1. [ ] Drag-and-drop keyframes
+2. [x] Multiple animation tracks (clips)
+3. [ ] Animation layers
+4. [ ] Animation blending
+5. [ ] Loop and repeat animations
+6. [ ] Reverse playback
+7. [x] Playback speed control
+8. [ ] Animation markers
+9. [ ] Timeline zoom
+10. [ ] Timeline snapping
+11. [ ] Copy and paste keyframes
+12. [ ] Animation presets
+
+**B. Advanced animation**
+
+13. [x] Position animation
+14. [x] Rotation animation
+15. [x] Scale animation
+16. [ ] Camera animation
+17. [ ] Material animation
+18. [ ] Light animation
+19. [ ] Object visibility animation
+20. [ ] Morph target animation
+21. [ ] Animated model support
+22. [ ] Path-based animation
+23. [ ] Follow-path animation
+24. [ ] Spring and damping animations
+
+**C. Scroll-driven animation**
+
+25. [x] Page scroll mapping
+26. [ ] Element-based scroll mapping
+27. [ ] Multiple scroll sources
+28. [~] Scroll-based camera movement (example scenes)
+29. [~] Scroll-based object transformation (example scenes)
+30. [ ] Scroll-based material changes
+31. [~] Scroll progress controls
+32. [ ] Pinning and section-based animation support
+33. [ ] Scroll snapping integration
+
+**D. Interaction system**
+
+34. [x] Mouse hover interactions (`pointerEnter` / `pointerLeave`)
+35. [x] Mouse click interactions
+36. [ ] Mouse movement interactions
+37. [ ] Drag interactions
+38. [~] Object selection interactions (editor select; gameplay select **remaining**)
+39. [ ] Double-click interactions
+40. [ ] Keyboard interactions
+41. [ ] Touch interactions for mobile
+42. [ ] Conditional interaction rules
+43. [ ] Interaction sequences
+44. [~] Trigger and action editor (panel + registry; full editor **remaining**)
+
+**E. Camera system**
+
+45. [x] Multiple cameras
+46. [ ] Camera transitions
+47. [~] Orbit camera (editor viewport)
+48. [~] Perspective cameras — orthographic **remaining**
+49. [ ] Camera constraints
+50. [ ] Focus on selected object
+
+### Milestone 9 – Physics, particles & advanced VFX
+
+**A. Physics**
+
+1. [x] Gravity
+2. [~] Collision detection
+3. [~] Rigid body simulation
+4. [~] Static and dynamic bodies
+5. [ ] Collision shapes (authoring)
+6. [ ] Mass and density
+7. [ ] Friction
+8. [ ] Restitution (bounciness)
+9. [ ] Constraints and joints
+10. [ ] Physics-based object interactions
+11. [~] Physics preview in Studio
+
+**B. Advanced effects**
+
+12. [~] Particle systems
+13. [ ] Particle emitters
+14. [ ] Particle disintegration
+15. [~] Particle explosions (burst)
+16. [ ] Object trails
+17. [ ] Smoke effects
+18. [ ] Fire effects
+19. [ ] Spark effects
+20. [ ] Floating particles
+
+**C. Advanced simulations**
+
+21. [ ] Cloth simulation
+22. [ ] Soft-body simulation
+23. [ ] Simple fluid effects
+24. [ ] Wind simulation
+25. [ ] Collision-based animations
+
+**D. Visual effects**
+
+26. [ ] Motion blur
+27. [~] Glow effects (bloom)
+28. [ ] Distortion effects
+29. [ ] Dissolve transitions
+30. [ ] Procedural effects
+
+### Milestone 10 – Cloud backend, accounts & projects
+
+**A. Authentication:** 1. [ ] Registration 2. [ ] Login/logout 3. [ ] Email verification 4. [ ] Forgot password 5. [ ] Google auth 6. [ ] Profile 7. [ ] Account settings 8. [ ] Session management  
+
+**B. Project management:** 9. [ ] Create 10. [ ] Rename 11. [ ] Duplicate 12. [ ] Delete 13. [ ] Cloud scene storage 14. [ ] Automatic cloud saving 15. [ ] Thumbnails 16. [ ] Search 17. [ ] Categories 18. [ ] Recent projects  
+
+**C. Version management:** 19. [ ] Version history 20. [ ] Restore 21. [ ] Named versions 22. [ ] Update tracking  
+
+**D. Asset management:** 23. [ ] Cloud GLB 24. [ ] Texture storage 25. [ ] Asset library 26. [ ] Reuse across projects 27. [ ] Upload/download 28. [ ] Optimization ([~] local manifest + export bundling only today)  
+
+**E. User dashboard:** 29. [ ] My Projects 30. [ ] Recent 31. [ ] My Assets 32. [ ] My Templates 33. [ ] My Purchases 34. [ ] Published Scenes 35. [ ] Account/billing  
+
+### Milestone 11 – Cloud publishing & embedding
+
+**A. Publishing:** 1–7 [ ] · **B. Embedding:** 8. [ ] Iframe 9. [ ] JS SDK 10. [x] React component (`@motionforge/react`) 11. [ ] Next.js kit 12. [~] Responsive embedding 13. [ ] Fullscreen 14. [~] Custom dimensions 15. [ ] Loading/fallback 16. [ ] Embed configs · **C. Hosting:** 17–23 [ ] · **D. Analytics:** 24–28 [ ] · [x] Self-hosted export zip (`0036`)
+
+### Milestone 12 – Template marketplace
+
+**A. Website** 1–12 [ ] · **B. Purchasing** 13–20 [ ] · **C. Import to Studio** 21–30 [ ] · **D. Creator system** 31–40 [ ] · **E. Categories** — table in `decisions/0017`
+
+### Milestone 13 – AI creation assistant
+
+1. [ ] Text-to-scene 2. [ ] AI object creation 3. [ ] Text-to-3D 4. [ ] Material suggestions 5. [ ] Lighting suggestions 6. [ ] Camera positioning 7. [ ] Animation generation 8. [ ] Scroll animation generation 9. [ ] Interaction generation 10. [ ] Scene optimization 11. [ ] Asset recommendations 12. [ ] Template recommendations 13. [ ] NL scene editing 14. [ ] Error detection  
+
+### Milestone 14 – Team collaboration & enterprise
+
+1. [ ] Team workspaces 2. [ ] Invites 3. [ ] Viewer/editor roles 4. [ ] Project sharing 5. [ ] Real-time collaboration 6. [ ] Comments 7. [ ] Client preview links 8. [ ] Shared team assets 9. [ ] Version comparison 10. [ ] Activity logs 11. [ ] Organization management 12. [ ] Subscriptions 13. [ ] Enterprise SSO 14. [ ] Docker self-host 15. [ ] Security/audit logs  
 
 ---
 
@@ -63,6 +342,7 @@ Studio’s dev server must be started with the `studio` package script (it wires
 | `examples/react-minimal` | Minimal React app using `MotionCanvas` |
 | `examples/interactive-hero/scene.v4.json` | Schema v4 scene (interactions) |
 | `examples/kestrel-pod/scene.v4.json` | Schema v4 product showcase (scroll + click) |
+| `examples/duck-model/scene.v4.json` | Schema v4 **GLB model** (`examples/Duck.glb`, Khronos sample) |
 | `examples/animation-showcase/cube-bounce.v3.json` | Animation sample |
 | `examples/product-showcase/` | Older schema fixtures for migration tests |
 
@@ -96,7 +376,7 @@ Studio’s dev server must be started with the `studio` package script (it wires
 - **Run** the runtime harness to load JSON in a bare Three.js page
 - **Run** unit tests across packages
 
-Not available yet: cloud projects, auth, hosted publishing, GLB import UI, full effects library, AI assistant.
+Not available yet: cloud accounts/projects, hosted publishing, in-editor mesh modeling, texture upload UI, marketplace, AI assistant. See **Product roadmap** above for the full checklist.
 
 ---
 

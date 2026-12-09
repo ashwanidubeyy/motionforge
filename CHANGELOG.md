@@ -2,7 +2,31 @@
 
 ## Unreleased
 
-- Example `examples/kestrel-pod/scene.v4.json`: Kestrel S1 product scene (scroll showcase, click pulse, halo burst). Same document at `examples/product-showcase/product_showcase.json` (`0038-kestrel-pod-scene-v4.md`).
+### Planning and docs
+
+- **Product roadmap (M6–M14)** — Feature lists in `docs/ai/decisions/0017-product-roadmap-milestones-6-14.md`; `MASTER_PROMPT.md` §14 updated; per-item `[x]` / `[~]` / `[ ]` checklist in `README.md` (`implementations/0040-roadmap-milestones-6-14-docs.md`).
+- **PROJECT_STATE** — Points at roadmap **0017**; next work after M4.8 / M5.6 owner sign-off is Milestone 6.
+
+### GLB / GLTF asset pipeline
+
+- **Schema v4** — `type: "model"` objects (`assetId`, material overrides), manifest `kind`, optional `*MapAssetId` on standard materials; cross-ref validation (`implementations/0039-gltf-model-assets.md`).
+- **Runtime** — Placeholder groups, async `hydrateSceneAssets` (GLTF + textures), disposal, `createMotionForgeApp` and Studio `SceneBridge` hydration path; playback restart helpers and tests.
+- **Exporter** — Bundle `.glb`/`.gltf`, rewrite sidecar URIs, collect map assets from materials.
+- **Editor** — Commands extended for model-related document edits where needed.
+- Example **`examples/duck-model/scene.v4.json`** + Khronos **`examples/Duck.glb`** for load, hydration, and export tests.
+- **Studio dev** — Vite middleware serves `examples/` for local model URIs (`vite-examples-static.ts`).
+
+### Studio editor UX
+
+- **Toolbar** — `AddObjectMenu`, `SceneFileMenu`, and `ToolbarDropdown`; viewport/top-bar layout updates.
+- **Guidance** — Optional UI instructions toggle (`ui-instructions-store`), `HintedButton`, inspector field hints and `InspectorHelpTip`.
+- **Layout** — Resizable side panels (`use-panel-layout`, `PanelResizeHandle`).
+- **Timeline** — Track scrub helper; sync transform keyframes at playhead during edits.
+- **Inspector / actions** — Scene metadata edits, per-mesh unique material action, inspector and playback integration fixes.
+
+### Examples
+
+- `examples/kestrel-pod/scene.v4.json`: Kestrel S1 product scene (scroll showcase, click pulse, halo burst). Same document at `examples/product-showcase/product_showcase.json` (`0038-kestrel-pod-scene-v4.md`).
 
 ### Milestone 5
 

@@ -1,9 +1,20 @@
 import { UI } from "../constants/ui";
+import { HintedButton } from "./HintedButton";
 import { useSelectionStore } from "../stores/selection-store";
 import {
   useViewportStore,
   type TransformGizmoMode,
 } from "../stores/viewport-store";
+
+function modeHint(mode: TransformGizmoMode): string {
+  if (mode === "translate") {
+    return UI.tips.toolbar.translate;
+  }
+  if (mode === "rotate") {
+    return UI.tips.toolbar.rotate;
+  }
+  return UI.tips.toolbar.scale;
+}
 
 function ModeButton({
   mode,
@@ -19,7 +30,7 @@ function ModeButton({
   disabled?: boolean;
 }) {
   return (
-    <button
+    <HintedButton
       type="button"
       className={`rounded-md border px-3 py-1.5 text-xs font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus ${
         pressed
@@ -28,13 +39,14 @@ function ModeButton({
       }`}
       aria-pressed={pressed}
       aria-label={label}
+      hint={modeHint(mode)}
       disabled={disabled === true}
       onClick={() => {
         onPress(mode);
       }}
     >
       {label}
-    </button>
+    </HintedButton>
   );
 }
 

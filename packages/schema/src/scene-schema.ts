@@ -19,6 +19,7 @@ export {
   SCHEMA_VERSION_V2,
   ambientLightSchema,
   assetManifestEntrySchema,
+  assetManifestKindSchema,
   directionalLightSchema,
   lightSchema,
   meshGeometrySchema,
@@ -158,9 +159,28 @@ export const groupObjectSchema = z.strictObject({
 
 export type GroupObject = z.infer<typeof groupObjectSchema>;
 
+export const modelMaterialOverrideSchema = z.strictObject({
+  meshName: z.string().min(1),
+  materialId: z.string().min(1),
+});
+
+export type ModelMaterialOverride = z.infer<typeof modelMaterialOverrideSchema>;
+
+export const modelObjectSchema = z.strictObject({
+  ...sceneObjectBaseFields,
+  type: z.literal("model"),
+  assetId: z.string().min(1),
+  materialId: z.string().min(1).optional(),
+  materialOverrides: z.array(modelMaterialOverrideSchema).optional(),
+  rigidBody: rigidBodySpecSchema.optional(),
+});
+
+export type ModelObject = z.infer<typeof modelObjectSchema>;
+
 export const sceneObjectSchema = z.discriminatedUnion("type", [
   meshObjectSchema,
   groupObjectSchema,
+  modelObjectSchema,
 ]);
 
 export type SceneObject = z.infer<typeof sceneObjectSchema>;

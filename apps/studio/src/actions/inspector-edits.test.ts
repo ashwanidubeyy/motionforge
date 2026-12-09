@@ -175,15 +175,26 @@ describe("inspector-edits", () => {
     expect(useHistoryStore.getState().canUndo()).toBe(beforeUndo);
   });
 
-  it("commits shared material fields and undoes them", () => {
-    const document = createDefaultScene();
-    const material = document.materials[DEFAULT_MATERIAL_ID];
+  it("commits material fields on a sole mesh user and undoes them", () => {
+    const added = addPrimitiveToScene(createDefaultScene(), "cube");
+    expect(added.ok).toBe(true);
+    if (!added.ok) {
+      return;
+    }
+    const objectId = added.data.rootIds.find(
+      (id) => added.data.objects[id]?.type === "mesh",
+    );
+    expect(objectId).toBeDefined();
+    if (objectId === undefined) {
+      return;
+    }
+    const material = added.data.materials[DEFAULT_MATERIAL_ID];
     expect(material).toBeDefined();
     if (material === undefined) {
       return;
     }
-    resetStores(document);
-    const applied = commitInspectorMaterialFields({
+    resetStores(added.data);
+    const applied = commitInspectorMaterialFields(objectId, {
       ...material,
       color: "#112233",
     });
@@ -196,6 +207,54 @@ describe("inspector-edits", () => {
     expect(
       useSceneStore.getState().document.materials[DEFAULT_MATERIAL_ID]?.color,
     ).toBe(material.color);
+  });
+
+  it("clones shared material when one mesh is edited", () => {
+    const withCube = addPrimitiveToScene(createDefaultScene(), "cube");
+    expect(withCube.ok).toBe(true);
+    if (!withCube.ok) {
+      return;
+    }
+    const withCylinder = addPrimitiveToScene(withCube.data, "cylinder");
+    expect(withCylinder.ok).toBe(true);
+    if (!withCylinder.ok) {
+      return;
+    }
+    const cylinderId = withCylinder.data.rootIds.find((id) => {
+      const object = withCylinder.data.objects[id];
+      return object?.type === "mesh" && object.geometry.type === "cylinder";
+    });
+    expect(cylinderId).toBeDefined();
+    if (cylinderId === undefined) {
+      return;
+    }
+    const defaultColor =
+      withCylinder.data.materials[DEFAULT_MATERIAL_ID]?.color;
+    expect(defaultColor).toBeDefined();
+    if (defaultColor === undefined) {
+      return;
+    }
+    const material = withCylinder.data.materials[DEFAULT_MATERIAL_ID];
+    expect(material).toBeDefined();
+    if (material === undefined) {
+      return;
+    }
+    resetStores(withCylinder.data);
+    const applied = commitInspectorMaterialFields(cylinderId, {
+      ...material,
+      color: "#ec9393",
+    });
+    expect(applied.ok).toBe(true);
+    const next = useSceneStore.getState().document;
+    expect(next.materials[DEFAULT_MATERIAL_ID]?.color).toBe(defaultColor);
+    const cylinderObject = next.objects[cylinderId];
+    expect(cylinderObject?.type).toBe("mesh");
+    if (cylinderObject?.type !== "mesh") {
+      return;
+    }
+    const assignedId = cylinderObject.materialId;
+    expect(assignedId).not.toBe(DEFAULT_MATERIAL_ID);
+    expect(next.materials[assignedId]?.color).toBe("#ec9393");
   });
 
   it("commits scene background and undoes it", () => {

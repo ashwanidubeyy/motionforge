@@ -5,14 +5,13 @@ import { applyPlaybackFrame, restorePlaybackRestPose } from "./apply-playback-fr
 import { activeClipHasKeyframes } from "./sync-active-clip";
 import { updatePlayheadDom } from "./playhead-dom";
 import { schedulePreviewClipAtPlayhead } from "./schedule-preview";
+import { restartPlayheadIfAtEnd } from "@motionforge/runtime";
 import {
   getPlaybackLoopTime,
   setPlaybackLoopTime,
   startPlaybackLoop,
   stopPlaybackLoop,
 } from "./playback-loop";
-
-const END_EPSILON = 0.02;
 
 function activeClipDuration(): number {
   const { activeClipId } = usePlaybackStore.getState();
@@ -22,20 +21,6 @@ function activeClipDuration(): number {
   const clip =
     useSceneStore.getState().document.animations.clips[activeClipId];
   return clip?.duration ?? 0;
-}
-
-function restartPlayheadIfAtEnd(
-  playhead: number,
-  duration: number,
-  loop: "none" | "repeat",
-): number {
-  if (duration <= 0 || loop === "repeat") {
-    return playhead;
-  }
-  if (playhead >= duration - END_EPSILON) {
-    return 0;
-  }
-  return playhead;
 }
 
 export function playTransport(): void {

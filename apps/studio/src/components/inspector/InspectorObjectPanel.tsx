@@ -21,6 +21,11 @@ import { usePlaybackStore } from "../../stores/playback-store";
 import { useSceneStore } from "../../stores/scene-store";
 import { InspectorMaterialSection } from "./InspectorMaterialSection";
 import { InspectorRigidBodySection } from "./InspectorRigidBodySection";
+import {
+  geometryParamHint,
+  transformAxisHint,
+} from "../../inspector/field-hints";
+import { useHintProps } from "../../hooks/use-hint-props";
 import { InspectorNumberField } from "./InspectorNumberField";
 import { InspectorSection } from "./InspectorSection";
 
@@ -87,6 +92,7 @@ function TransformFields({
               key={`${field}-${axis}`}
               disabled={transformLocked}
               label={axis.toUpperCase()}
+              hint={transformAxisHint(field, axis)}
               documentValue={transform[field][axis]}
               formatDocumentValue={
                 field === "rotation"
@@ -225,9 +231,10 @@ function GeometryFields({
   geometry: MeshGeometry;
 }) {
   const fields = geometryFieldLabels(geometry);
+  const typeHint = useHintProps(UI.tips.inspector.geometryType);
   return (
     <>
-      <p className="text-xs text-editor-muted">
+      <p className="text-xs text-editor-muted" {...typeHint}>
         {UI.inspector.geometry.typeLabel(geometry.type)}
       </p>
       {fields.map(({ key, label }) => {
@@ -239,6 +246,7 @@ function GeometryFields({
           <InspectorNumberField
             key={key}
             label={label}
+            hint={geometryParamHint(key)}
             documentValue={documentValue}
             formatDocumentValue={formatInspectorNumber}
             parseInput={parseInspectorNumber}
@@ -262,13 +270,13 @@ export function InspectorObjectPanel({
   object: SceneObject;
 }) {
   const document = useSceneStore((state) => state.document);
+  const nameHint = useHintProps(UI.tips.inspector.objectName);
   return (
-    <div
-      className="min-h-0 flex-1 overflow-auto"
-      aria-label={UI.inspector.panelLabel}
-    >
+    <div aria-label={UI.inspector.panelLabel}>
       <InspectorSection title={UI.inspector.transformSection}>
-        <p className="text-sm text-editor-text">{object.name}</p>
+        <p className="text-sm text-editor-text" {...nameHint}>
+          {object.name}
+        </p>
         <TransformFields objectId={objectId} transform={object.transform} />
       </InspectorSection>
       {object.type === "mesh" ? (

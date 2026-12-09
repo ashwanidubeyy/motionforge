@@ -8,6 +8,8 @@ import {
   toggleHierarchyObjectVisible,
 } from "../actions/hierarchy-edits";
 import { UI } from "../constants/ui";
+import { useHintProps } from "../hooks/use-hint-props";
+import { HintedButton } from "./HintedButton";
 import { useHierarchyUiStore } from "../stores/hierarchy-ui-store";
 import { useSceneStore } from "../stores/scene-store";
 import {
@@ -77,13 +79,14 @@ function HierarchyRowActions({
 
   return (
     <span className="ml-auto flex shrink-0 gap-0.5 pl-1">
-      <button
+      <HintedButton
         type="button"
         className="rounded px-1 text-xs text-editor-muted hover:bg-editor-chrome hover:text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
         aria-label={
           object.visible ? UI.hierarchy.hide(name) : UI.hierarchy.show(name)
         }
         aria-pressed={!object.visible}
+        hint={UI.tips.hierarchy.visibility}
         onClick={(event) => {
           event.stopPropagation();
           handleVisibility();
@@ -92,40 +95,43 @@ function HierarchyRowActions({
         {object.visible
           ? UI.hierarchy.glyphs.visible
           : UI.hierarchy.glyphs.hidden}
-      </button>
-      <button
+      </HintedButton>
+      <HintedButton
         type="button"
         className="rounded px-1 text-xs text-editor-muted hover:bg-editor-chrome hover:text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
         aria-label={UI.hierarchy.rename(name)}
+        hint={UI.tips.hierarchy.rename}
         onClick={(event) => {
           event.stopPropagation();
           handleRename();
         }}
       >
         {UI.hierarchy.glyphs.rename}
-      </button>
-      <button
+      </HintedButton>
+      <HintedButton
         type="button"
         className="rounded px-1 text-xs text-editor-muted hover:bg-editor-chrome hover:text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
         aria-label={UI.hierarchy.setParent(name)}
+        hint={UI.tips.hierarchy.reparent}
         onClick={(event) => {
           event.stopPropagation();
           handleReparent();
         }}
       >
         {UI.hierarchy.glyphs.reparent}
-      </button>
-      <button
+      </HintedButton>
+      <HintedButton
         type="button"
         className="rounded px-1 text-xs text-editor-muted hover:bg-editor-chrome hover:text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
         aria-label={UI.hierarchy.delete(name)}
+        hint={UI.tips.hierarchy.delete}
         onClick={(event) => {
           event.stopPropagation();
           handleDelete();
         }}
       >
         {UI.hierarchy.glyphs.delete}
-      </button>
+      </HintedButton>
     </span>
   );
 }
@@ -165,6 +171,7 @@ function HierarchyRow({
   const activateRow = (event: { metaKey: boolean; ctrlKey: boolean }): void => {
     handleRowActivate(document, objectId, event);
   };
+  const selectHint = useHintProps(UI.tips.hierarchy.selectRow);
 
   return (
     <li role="none">
@@ -181,6 +188,7 @@ function HierarchyRow({
           role="treeitem"
           aria-selected={isSelected}
           aria-label={UI.hierarchy.rowLabel(object.name, kind)}
+          {...selectHint}
           className="min-w-0 flex-1 truncate py-0.5 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
           onClick={(event) => {
             activateRow(event);
@@ -275,6 +283,14 @@ function HierarchyEntityRow({
     useSelectionStore.getState().select({ kind, id });
   };
 
+  const rowHint =
+    kind === "light"
+      ? UI.tips.hierarchy.selectLight
+      : kind === "camera"
+        ? UI.tips.hierarchy.selectCamera
+        : UI.tips.hierarchy.selectRow;
+  const rowHintProps = useHintProps(rowHint);
+
   return (
     <li role="none">
       <button
@@ -282,6 +298,7 @@ function HierarchyEntityRow({
         role="treeitem"
         aria-selected={isSelected}
         aria-label={UI.hierarchy.rowLabel(label, detail)}
+        {...rowHintProps}
         className={`flex w-full items-center rounded px-1 py-0.5 text-left text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus ${
           isSelected
             ? "bg-editor-chrome text-editor-text ring-1 ring-editor-selection"
@@ -357,30 +374,33 @@ function HierarchyToolbar() {
       aria-label={UI.hierarchy.toolbarLabel}
     >
       <div className="flex flex-wrap gap-1">
-        <button
+        <HintedButton
           type="button"
           className="rounded bg-editor-chrome px-2 py-1 text-xs text-editor-text enabled:hover:bg-editor-chrome/80 disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
           disabled={!canGroup}
+          hint={UI.tips.hierarchy.groupSelection}
           onClick={handleGroup}
         >
           {UI.hierarchy.groupSelection}
-        </button>
+        </HintedButton>
         {pendingSourceId !== null ? (
           <>
-            <button
+            <HintedButton
               type="button"
               className="rounded bg-editor-chrome px-2 py-1 text-xs text-editor-text hover:bg-editor-chrome/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+              hint={UI.tips.hierarchy.moveToRoot}
               onClick={handleMoveToRoot}
             >
               {UI.hierarchy.moveToRoot}
-            </button>
-            <button
+            </HintedButton>
+            <HintedButton
               type="button"
               className="rounded px-2 py-1 text-xs text-editor-muted hover:bg-editor-chrome/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+              hint={UI.tips.hierarchy.cancelReparent}
               onClick={cancelReparent}
             >
               {UI.hierarchy.cancelReparent}
-            </button>
+            </HintedButton>
           </>
         ) : null}
       </div>

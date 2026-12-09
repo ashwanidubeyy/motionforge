@@ -12,9 +12,12 @@ import {
   rollbackSceneTransaction,
 } from "../../actions/scene-command-executor";
 import { hexColorsMatchDocument, normalizeHexColor } from "../../inspector/hex-color";
+import { useHintProps } from "../../hooks/use-hint-props";
 
 type InspectorHexFieldProps = {
   label: string;
+  hint?: string;
+  pickerHint?: string;
   documentValue: string;
   transactionLabel: string;
   onCommitText: (normalizedHex: string) => void;
@@ -23,6 +26,8 @@ type InspectorHexFieldProps = {
 
 export function InspectorHexField({
   label,
+  hint,
+  pickerHint,
   documentValue,
   transactionLabel,
   onCommitText,
@@ -30,6 +35,8 @@ export function InspectorHexField({
 }: InspectorHexFieldProps) {
   const textId = useId();
   const pickerId = useId();
+  const hintProps = useHintProps(hint);
+  const pickerHintProps = useHintProps(pickerHint ?? hint);
   const focusedRef = useRef(false);
   const pickerSessionRef = useRef(false);
   const [text, setText] = useState(documentValue);
@@ -92,7 +99,9 @@ export function InspectorHexField({
 
   return (
     <div className="grid grid-cols-[minmax(0,5rem)_1fr] items-center gap-2 text-xs">
-      <span className="truncate text-editor-muted">{label}</span>
+      <span className="truncate text-editor-muted" {...hintProps}>
+        {label}
+      </span>
       <div className="flex items-center gap-2">
         <input
           id={pickerId}
@@ -100,6 +109,7 @@ export function InspectorHexField({
           className="h-8 w-10 shrink-0 cursor-pointer rounded border border-editor-border bg-editor-chrome p-0.5"
           value={documentValue}
           aria-label={label}
+          {...pickerHintProps}
           onInput={(event) => {
             applyPickerValue(event.currentTarget.value, true);
           }}
@@ -115,6 +125,7 @@ export function InspectorHexField({
           id={textId}
           type="text"
           className="min-w-0 flex-1 rounded border border-editor-border bg-editor-chrome px-2 py-1 text-sm text-editor-text focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-editor-focus"
+          {...hintProps}
           value={text}
           onChange={(event) => {
             setText(event.target.value);

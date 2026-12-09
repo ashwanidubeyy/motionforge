@@ -205,6 +205,28 @@ export function diffScenes(
     ) {
       removed.push(id);
       added.push(id);
+      continue;
+    }
+    if (
+      prevObject !== undefined &&
+      nextObject !== undefined &&
+      prevObject.type === "model" &&
+      nextObject.type === "model"
+    ) {
+      const prevModel = stableJson({
+        assetId: prevObject.assetId,
+        materialId: prevObject.materialId,
+        materialOverrides: prevObject.materialOverrides,
+      });
+      const nextModel = stableJson({
+        assetId: nextObject.assetId,
+        materialId: nextObject.materialId,
+        materialOverrides: nextObject.materialOverrides,
+      });
+      if (prevModel !== nextModel) {
+        removed.push(id);
+        added.push(id);
+      }
     }
   }
   for (const id of nextIds) {

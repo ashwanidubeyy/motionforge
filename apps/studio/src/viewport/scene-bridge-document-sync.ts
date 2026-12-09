@@ -62,11 +62,11 @@ export function planDocumentSync(input: {
   }
 
   let operations = diffScenes(syncedDocument, nextDocument);
-  if (deferTransformPatchDuringClipPreview()) {
-    operations = operations.filter(
-      (operation) => operation.type !== "updateTransform",
-    );
-  }
+  operations = operations.filter(
+    (operation) =>
+      operation.type !== "updateTransform" ||
+      !deferTransformPatchDuringClipPreview(operation.id),
+  );
 
   if (operations.length === 0) {
     return { kind: "advance-synced", syncedDocument: nextDocument };

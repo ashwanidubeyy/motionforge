@@ -22,9 +22,13 @@ export function InspectorRigidBodySection({
   };
 
   return (
-    <InspectorSection title={UI.inspector.physicsSection}>
+    <InspectorSection
+      title={UI.inspector.physicsSection}
+      helpText={UI.help.rigidBody}
+    >
       <InspectorSelectField
         label={UI.inspector.rigidBody.type}
+        hint={UI.tips.inspector.physics.bodyType}
         documentValue={object.rigidBody === undefined ? "none" : spec.type}
         options={[
           { value: "none", label: UI.inspector.rigidBody.none },
@@ -48,6 +52,7 @@ export function InspectorRigidBodySection({
       {object.rigidBody !== undefined ? (
         <InspectorSelectField
           label={UI.inspector.rigidBody.collider}
+          hint={UI.tips.inspector.physics.collider}
           documentValue={spec.collider}
           options={[
             { value: "box", label: UI.inspector.rigidBody.colliderBox },

@@ -2,6 +2,7 @@ import { sampleClip } from "@motionforge/animation";
 import { applyEvaluatedPose, restoreRestPose } from "@motionforge/runtime";
 import { usePlaybackStore } from "../stores/playback-store";
 import { useSceneStore } from "../stores/scene-store";
+import { useTimelineStore } from "../stores/timeline-store";
 import { getActiveSceneHandle } from "../viewport/scene-bridge-registry";
 import { refreshSelectionOutline } from "../viewport/selection-outline-registry";
 import { updatePlayheadDom } from "./playhead-dom";
@@ -21,6 +22,7 @@ export function applyPlaybackFrame(timeSeconds: number): void {
   const sample = sampleClip(clip, timeSeconds);
   applyEvaluatedPose(handle, document, sample);
   refreshSelectionOutline();
+  useTimelineStore.getState().setPlayheadSeconds(timeSeconds);
   updatePlayheadDom(timeSeconds, clip.duration);
   requestViewportInvalidate();
 }

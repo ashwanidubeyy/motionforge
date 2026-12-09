@@ -13,6 +13,7 @@ import {
   RAPIER_WASM_EXPORT_NAME,
   RAPIER_WASM_SOURCE_PATH,
 } from "./rapier-wasm-path.js";
+import { exportGltfWithBundledSidecars } from "./rewrite-gltf-uris.js";
 import { resolveSceneAssetUri, toRelativeAssetUri } from "./resolve-uri.js";
 
 export type ExportSceneBundleOptions = {
@@ -101,7 +102,27 @@ export async function exportSceneBundle(
     const exportRelative = toRelativeAssetUri(
       path.posix.join("assets", exportFileName),
     );
-    await cp(resolved.absolutePath, exportAbsolute);
+    if (resolved.absolutePath.toLowerCase().endsWith(".gltf")) {
+      const sidecarPaths = await exportGltfWithBundledSidecars({
+        sourceGltfAbsolutePath: resolved.absolutePath,
+        exportGltfAbsolutePath: exportAbsolute,
+        assetsDirAbsolute: assetsDir,
+        assetId: ref.id,
+      });
+      for (const sidecarPath of sidecarPaths) {
+        const sidecarRelative = toRelativeAssetUri(
+          path.posix.join("assets", path.basename(sidecarPath)),
+        );
+        manifestAssets.push({
+          id: `${ref.id}:${path.basename(sidecarPath)}`,
+          exportPath: sidecarRelative,
+          sourceUri: path.relative(options.projectRoot, sidecarPath),
+          sha256: await sha256File(sidecarPath),
+        });
+      }
+    } else {
+      await cp(resolved.absolutePath, exportAbsolute);
+    }
     const sha256 = await sha256File(exportAbsolute);
     manifestAssets.push({
       id: ref.id,

@@ -70,6 +70,8 @@ export const meshGeometrySchema = z.discriminatedUnion("type", [
 
 export type MeshGeometry = z.infer<typeof meshGeometrySchema>;
 
+const optionalAssetIdSchema = z.string().min(1).optional();
+
 export const standardMaterialSchema = z.strictObject({
   id: z.string().min(1),
   name: z.string().min(1),
@@ -81,6 +83,10 @@ export const standardMaterialSchema = z.strictObject({
   }),
   roughness: unitIntervalSchema,
   metalness: unitIntervalSchema,
+  mapAssetId: optionalAssetIdSchema,
+  roughnessMapAssetId: optionalAssetIdSchema,
+  metalnessMapAssetId: optionalAssetIdSchema,
+  normalMapAssetId: optionalAssetIdSchema,
 });
 
 export type StandardMaterial = z.infer<typeof standardMaterialSchema>;
@@ -189,9 +195,19 @@ export const lightSchema = z.discriminatedUnion("type", [
 
 export type SceneLight = z.infer<typeof lightSchema>;
 
+export const assetManifestKindSchema = z.enum([
+  "model",
+  "texture",
+  "image",
+  "buffer",
+]);
+
+export type AssetManifestKind = z.infer<typeof assetManifestKindSchema>;
+
 export const assetManifestEntrySchema = z.strictObject({
   id: z.string().min(1),
   uri: z.string().min(1),
+  kind: assetManifestKindSchema.optional(),
 });
 
 export const sceneDocumentSchemaV2 = z.strictObject({

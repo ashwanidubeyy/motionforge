@@ -2,6 +2,7 @@ import { sampleClip } from "@motionforge/animation";
 import type { SceneDocument } from "@motionforge/schema";
 import type { ClipPlaybackPort } from "./clip-playback-port.js";
 import { applyEvaluatedPose, restoreRestPose } from "./clip-pose.js";
+import { restartPlayheadIfAtEnd } from "./playback-restart.js";
 import type { SceneHandle } from "./scene-handle.js";
 
 export type AppClipPlaybackState = {
@@ -59,8 +60,19 @@ export function createAppClipPlaybackPort(
 
   return {
     playClip: (clipId) => {
+      const clip = deps.getDocument()?.animations.clips[clipId];
+      const duration = clip?.duration ?? 0;
+      const loop = clip?.loop === "repeat" ? "repeat" : "none";
+      state.timeSeconds = restartPlayheadIfAtEnd(
+        state.activeClipId === clipId ? state.timeSeconds : 0,
+        duration,
+        loop,
+      );
       state.activeClipId = clipId;
       state.playing = true;
+      if (clip !== undefined) {
+        applyClipTime(state, deps, clipId, state.timeSeconds);
+      }
       deps.onFrame();
     },
     pauseClip: (clipId) => {
