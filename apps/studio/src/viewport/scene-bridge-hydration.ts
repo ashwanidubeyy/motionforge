@@ -12,6 +12,7 @@ export function operationsNeedAssetHydration(
       case "updateMaterial":
       case "setObjectMaterial":
       case "refreshAssets":
+      case "updateSceneEnvironment":
         return true;
       default:
         return false;

@@ -1,4 +1,5 @@
 import { createSetMaterialFieldsCommand } from "@motionforge/editor";
+import { readMaterialOpacity } from "@motionforge/runtime";
 import type { SceneDocument, StandardMaterial } from "@motionforge/schema";
 import { useMemo } from "react";
 import {
@@ -146,6 +147,18 @@ export function InspectorMaterialSection({
         transactionLabel="material-metalness"
         onApply={(value) => {
           stepFields((current) => ({ ...current, metalness: value }));
+        }}
+      />
+      <InspectorRangeField
+        label={UI.inspector.material.opacity}
+        hint={UI.tips.inspector.material.opacity}
+        documentValue={readMaterialOpacity(material)}
+        min={0}
+        max={1}
+        step={0.01}
+        transactionLabel="material-opacity"
+        onApply={(value) => {
+          stepFields((current) => ({ ...current, opacity: value }));
         }}
       />
       <InspectorTextureMapField

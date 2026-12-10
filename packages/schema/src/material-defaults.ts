@@ -11,6 +11,7 @@ export const defaultStandardMaterialRecord: StandardMaterial = {
   emissiveIntensity: 0,
   roughness: 0.7,
   metalness: 0.05,
+  opacity: 1,
 };
 
 export const migratedDirectionalLightPosition = { x: 5, y: 10, z: 7 } as const;

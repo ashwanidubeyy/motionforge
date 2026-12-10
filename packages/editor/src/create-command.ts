@@ -4,13 +4,16 @@ import {
   type AssetManifestEntry,
 } from "@motionforge/schema";
 import type {
+  EnvironmentSettings,
   GroupObject,
   MeshGeometry,
   PerspectiveCamera,
   SceneDocument,
   SceneLight,
   SceneObject,
+  ShadowSettings,
   StandardMaterial,
+  ToneMappingSettings,
   Transform,
   Vec3,
 } from "@motionforge/schema";
@@ -556,6 +559,56 @@ export function createSetBackgroundCommand(
     type: "setBackground",
     before: document.settings.backgroundColor,
     after: color,
+  });
+}
+
+function readShadowSettings(document: SceneDocument): ShadowSettings {
+  return document.settings.shadows ?? { enabled: true };
+}
+
+function readToneMappingSettings(document: SceneDocument): ToneMappingSettings {
+  return document.settings.toneMapping ?? { exposure: 1 };
+}
+
+export function createSetShadowsCommand(
+  document: SceneDocument,
+  after: ShadowSettings,
+): CoreResult<CommandDraft> {
+  const before = readShadowSettings(document);
+  if (before.enabled === after.enabled) {
+    return fail("settings.shadows", "Shadow setting unchanged");
+  }
+  return coreOk({
+    type: "setShadows",
+    before: clone(before),
+    after: clone(after),
+  });
+}
+
+export function createSetToneMappingCommand(
+  document: SceneDocument,
+  after: ToneMappingSettings,
+): CoreResult<CommandDraft> {
+  const before = readToneMappingSettings(document);
+  if (before.exposure === after.exposure) {
+    return fail("settings.toneMapping.exposure", "Exposure unchanged");
+  }
+  return coreOk({
+    type: "setToneMapping",
+    before: clone(before),
+    after: clone(after),
+  });
+}
+
+export function createSetEnvironmentCommand(
+  document: SceneDocument,
+  after: EnvironmentSettings | undefined,
+): CoreResult<CommandDraft> {
+  const before = document.settings.environment;
+  return coreOk({
+    type: "setEnvironment",
+    before: before === undefined ? undefined : clone(before),
+    after: after === undefined ? undefined : clone(after),
   });
 }
 

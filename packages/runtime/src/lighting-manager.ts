@@ -60,12 +60,44 @@ function lightInstanceMatches(existing: Light, lightData: SceneLight): boolean {
   return false;
 }
 
+function configureDirectionalShadow(light: DirectionalLight, enabled: boolean): void {
+  light.castShadow = enabled;
+  if (!enabled) {
+    return;
+  }
+  light.shadow.mapSize.set(2048, 2048);
+  light.shadow.bias = 0.00005;
+  light.shadow.normalBias = 0.05;
+  light.shadow.radius = 2;
+  const camera = light.shadow.camera;
+  camera.near = 0.5;
+  camera.far = 80;
+  camera.left = -15;
+  camera.right = 15;
+  camera.top = 15;
+  camera.bottom = -15;
+  camera.updateProjectionMatrix();
+}
+
+function configureSpotShadow(light: SpotLight, enabled: boolean): void {
+  light.castShadow = enabled;
+  if (!enabled) {
+    return;
+  }
+  light.shadow.mapSize.set(2048, 2048);
+  light.shadow.bias = 0.00005;
+  light.shadow.normalBias = 0.05;
+  light.shadow.radius = 2;
+}
+
 export class LightingManager {
   private readonly lightsById = new Map<string, Light>();
 
   private readonly targetByLightId = new Map<string, Object3D>();
 
   private scene: Scene | null = null;
+
+  private shadowsEnabled = true;
 
   addLights(scene: Scene, lights: Record<string, SceneLight>): void {
     this.scene = scene;
@@ -80,6 +112,17 @@ export class LightingManager {
 
   getLight(id: string): Light | undefined {
     return this.lightsById.get(id);
+  }
+
+  setShadowsEnabled(enabled: boolean): void {
+    this.shadowsEnabled = enabled;
+    for (const light of this.lightsById.values()) {
+      if (light instanceof DirectionalLight) {
+        configureDirectionalShadow(light, enabled);
+      } else if (light instanceof SpotLight) {
+        configureSpotShadow(light, enabled);
+      }
+    }
   }
 
   insertLight(lightData: SceneLight): boolean {
@@ -218,6 +261,7 @@ export class LightingManager {
       scene.add(directional.target);
       directional.updateMatrixWorld(true);
       directional.target.updateMatrixWorld(true);
+      configureDirectionalShadow(directional, this.shadowsEnabled);
       this.lightsById.set(lightData.id, directional);
       this.targetByLightId.set(lightData.id, directional.target);
       return;
@@ -266,6 +310,7 @@ export class LightingManager {
       scene.add(spot.target);
       spot.updateMatrixWorld(true);
       spot.target.updateMatrixWorld(true);
+      configureSpotShadow(spot, this.shadowsEnabled);
       this.lightsById.set(lightData.id, spot);
       this.targetByLightId.set(lightData.id, spot.target);
     }

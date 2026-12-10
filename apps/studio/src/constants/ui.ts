@@ -135,6 +135,7 @@ export const UI = {
         emissiveIntensity: "Brightness multiplier for emissive color.",
         roughness: "0 = mirror-like, 1 = fully rough.",
         metalness: "0 = dielectric, 1 = metal.",
+        opacity: "Material transparency (0–1).",
         textureBaseMap: "Image for diffuse / base color (sRGB).",
         textureRoughnessMap: "Grayscale roughness map (linear).",
         textureMetalnessMap:
@@ -174,6 +175,12 @@ export const UI = {
       },
       scene: {
         background: "Clear color behind the 3D scene (#RRGGBB).",
+        shadows:
+          "Directional and spot lights cast shadows on meshes and the viewport ground (editor helper; not exported).",
+        exposure:
+          "ACES tone mapping exposure (higher = brighter). Default export preset.",
+        environmentMap:
+          "Equirectangular HDRI for image-based lighting and reflections.",
       },
       physics: {
         bodyType:
@@ -365,6 +372,7 @@ export const UI = {
       emissiveIntensity: "Emissive intensity",
       roughness: "Roughness",
       metalness: "Metalness",
+      opacity: "Opacity",
       baseMap: "Base color map",
       roughnessMap: "Roughness map",
       metalnessMap: "Metalness map",
@@ -392,6 +400,9 @@ export const UI = {
     },
     scene: {
       background: "Background",
+      shadows: "Shadows",
+      exposure: "Exposure (ACES)",
+      environmentMap: "HDRI environment",
     },
     physicsSection: "Rigid body",
     scenePhysicsSection: "Physics",

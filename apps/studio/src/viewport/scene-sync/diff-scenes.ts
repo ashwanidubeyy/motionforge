@@ -99,6 +99,15 @@ export type RefreshAssetsOperation = {
   type: "refreshAssets";
 };
 
+export type UpdateShadowsOperation = {
+  type: "updateShadows";
+  enabled: boolean;
+};
+
+export type UpdateSceneEnvironmentOperation = {
+  type: "updateSceneEnvironment";
+};
+
 export type RebuildSceneOperation = {
   type: "rebuild";
 };
@@ -121,6 +130,8 @@ export type SceneOperation =
   | SetActiveCameraOperation
   | SetBackgroundOperation
   | RefreshAssetsOperation
+  | UpdateShadowsOperation
+  | UpdateSceneEnvironmentOperation
   | RebuildSceneOperation;
 
 function stableJson(value: unknown): string {
@@ -376,6 +387,22 @@ export function diffScenes(
 
   if (stableJson(previous.assetManifest) !== stableJson(next.assetManifest)) {
     operations.push({ type: "refreshAssets" });
+  }
+
+  const previousEnvironment =
+    "environment" in previous.settings
+      ? previous.settings.environment
+      : undefined;
+  const nextEnvironment =
+    "environment" in next.settings ? next.settings.environment : undefined;
+  if (stableJson(previousEnvironment) !== stableJson(nextEnvironment)) {
+    operations.push({ type: "updateSceneEnvironment" });
+  }
+
+  const previousShadows = previous.settings.shadows?.enabled ?? true;
+  const nextShadows = next.settings.shadows?.enabled ?? true;
+  if (previousShadows !== nextShadows) {
+    operations.push({ type: "updateShadows", enabled: nextShadows });
   }
 
   return operations;

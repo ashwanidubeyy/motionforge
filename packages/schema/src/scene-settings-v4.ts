@@ -34,10 +34,26 @@ export const environmentSettingsSchema = z.discriminatedUnion("kind", [
 
 export type EnvironmentSettings = z.infer<typeof environmentSettingsSchema>;
 
+export const shadowSettingsSchema = z.strictObject({
+  enabled: z.boolean(),
+});
+
+export type ShadowSettings = z.infer<typeof shadowSettingsSchema>;
+
+export const toneMappingSettingsSchema = z.strictObject({
+  exposure: finiteNumberSchema.refine((value) => value > 0 && value <= 4, {
+    message: "Expected 0 < exposure <= 4",
+  }),
+});
+
+export type ToneMappingSettings = z.infer<typeof toneMappingSettingsSchema>;
+
 export const sceneSettingsV4Schema = z.strictObject({
   backgroundColor: hexColorSchema,
   postProcessing: postProcessingSettingsSchema.optional(),
   environment: environmentSettingsSchema.optional(),
+  shadows: shadowSettingsSchema.optional(),
+  toneMapping: toneMappingSettingsSchema.optional(),
 });
 
 export type SceneSettingsV4 = z.infer<typeof sceneSettingsV4Schema>;

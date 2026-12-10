@@ -9,6 +9,14 @@ import {
   resolveSceneDocumentBaseUrl,
   SceneAssetHydrationController,
 } from "./scene-asset-hydrator.js";
+import {
+  applyDocumentEnvironment,
+  createSceneEnvironmentState,
+  disposeSceneEnvironmentState,
+  type SceneEnvironmentState,
+} from "./scene-environment.js";
+import { applyRendererPresentation } from "./scene-renderer-settings.js";
+import { resolveDocumentAssetUri } from "./resolve-scene-asset-uri.js";
 import { RuntimeSceneHandle } from "./scene-handle.js";
 import {
   advanceAppClipPlayback,
@@ -98,6 +106,7 @@ export function createMotionForgeApp(
   let lastJson: string | null = null;
   let pendingRestoreCanvas: HTMLCanvasElement | null = null;
   let assetHydration: SceneAssetHydrationController | null = null;
+  let environmentState: SceneEnvironmentState | null = null;
 
   const playbackState = createEmptyAppClipPlaybackState();
   const playbackDeps = {
@@ -130,11 +139,19 @@ export function createMotionForgeApp(
     renderFrame();
   };
 
+  const syncRendererPresentation = (): void => {
+    const renderer = activeRenderer();
+    if (renderer !== null && documentState !== null) {
+      applyRendererPresentation(renderer, documentState.settings);
+    }
+  };
+
   const renderFrame = (): void => {
     const renderer = activeRenderer();
     if (renderer === null || handle === null) {
       return;
     }
+    syncRendererPresentation();
     if (extensions !== null) {
       extensions.render(renderer, handle);
       return;
@@ -193,6 +210,10 @@ export function createMotionForgeApp(
   const teardownScene = (): void => {
     assetHydration?.cancel();
     assetHydration = null;
+    if (environmentState !== null) {
+      disposeSceneEnvironmentState(environmentState);
+      environmentState = null;
+    }
     disposeExtensions();
     playbackState.activeClipId = null;
     playbackState.playing = false;
@@ -424,7 +445,29 @@ export function createMotionForgeApp(
         teardownScene();
         return false;
       }
+      const renderer = activeRenderer();
+      if (renderer !== null) {
+        if (environmentState === null) {
+          environmentState = createSceneEnvironmentState(renderer);
+        }
+        const environmentError = await applyDocumentEnvironment(
+          handle.scene,
+          document,
+          environmentState,
+          resolveDocumentAssetUri,
+          resolveSceneDocumentBaseUrl(document),
+        );
+        if (environmentError !== null) {
+          reportError([
+            {
+              path: "settings.environment",
+              message: environmentError,
+            },
+          ]);
+        }
+      }
     }
+    syncRendererPresentation();
     attachOrbitControls();
     updateViewportSize();
     requestRender();
@@ -463,6 +506,7 @@ export function createMotionForgeApp(
       renderHost = host;
       stopLoop();
       await ensureExtensions();
+      syncRendererPresentation();
       attachOrbitControls();
       updateViewportSize();
     },

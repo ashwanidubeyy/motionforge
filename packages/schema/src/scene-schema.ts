@@ -120,6 +120,8 @@ export {
   environmentSettingsSchema,
   postProcessingSettingsSchema,
   sceneSettingsV4Schema,
+  shadowSettingsSchema,
+  toneMappingSettingsSchema,
 } from "./scene-settings-v4.js";
 
 export type {
@@ -127,6 +129,8 @@ export type {
   EnvironmentSettings,
   PostProcessingSettings,
   SceneSettingsV4,
+  ShadowSettings,
+  ToneMappingSettings,
 } from "./scene-settings-v4.js";
 
 export type { Transform } from "./primitives.js";

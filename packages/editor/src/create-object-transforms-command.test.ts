@@ -2,7 +2,7 @@ import { createEmptyScene, DEFAULT_MATERIAL_ID } from "@motionforge/schema";
 import { describe, expect, it } from "vitest";
 import { applyCommand } from "./apply-command.js";
 import { createApplyObjectTransformsCommand } from "./create-object-transforms-command.js";
-import type { MeshObject } from "@motionforge/schema";
+import type { MeshObject, SceneDocument } from "@motionforge/schema";
 
 function mesh(id: string, x: number): MeshObject {
   return {
@@ -29,7 +29,7 @@ const stamp = {
 describe("createApplyObjectTransformsCommand", () => {
   it("applies multiple transforms and undoes", () => {
     const base = createEmptyScene({ name: "align" });
-    let document = {
+    let document: SceneDocument = {
       ...base,
       objects: {
         a: mesh("a", 0),
@@ -37,20 +37,27 @@ describe("createApplyObjectTransformsCommand", () => {
       },
       rootIds: ["a", "b"],
     };
+    const meshA = document.objects.a;
+    const meshB = document.objects.b;
+    expect(meshA).toBeDefined();
+    expect(meshB).toBeDefined();
+    if (meshA === undefined || meshB === undefined) {
+      return;
+    }
     const draft = createApplyObjectTransformsCommand(document, [
       {
         objectId: "a",
-        before: document.objects.a.transform,
+        before: meshA.transform,
         after: {
-          ...document.objects.a.transform,
+          ...meshA.transform,
           position: { x: 1, y: 0, z: 0 },
         },
       },
       {
         objectId: "b",
-        before: document.objects.b.transform,
+        before: meshB.transform,
         after: {
-          ...document.objects.b.transform,
+          ...meshB.transform,
           position: { x: 1, y: 0, z: 0 },
         },
       },

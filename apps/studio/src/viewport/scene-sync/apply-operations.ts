@@ -71,6 +71,11 @@ function applyOne(handle: SceneHandle, operation: SceneOperation): void {
       return;
     case "refreshAssets":
       return;
+    case "updateShadows":
+      handle.applyShadowSettings(operation.enabled);
+      return;
+    case "updateSceneEnvironment":
+      return;
     default: {
       const unreachable: never = operation;
       throw new Error(`Unsupported scene operation ${String(unreachable)}`);

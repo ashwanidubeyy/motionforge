@@ -84,6 +84,8 @@ export function buildScene(
     lightingManager,
   );
 
+  handle.initializeShadowSettings(document);
+
   const order = hierarchyOrder(document);
   const builtObjects = new Map<string, Object3D>();
 

@@ -12,15 +12,23 @@ type RegistryEntry = {
   refCount: number;
 };
 
+export function readMaterialOpacity(material: StandardMaterial): number {
+  return material.opacity ?? 1;
+}
+
 function applyStandardMaterial(
   target: MeshStandardMaterial,
   source: StandardMaterial,
 ): void {
+  const opacity = readMaterialOpacity(source);
   target.color.set(source.color);
   target.emissive.set(source.emissive);
   target.emissiveIntensity = source.emissiveIntensity;
   target.roughness = source.roughness;
   target.metalness = source.metalness;
+  target.opacity = opacity;
+  target.transparent = opacity < 1;
+  target.depthWrite = opacity >= 1;
 }
 
 export function applyTextureMaps(
@@ -34,12 +42,16 @@ export function applyTextureMaps(
 }
 
 function createMeshStandardMaterial(source: StandardMaterial): MeshStandardMaterial {
+  const opacity = readMaterialOpacity(source);
   return new MeshStandardMaterial({
     color: new Color(source.color),
     emissive: new Color(source.emissive),
     emissiveIntensity: source.emissiveIntensity,
     roughness: source.roughness,
     metalness: source.metalness,
+    opacity,
+    transparent: opacity < 1,
+    depthWrite: opacity >= 1,
   });
 }
 

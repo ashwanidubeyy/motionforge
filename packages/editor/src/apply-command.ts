@@ -232,6 +232,24 @@ function writeCommand(
         backgroundColor: direction === "do" ? command.after : command.before,
       };
       return coreOk(document);
+    case "setShadows": {
+      const shadows =
+        direction === "do" ? command.after : command.before;
+      document.settings = { ...document.settings, shadows };
+      return coreOk(document);
+    }
+    case "setToneMapping": {
+      const toneMapping =
+        direction === "do" ? command.after : command.before;
+      document.settings = { ...document.settings, toneMapping };
+      return coreOk(document);
+    }
+    case "setEnvironment": {
+      const environment =
+        direction === "do" ? command.after : command.before;
+      document.settings = { ...document.settings, environment };
+      return coreOk(document);
+    }
     case "setSceneName":
       document.metadata = {
         ...document.metadata,

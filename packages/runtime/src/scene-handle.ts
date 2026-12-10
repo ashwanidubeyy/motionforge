@@ -4,6 +4,7 @@ import type {
   MeshObject,
   ModelObject,
   PerspectiveCamera as PerspectiveCameraData,
+  SceneDocument,
   SceneLight,
   SceneObject,
   StandardMaterial,
@@ -23,6 +24,7 @@ import {
 } from "three";
 import { disposeObject3DDeep } from "./dispose-object3d.js";
 import { applyModelMaterials } from "./model-material-apply.js";
+import { readShadowsEnabled } from "./scene-renderer-settings.js";
 import type { CameraManager } from "./camera-manager.js";
 import type { LightingManager } from "./lighting-manager.js";
 import {
@@ -63,6 +65,7 @@ export type SceneHandle = {
   setAspect: (aspect: number) => void;
   setObjectMaterial: (objectId: string, materialId: string) => void;
   updateMaterial: (materialId: string, material: StandardMaterial) => void;
+  applyShadowSettings: (enabled: boolean) => void;
   addLight: (light: SceneLight) => void;
   removeLight: (id: string) => void;
   updateLight: (light: SceneLight) => void;
@@ -98,6 +101,8 @@ export class RuntimeSceneHandle implements SceneHandle {
   private readonly disposeHooks: Array<() => void> = [];
 
   private readonly trackedTextures = new Set<Texture>();
+
+  private shadowsEnabled = true;
 
   constructor(
     scene: Scene,
@@ -170,6 +175,7 @@ export class RuntimeSceneHandle implements SceneHandle {
       this.materialRegistry.acquire(documentObject.materialId),
     );
     mesh.userData.motionforgeMaterialId = documentObject.materialId;
+    this.applyShadowFlagsToObject(mesh);
     this.objects.set(documentObject.id, mesh);
     this.attachToParent(documentObject.id, documentObject.parentId, mesh);
   }
@@ -330,6 +336,37 @@ export class RuntimeSceneHandle implements SceneHandle {
       return;
     }
     this.materialRegistry.updateMaterial(materialId, material);
+  }
+
+  applyShadowSettings(enabled: boolean): void {
+    if (this.disposed) {
+      return;
+    }
+    this.shadowsEnabled = enabled;
+    this.lightingManager?.setShadowsEnabled(enabled);
+    this.applyShadowFlagsToObject(this.scene);
+  }
+
+  initializeShadowSettings(document: SceneDocument): void {
+    this.applyShadowSettings(readShadowsEnabled(document.settings));
+  }
+
+  private applyShadowFlagsToObject(object: Object3D): void {
+    object.traverse((child) => {
+      if (!(child instanceof Mesh)) {
+        return;
+      }
+      if (child.userData.motionforgeEditorShadowReceiver === true) {
+        child.castShadow = false;
+        child.receiveShadow = this.shadowsEnabled;
+        return;
+      }
+      if (child.userData.motionforgeEditorOnly === true) {
+        return;
+      }
+      child.castShadow = this.shadowsEnabled;
+      child.receiveShadow = this.shadowsEnabled;
+    });
   }
 
   syncMaterialTextureMaps(materialId: string): void {
@@ -510,6 +547,7 @@ export class RuntimeSceneHandle implements SceneHandle {
     for (const child of attachedChildren) {
       loadedRoot.add(child);
     }
+    this.applyShadowFlagsToObject(loadedRoot);
     this.objects.set(documentObject.id, loadedRoot);
   }
 

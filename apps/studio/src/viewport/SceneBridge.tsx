@@ -40,6 +40,7 @@ import {
 } from "../assets/uploaded-texture-registry";
 import { getActiveInteractionRuntime } from "./interaction-runtime-registry";
 import { isInteractionPreviewActive } from "../stores/viewport-store";
+import { EditorShadowReceiver } from "./EditorShadowReceiver";
 
 type BridgeState = {
   scene: Scene | null;
@@ -356,13 +357,16 @@ export function SceneBridge() {
   }
 
   return (
-    <primitive
-      object={bridge.scene}
-      onClick={handleSceneClick}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
-      onPointerDown={handlePointerDown}
-      onPointerUp={handlePointerUp}
-    />
+    <>
+      <primitive
+        object={bridge.scene}
+        onClick={handleSceneClick}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+      />
+      <EditorShadowReceiver scene={bridge.scene} />
+    </>
   );
 }

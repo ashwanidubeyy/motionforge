@@ -13,6 +13,7 @@
 - **Milestone 6 (mesh edit extrude/delete)** — Face extrude and delete by vertex, edge, or face selection (`implementations/0050-mesh-edit-extrude-delete.md`).
 - **Milestone 6 (vertex drag gizmo)** — Translate gizmo for selected vertices in mesh edit (`implementations/0051-mesh-edit-vertex-drag-gizmo.md`).
 - **Milestone 7 (texture upload)** — Studio PBR map upload/clear, manifest commands, export staging, sessionStorage reload, hydration fixes (`implementations/0052-m7-texture-upload-studio.md`).
+- **Milestone 7 (presentation)** — Material opacity, scene HDRI environment, shadow toggle, ACES tone mapping + exposure (`implementations/0053-m7-opacity-hdri-shadows-tone.md`).
 
 ### Planning and docs
 

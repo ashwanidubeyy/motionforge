@@ -37,3 +37,15 @@ export {
   type HydrateSceneAssetsOptions,
   type HydrateSceneAssetsResult,
 } from "./scene-asset-hydrator.js";
+export {
+  applyDocumentEnvironment,
+  createSceneEnvironmentState,
+  disposeSceneEnvironmentState,
+  type SceneEnvironmentState,
+} from "./scene-environment.js";
+export {
+  applyRendererPresentation,
+  readShadowsEnabled,
+  readToneMappingExposure,
+} from "./scene-renderer-settings.js";
+export { readMaterialOpacity } from "./material-registry.js";

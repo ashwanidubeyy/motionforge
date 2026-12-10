@@ -2,6 +2,7 @@ import {
   createEmptyScene,
   DEFAULT_MATERIAL_ID,
   type MeshObject,
+  type SceneDocument,
 } from "@motionforge/schema";
 import { describe, expect, it } from "vitest";
 import { applyCommand } from "./apply-command.js";
@@ -36,7 +37,7 @@ const stamp = {
 describe("collection commands", () => {
   it("adds, assigns, and deletes a collection with undo data", () => {
     const base = createEmptyScene({ name: "collections" });
-    const baseDocument = {
+    const baseDocument: SceneDocument = {
       ...base,
       objects: { mesh1: mesh("mesh1") },
       rootIds: ["mesh1"],

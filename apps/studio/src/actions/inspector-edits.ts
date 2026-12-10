@@ -6,6 +6,8 @@ import {
   createSetLightCommand,
   createSetMaterialAssignmentCommand,
   createSetMaterialFieldsCommand,
+  createSetShadowsCommand,
+  createSetToneMappingCommand,
   createSetTransformCommand,
 } from "@motionforge/editor";
 import type {
@@ -282,6 +284,30 @@ export function commitInspectorBackground(colorInput: string): CoreResult<SceneD
     return coreOk(document);
   }
   const draft = createSetBackgroundCommand(document, color);
+  if (!draft.ok) {
+    return coreErr(draft.errors);
+  }
+  return executeSceneCommand(draft.data);
+}
+
+export function commitInspectorShadows(enabled: boolean): CoreResult<SceneDocument> {
+  const document = currentDocument();
+  const current = document.settings.shadows?.enabled ?? true;
+  if (current === enabled) {
+    return coreOk(document);
+  }
+  const draft = createSetShadowsCommand(document, { enabled });
+  if (!draft.ok) {
+    return coreErr(draft.errors);
+  }
+  return executeSceneCommand(draft.data);
+}
+
+export function commitInspectorToneMappingExposure(
+  exposure: number,
+): CoreResult<SceneDocument> {
+  const document = currentDocument();
+  const draft = createSetToneMappingCommand(document, { exposure });
   if (!draft.ok) {
     return coreErr(draft.errors);
   }

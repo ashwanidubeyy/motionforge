@@ -4,13 +4,16 @@ import type {
   AnimationTrack,
   AssetManifestEntry,
   ClipLoopMode,
+  EnvironmentSettings,
   GroupObject,
   MeshGeometry,
   PerspectiveCamera,
   SceneLight,
   SceneCollection,
   SceneObject,
+  ShadowSettings,
   StandardMaterial,
+  ToneMappingSettings,
   Transform,
   Vec3,
 } from "@motionforge/schema";
@@ -251,6 +254,24 @@ export type SetBackgroundCommand = Stamped & {
   after: string;
 };
 
+export type SetShadowsCommand = Stamped & {
+  type: "setShadows";
+  before: ShadowSettings;
+  after: ShadowSettings;
+};
+
+export type SetToneMappingCommand = Stamped & {
+  type: "setToneMapping";
+  after: ToneMappingSettings;
+  before: ToneMappingSettings;
+};
+
+export type SetEnvironmentCommand = Stamped & {
+  type: "setEnvironment";
+  before: EnvironmentSettings | undefined;
+  after: EnvironmentSettings | undefined;
+};
+
 export type SetSceneNameCommand = Stamped & {
   type: "setSceneName";
   before: string;
@@ -354,6 +375,9 @@ export type EditorCommand =
   | SetGeometryCommand
   | SetLightCommand
   | SetBackgroundCommand
+  | SetShadowsCommand
+  | SetToneMappingCommand
+  | SetEnvironmentCommand
   | SetSceneNameCommand
   | CreateClipCommand
   | DeleteClipCommand

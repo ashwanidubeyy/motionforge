@@ -47,6 +47,12 @@ export function commandTargetKey(command: EditorCommand): string | null {
       return `setLight:${command.lightId}`;
     case "setBackground":
       return "setBackground";
+    case "setShadows":
+      return "setShadows";
+    case "setToneMapping":
+      return "setToneMapping";
+    case "setEnvironment":
+      return "setEnvironment";
     case "setSceneName":
       return "setSceneName";
     case "createClip":
@@ -136,6 +142,12 @@ export function isNoOp(command: EditorCommand): boolean {
       return samePayload(command.before, command.after);
     case "setBackground":
       return command.before === command.after;
+    case "setShadows":
+      return command.before.enabled === command.after.enabled;
+    case "setToneMapping":
+      return command.before.exposure === command.after.exposure;
+    case "setEnvironment":
+      return samePayload(command.before, command.after);
     case "setSceneName":
       return command.before === command.after;
     case "createClip":

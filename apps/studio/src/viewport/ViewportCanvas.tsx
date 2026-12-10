@@ -15,6 +15,7 @@ import { EditorLightHelpers } from "./EditorLightHelpers";
 import { readEditorViewportTheme } from "./editor-theme";
 import { CanvasGlLifecycle } from "./CanvasGlLifecycle";
 import { SceneBridge } from "./SceneBridge";
+import { ViewportPresentationSync } from "./ViewportPresentationSync";
 import { MeshEditMaterialPreview } from "./MeshEditMaterialPreview";
 import { MeshEditOverlay } from "./MeshEditOverlay";
 import { MeshEditVertexGizmo } from "./MeshEditVertexGizmo";
@@ -62,6 +63,7 @@ export function ViewportCanvas({
     <Canvas
       className="absolute inset-0 touch-none"
       frameloop="demand"
+      shadows
       dpr={[1, 2]}
       gl={{ antialias: true, powerPreference: "high-performance" }}
       onPointerMissed={handlePointerMissed}
@@ -77,6 +79,7 @@ export function ViewportCanvas({
       <EditorCamera key={cameraRigKey} config={cameraConfig} />
       <InvalidateBridge />
       <SceneBridge />
+      <ViewportPresentationSync />
       <InteractionRuntimeBridge />
       <EditorLightHelpers />
       <SelectionHighlight />

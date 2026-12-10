@@ -112,6 +112,7 @@ export const standardMaterialSchema = z.strictObject({
   }),
   roughness: unitIntervalSchema,
   metalness: unitIntervalSchema,
+  opacity: unitIntervalSchema.optional(),
   mapAssetId: optionalAssetIdSchema,
   roughnessMapAssetId: optionalAssetIdSchema,
   metalnessMapAssetId: optionalAssetIdSchema,

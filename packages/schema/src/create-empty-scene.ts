@@ -36,6 +36,8 @@ export function createEmptyScene(input: CreateEmptySceneInput): SceneDocument {
     },
     settings: {
       backgroundColor: "#1a1a1a",
+      shadows: { enabled: true },
+      toneMapping: { exposure: 1 },
     },
     cameras: {
       [cameraId]: {

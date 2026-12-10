@@ -46,12 +46,12 @@ Required for v1.0 (full M6 booleans/modifiers are **not** MVP):
 ### M7 MVP subset (materials & lighting)
 
 - [~] PBR fields in inspector (base, metal, roughness, emissive)
-- [ ] 5 opacity / transparency **(MVP)**
+- [x] 5 opacity / transparency **(MVP)** (`0053`)
 - [x] 7 normal maps — Studio assign **(MVP)** (`0052`; runtime/GLB from `0039`)
 - [x] 13–14 texture upload and assignment in Studio **(MVP)** (`0052`)
-- [ ] 26–27 HDRI / environment in Studio **(MVP)**
-- [ ] 29 shadow controls **(MVP)**
-- [ ] 32 improved tone mapping default **(MVP)**
+- [x] 26–27 HDRI / environment in Studio **(MVP)** (`0053`)
+- [x] 29 shadow controls **(MVP)** (`0053`)
+- [x] 32 improved tone mapping default **(MVP)** (`0053`)
 
 ---
 

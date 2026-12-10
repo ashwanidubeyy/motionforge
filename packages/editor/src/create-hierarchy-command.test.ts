@@ -5,7 +5,7 @@ import {
   createDuplicateObjectsCommand,
   createUngroupObjectsCommand,
 } from "./create-hierarchy-command.js";
-import type { GroupObject, MeshObject } from "@motionforge/schema";
+import type { GroupObject, MeshObject, SceneDocument } from "@motionforge/schema";
 
 function mesh(id: string, name: string, parentId: string | null): MeshObject {
   return {
@@ -32,7 +32,7 @@ const stamp = {
 describe("createDuplicateObjectsCommand", () => {
   it("adds cloned subtrees and restores on undo", () => {
     const base = createEmptyScene({ name: "dup" });
-    let document = {
+    let document: SceneDocument = {
       ...base,
       objects: {
         a: mesh("a", "A", null),
@@ -94,7 +94,7 @@ describe("createUngroupObjectsCommand", () => {
         scale: { x: 1, y: 1, z: 1 },
       },
     };
-    let document = {
+    let document: SceneDocument = {
       ...base,
       objects: {
         grp: group,

@@ -48,6 +48,8 @@ export {
   bloomSettingsSchema,
   environmentSettingsSchema,
   postProcessingSettingsSchema,
+  shadowSettingsSchema,
+  toneMappingSettingsSchema,
 } from "./scene-schema.js";
 export type {
   BloomSettings,
@@ -67,7 +69,9 @@ export type {
   SceneInteractions,
   ScenePhysics,
   SceneSettingsV4,
+  ShadowSettings,
   ScrollMapSource,
+  ToneMappingSettings,
 } from "./scene-schema.js";
 export type { MeshObjectV1, SceneDocumentV1 } from "./scene-schema-v1.js";
 export type { SceneDocumentV2 } from "./scene-schema-v2.js";
